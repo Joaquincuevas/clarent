@@ -4,6 +4,50 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-11-29
+
+Four new methods, an eval on real bugs and PRs, engine fixes that came out of it, and integrations for daily use.
+
+### Added
+
+- **Eval** (`evals/`, `python evals/run.py`, checked in CI): 10 closed bugs for `ach` and 5 merged PRs that later
+  needed a fix for `redteam`, with inputs written blind by a model from the pre-fix material, plus one real case
+  each for `spc`, `rcf`, `intent` and `aar`. `evals/RESULTS.md` reports before and after, failures included.
+- Method `spc` (Statistical Process Control): XmR and p charts with the four Western Electric rules named by
+  definition, configurable run length, candidate commit ranges, averaging windows, `--from-gh-runs` /
+  `--gh-json`, SVG output and a false-alarm simulator (#1).
+- Method `intent` (Commander's Intent): a TOML front-matter contract with purpose, end state, verification
+  commands, stop conditions and path constraints; `lint`, `verify` and a `SubagentStop` hook tested with a real
+  subagent (#2).
+- Method `rcf` (Reference Class Forecasting): history from merged PRs or merge commits, P50/P80/P90 with bootstrap
+  intervals, refusal below 10 cases, inside view after the outside view, a forecast log and calibration score, and
+  a backtest (#3).
+- Method `aar` (After Action Review): the four TC 25-20 questions as data, a timeline from git, CI and incidents,
+  computed verdicts, completeness rules, SHA and `file:line` checks, a blameless warning and `followup` (#8).
+- `clarent mcp`: an MCP server exposing every method as a tool (optional extra: `pip install 'clarent-methods[mcp]'`).
+- A reusable GitHub Action (`uses: Joaquincuevas/clarent@v0.2.0`): one PR comment with red team findings checked
+  against the code and an SPC chart of CI duration; methods are handlers in `tools/action.py` (the extension point
+  for `gate`, #5).
+- `clarent hook ach-on-repeat-failure` and `clarent hook aar-on-incident-close`: optional Claude Code hooks.
+- `clarent init`: detects the project and sets up hooks, the MCP server and the action, asking before each change.
+- Documentation site in English and Spanish: <https://joaquincuevas.github.io/clarent/>.
+- CI: `workflow_dispatch`, the MCP extra installed so its stdio test runs, and a docs build.
+
+### Changed
+
+- `ach`: refuting a hypothesis needs at least two contradicting observations (`refute_min_items`, default 2); with
+  one it is *contested* and the report says which item to re-check. Proposed tests that separate the current
+  leaders rank first, with a warning when none does. An evidence item with no `status` and no `ref` is treated as
+  a proposed test, not an observation.
+- `redteam`: attacks without an `id` are numbered (X1, X2…) with a warning instead of refusing the whole file.
+
+### Known limits (measured in the eval)
+
+- `ach` kept the real cause alive in 10/10 bugs but led with it in only 5/10.
+- `rcf`'s similarity did no better than the whole history on pytest, and forecasts from merged-only history run
+  optimistic (66% under P80).
+- `spc` with all four rules alarms on pure noise in 49% of 50-point series; the action uses `beyond-3sigma,run`.
+
 ## [0.1.1] - 2026-11-26
 
 Documentation and tooling release; no change to the methods or to the `clarent` command.
@@ -37,5 +81,6 @@ First public release, published on PyPI as `clarent-methods` (the CLI is still `
 - Standard-library-only runtime: no dependencies, Python >= 3.11.
 - Release workflow publishing to PyPI through Trusted Publishing (OIDC).
 
+[0.2.0]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.1.0

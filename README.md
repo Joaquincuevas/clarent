@@ -23,10 +23,14 @@ Clarent turns them into commands that compute (a deterministic engine, no LLM in
 | `clarent ach` | Analysis of Competing Hypotheses, CIA (Heuer) | Ranks rival causes by how much evidence contradicts them and suggests the next test to run. |
 | `clarent redteam` | Red Teaming, US Army (UFMCS) | Attacks a design doc or PR and rejects every attack that is not quoted from the text. |
 | `clarent triz-matrix` | TRIZ contradiction matrix, Altshuller (USSR) | Given "improve X without worsening Y", returns the inventive principles from the 1973 table. |
+| `clarent spc` | Statistical Process Control, Shewhart / Western Electric | Tells a real shift in CI duration or failure rate from noise and names the candidate commits. |
+| `clarent intent` | Commander's Intent, US Army (ADP 6-0) | Delegates with purpose, end state and limits, then checks the change stayed inside them. |
+| `clarent rcf` | Reference Class Forecasting (Kahneman & Tversky; Flyvbjerg) | "How long will this take?" from your own PR history, outside view first. |
+| `clarent aar` | After Action Review, US Army (TC 25-20) | Reviews a release or incident with computed verdicts and no action without an owner and a check. |
 
 The difference: the AI proposes; the engine scores, validates and rejects whatever has no evidence.
 
-> **Status: pre-release (v0.1).** Three methods are implemented end-to-end (`ach`, 24 tests; `redteam`, 82; `triz-matrix`, 38). Eight more are specified in [`research/product-spec.md`](research/product-spec.md); the rest of the plan is in [`research/roadmap.md`](research/roadmap.md). Nothing here claims to make your agent fix more bugs — see [What we do not claim](#what-we-do-not-claim).
+> **Status: v0.2 (beta).** Seven methods are implemented end-to-end (`ach`, 30 tests; `redteam`, 82; `triz-matrix`, 38; `spc`, 15; `intent`, 16; `rcf`, 10; `aar`, 13; core and integrations, 34), and evaluated on real bugs and PRs — [see what worked and what did not](#does-it-help). Documentation: [https://joaquincuevas.github.io/clarent/](https://joaquincuevas.github.io/clarent/). Nothing here claims to make your agent fix more bugs — see [What we do not claim](#what-we-do-not-claim).
 
 ## Install<!-- id: install -->
 
@@ -40,9 +44,33 @@ pip install clarent-methods                                        # the `claren
 /plugin install clarent-methods@clarent                            # ...and install the skills
 ```
 
+## Does it help?<!-- id: eval -->
+
+Measured on real, already-solved problems, with the failures included ([`evals/RESULTS.md`](evals/RESULTS.md), reproducible with `python evals/run.py`). Inputs were written blind by a model from what existed before each fix; one model, one run per case, so these are anecdotes with numbers, not a benchmark.
+
+| Method | Real cases | Result |
+|---|---|---|
+| `ach` | 10 closed bugs (numpy, webpack, axios, jest, pytest, CPython, pydantic) | The real cause was among the hypotheses in 10/10 and still alive in 10/10 (7/10 before the v0.2 fixes), but it **led in only 5/10**; maintainers who knew the code were faster. |
+| `redteam` | 5 merged PRs that later needed a fix | The assumption that later failed was named in **3/5** (rank 1 in two); a 1000x slowdown and a PyPy-only bug were missed. |
+| `spc` | pytest's CI, 228 runs | One signal, in the window of the first run after a PR that removed quadratic work (15.5 → 13.4 min median). Pure noise alarms in 49% of 50-point series with all four rules. |
+| `rcf` | 400 pytest PRs, backtest | Forecasts were optimistic (66% of real durations under P80) and the **similarity added nothing** over the whole history; it is now optional. |
+| `intent` | a real subagent | Blocked once for writing a forbidden path; it deleted the file and passed. |
+| `aar` | the axios 1.15.1 listener leak | Verdicts and intervals computed; the first draft was refused for a missing cause. |
+
+## Integrations<!-- id: integrations -->
+
+```bash
+clarent init --dry-run                      # detects the project; then `clarent init` asks before each change
+pip install 'clarent-methods[mcp]' && claude mcp add --scope project clarent -- clarent mcp   # every method as an MCP tool
+```
+
+- **MCP server** (optional extra): one tool per method for Claude Code, Cursor and other clients — [docs](https://joaquincuevas.github.io/clarent/integrations/mcp/).
+- **GitHub Action** (`uses: Joaquincuevas/clarent@v0.2.0`): one PR comment with red team findings checked against the code and an SPC chart of CI duration — [docs](https://joaquincuevas.github.io/clarent/integrations/github-action/).
+- **Claude Code hooks** (optional): suggest `ach` after the same test fails twice, `aar` when an incident closes, and keep a subagent inside its `intent` contract — [docs](https://joaquincuevas.github.io/clarent/integrations/hooks/).
+
 ## Why another methods repo?<!-- id: why -->
 
-Military doctrine, Toyota's shop floor, Soviet inventors' algorithms, NASA safety engineering: decades of method for finding root causes, attacking plans and estimating honestly. Clarent turns them into small, auditable tools for developers and their coding agents: Claude Code skills, a CLI, and (soon) hooks, MCP tools and GitHub Actions.
+Military doctrine, Toyota's shop floor, Soviet inventors' algorithms, NASA safety engineering: decades of method for finding root causes, attacking plans and estimating honestly. Clarent turns them into small, auditable tools for developers and their coding agents: Claude Code skills, a CLI, an MCP server, a GitHub Action and optional hooks.
 
 Collections of "thinking frameworks as prompts" already exist (the biggest we found has ~1.7k stars; see [`research/novelty.md`](research/novelty.md)). They give an agent a checklist. Clarent's rule is stricter: **every method must have a deterministic core** — something the code computes or rejects with no LLM involved — plus evidence discipline:
 
@@ -174,6 +202,10 @@ The report goes on with a reminder that principles are prompts for ideas, not so
 /clarent-methods:ach test_checkout_total fails ~1 in 8 CI runs
 /clarent-methods:redteam docs/adr-014-event-sourcing.md
 /clarent-methods:triz-matrix make /search faster without making it harder to run
+/clarent-methods:spc .github/workflows/ci.yml
+/clarent-methods:intent migrate the HTTP client to httpx
+/clarent-methods:rcf add pagination to /orders
+/clarent-methods:aar the 2.4 release
 ```
 
 The skills are manual-only (`disable-model-invocation`), so they cost no context until you call them. `ach` makes the agent list rival causes first, gather evidence by running commands, rate each item against *all* hypotheses, and re-score until one explanation survives or the diagnosis is declared unresolved.
@@ -199,14 +231,14 @@ The ranking is the author's judgment, not a measurement; scores, criteria and th
 
 ## What we do not claim<!-- id: no-claims -->
 
-- That a skill makes an agent solve more tasks. gstack (one of the biggest repos in this space) publishes a null result on its own bug-fixing benchmark in its README; we will publish ours, null or not.
+- That a skill makes an agent solve more tasks. Our eval ([`evals/RESULTS.md`](evals/RESULTS.md)) measures what the engines do with model-written inputs on real cases; it does not compare agents with and without Clarent.
 - That the numbers are Heuer's, Shewhart's or Goldratt's. Where a constant is ours (weights, thresholds) the method card says so.
 - That the catalog's sources are all verified. Each one carries its verification level.
 - That the TRIZ matrix data has a clean chain of title. Its licenses and gaps are written down in [`DATA_LICENSE.md`](methods/triz-matrix/clarent_triz/data/DATA_LICENSE.md); 29 of its 1 248 cells are contested between transcriptions, and you can supply your own matrix with `--data`.
-- That the demos are real incidents. The examples are synthetic and labelled so.
+- That the examples are real incidents. Files in `methods/*/examples/` are synthetic and labelled so; the real cases are in `evals/`, each with its source links.
 - That the specified methods exist. `kt`, `gate`, `fta` and `hazop` are specifications; nothing is promised about when they ship.
 - That the red team's findings are correct. The engine rejects findings that are not quoted from the text or not backed by evidence; whether an attack is right is still a judgment. Three of its six attack classes (`scale`, `dependency`, `reversibility`) are Clarent's own and are not in the UFMCS handbook it draws on.
-- That it works in agents other than Claude Code. The plugin is validated with `claude plugin validate`; Cursor, Codex and others have not been tested.
+- That it works in agents other than Claude Code. The plugin is validated with `claude plugin validate` and the MCP server is tested with the official MCP client; Cursor, Codex and others have not been tested.
 - That the ranking of methods is a measurement, or that its "no existing repo" findings are proof of absence: they are lower bounds from GitHub search.
 
 ## Contributing<!-- id: contributing -->

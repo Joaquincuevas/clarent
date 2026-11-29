@@ -1,0 +1,12 @@
+{
+  "id": "pytest-12409",
+  "pr": "https://github.com/pytest-dev/pytest/pull/12409",
+  "follow_up": [
+    "https://github.com/pytest-dev/pytest/issues/13312",
+    "https://github.com/pytest-dev/pytest/pull/13442"
+  ],
+  "failed_assumption": "OrderedDict.move_to_end behaves the same on every supported interpreter. A PyPy bug in move_to_end(last=False) corrupted the dict and crashed collection with a KeyError; pytest added a workaround.",
+  "failed_class": "dependency",
+  "truth_attacks": [],
+  "truth_mapping_note": ""
+}

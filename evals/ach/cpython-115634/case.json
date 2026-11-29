@@ -1,0 +1,23 @@
+{
+  "id": "cpython-115634",
+  "issue": "https://github.com/python/cpython/issues/115634",
+  "repo": "python/cpython",
+  "number": 115634,
+  "cutoff": "2024-02-18T23:25:16Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/python/cpython/issues/115634#issuecomment-1951481574",
+  "truth": "ProcessPoolExecutor's idle-worker accounting (_idle_worker_semaphore, combined with max_tasks_per_child) is wrong after a worker exits, so no replacement worker is started and pending futures wait for ever.",
+  "kind": "Accounting bug in the standard library.",
+  "fix": [
+    "https://github.com/python/cpython/pull/115642"
+  ],
+  "truth_hypothesis": [
+    "H1"
+  ],
+  "truth_mapping_note": "H1: the manager does not start a replacement because of process-count / idle-worker accounting, which PR #115642 fixes.",
+  "thread": {
+    "comments_before_cutoff": 11,
+    "comments_to_cause": 12,
+    "hours_to_cause": 4.0
+  }
+}

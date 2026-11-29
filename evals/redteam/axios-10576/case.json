@@ -1,0 +1,12 @@
+{
+  "id": "axios-10576",
+  "pr": "https://github.com/axios/axios/pull/10576",
+  "follow_up": [
+    "https://github.com/axios/axios/issues/10780",
+    "https://github.com/axios/axios/pull/10788"
+  ],
+  "failed_assumption": "Removing the per-request socket 'error' listener on the request's 'close' event is enough to keep the listener count bounded on reused keep-alive sockets. In practice 'close' can arrive after the socket has been handed to the next request, and listeners accumulated (warning, then heap exhaustion at high volume).",
+  "failed_class": "scale",
+  "truth_attacks": [],
+  "truth_mapping_note": ""
+}

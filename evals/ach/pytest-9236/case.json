@@ -1,0 +1,23 @@
+{
+  "id": "pytest-9236",
+  "issue": "https://github.com/pytest-dev/pytest/issues/9236",
+  "repo": "pytest-dev/pytest",
+  "number": 9236,
+  "cutoff": "2021-11-09T21:46:49Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/pytest-dev/pytest/issues/9236#issuecomment-965096142",
+  "truth": "pytest's logging plugin (_runtest_for) has no try/finally around its yield, so when another hook wrapper raises (the user's pytest_runtest_call re-raising a failed test) its cleanup is deferred to garbage collection, which later removes caplog's handler in the middle of another test.",
+  "kind": "Missing try/finally in a plugin's generator context, exposed by a user hook.",
+  "fix": [
+    "https://github.com/pytest-dev/pytest/pull/11123"
+  ],
+  "truth_hypothesis": [
+    "h3"
+  ],
+  "truth_mapping_note": "h3: the logging plugin's generator hookwrapper is left suspended when another wrapper raises; the fix (#11123) wraps the yield in try/finally.",
+  "thread": {
+    "comments_before_cutoff": 3,
+    "comments_to_cause": 5,
+    "hours_to_cause": 389.0
+  }
+}

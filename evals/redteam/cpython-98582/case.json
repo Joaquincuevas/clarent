@@ -1,0 +1,15 @@
+{
+  "id": "cpython-98582",
+  "pr": "https://github.com/python/cpython/pull/98582",
+  "follow_up": [
+    "https://github.com/python/cpython/issues/104344",
+    "https://github.com/python/cpython/pull/154676"
+  ],
+  "failed_assumption": "No existing caller relies on Server.wait_closed() returning while client connections are still open. Code that accepted one client, closed the server and awaited wait_closed() hung in 3.12; the change was kept and documented.",
+  "failed_class": "dependency",
+  "truth_attacks": [
+    "T1",
+    "T7"
+  ],
+  "truth_mapping_note": "T1: close() then wait_closed() with clients still connected now blocks for ever, which is issue #104344. T7: call sites that close the server before the clients deadlock (same failure)."
+}

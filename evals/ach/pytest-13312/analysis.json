@@ -1,0 +1,188 @@
+{
+  "title": "pytest #13312: KeyError during fixture reordering on PyPy",
+  "question": "What causes pytest 8.x on PyPy to intermittently raise a KeyError while reordering items during collection, apparently because a duplicate key ends up in an ordered dict?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "A PyPy bug in OrderedDict (app_odict.py: move_to_end implemented as del plus re-set) can leave a duplicate or stale key, so a later lookup raises KeyError."
+    },
+    {
+      "id": "H2",
+      "text": "A PyPy bug in the underlying dict strategy (not specific to OrderedDict) corrupts key bookkeeping depending on dict size or strategy transitions. It shows up in pytest's reordering dicts only for this specific shape of data."
+    },
+    {
+      "id": "H3",
+      "text": "A pytest bug in the fixture-reordering code (reorder_items / get_parametrized_fixture_keys, the 8.2.2 regression) mutates or relies on dict/OrderedDict state in a way that is only incidentally valid on CPython. PyPy exposes it."
+    },
+    {
+      "id": "H4",
+      "text": "The parametrized-fixture param objects (dataclasses with a custom __str__) have unstable or inconsistent __hash__/__eq__. Equal params get distinct keys, or a key's hash changes between insertion and lookup, producing the duplicate or missing key."
+    },
+    {
+      "id": "H5",
+      "text": "PyPy GC or finalization timing (for example weakref/id-based keys or object moves) makes the outcome nondeterministic, so the crash depends on allocation history."
+    },
+    {
+      "id": "H6",
+      "text": "Something else: another cause not covered by H1-H5.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "status": "observed",
+      "text": "The reporter says the traceback only happens on PyPy (PyPy 3.9.19 / 7.3.16, pytest 8.3.5). The INTERNALERROR occurs in pytest_collection -> session.perform_collect after 'collected 1161 items'. The title attributes it to a KeyError while reordering fixtures.",
+      "ref": "https://github.com/pytest-dev/pytest/issues/13312",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "N",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "status": "observed",
+      "text": "The tests worked at first with @pytest.mark.parametrize. The crash appeared after refactoring commits converted the params into a parametrized fixture that depends on request: pytest.FixtureRequest. The params are dataclasses with __str__.",
+      "ref": "https://github.com/pytest-dev/pytest/issues/13312",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "C",
+        "H4": "C",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "status": "observed",
+      "text": "The reporter could not shrink the reproduction further. At some point deselecting one more test made it work, so the failure is sensitive to the exact set of collected tests. The reporter suspects PyPy's GC but does not know how to check.",
+      "ref": "https://github.com/pytest-dev/pytest/issues/13312#issuecomment-2792443143",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "CC",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "status": "observed",
+      "text": "A commenter read PyPy's odict implementation. Most of it calls into the dict superclass, move_to_end() is literally del plus set again, and nothing stands out on a first glance. They say they cannot debug RPython and would like to know when the duplicate key gets introduced.",
+      "ref": "https://github.com/pytest-dev/pytest/issues/13312#issuecomment-2792227618",
+      "credibility": "low",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "I",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "status": "observed",
+      "text": "The issue is labeled [regression][8.2.2] in its title, implying the same suite did not fail with earlier pytest versions. The title is the reporter's claim and is not verified in the thread.",
+      "ref": "https://github.com/pytest-dev/pytest/issues/13312",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "status": "proposed",
+      "text": "Patch pytest's reorder code on PyPy to use a plain dict with d[k] = d.pop(k) instead of OrderedDict.move_to_end (the hack in comment 9). Run the failing suite. Ratings are for the outcome: the crash persists.",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "II",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "status": "proposed",
+      "text": "Replace the dataclass params with plain strings or ints with stable hashes in the failing fixture, keeping the same test set and counts. Ratings are for the outcome: the crash persists.",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "status": "proposed",
+      "text": "Run the identical command on PyPy at least 20 times with the same test set and no changes. Ratings are for the outcome: it fails deterministically every time.",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "status": "proposed",
+      "text": "Log the sequence of operations (insert, move_to_end, delete) and keys that pytest's reorder code performs in the failing run. Replay that sequence with opaque integer keys in a standalone script on PyPy. Ratings are for the outcome: the standalone replay reproduces the duplicate key or KeyError.",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "II",
+        "H4": "II",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "status": "proposed",
+      "text": "On PyPy, bisect pytest versions and commits between 8.2.1 and 8.2.2 with the failing suite. Ratings are for the outcome: the bisect lands on a commit that changes the reordering or fixture-key code.",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "CC",
+        "H4": "N",
+        "H5": "N",
+        "H6": "I"
+      }
+    }
+  ]
+}

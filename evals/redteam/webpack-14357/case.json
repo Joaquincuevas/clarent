@@ -1,0 +1,16 @@
+{
+  "id": "webpack-14357",
+  "pr": "https://github.com/webpack/webpack/pull/14357",
+  "follow_up": [
+    "https://github.com/webpack/webpack/issues/19394",
+    "https://github.com/webpack/webpack/pull/19398",
+    "https://github.com/webpack/webpack/pull/19403"
+  ],
+  "failed_assumption": "The new terminate/dead-control-flow tracking only marks code as dead when it is really unreachable. It mis-handled try/catch and deeply nested if statements, so reachable declarations were dropped and identifiers were undefined at runtime in 5.99.0.",
+  "failed_class": "key-assumptions",
+  "truth_attacks": [
+    "T1",
+    "T2"
+  ],
+  "truth_mapping_note": "T1: hoisted function declarations after a return are no longer walked; the fix #19398 adds onlyFunctionDeclaration for this. T2: try/catch inherits the terminated state; #19398 is titled 'dead control flow in try/catch'."
+}

@@ -1,0 +1,186 @@
+"""Score the eval. Offline, stdlib only, deterministic: same files -> same results.json.
+
+    python evals/run.py            print the tables and write evals/results.json and evals/out/*.md
+    python evals/run.py --check    exit 1 if results.json is out of date (CI)
+
+ACH cases (evals/ach/<id>/): analysis.json was written blind by a model (evals/generate.py); case.json says, from
+the real thread and fix, which hypotheses in that file match the real cause ("truth_hypothesis", empty if none does).
+
+Simulated steps: run the top recommended test, take as its outcome what the true hypothesis predicted (C/CC: the
+described result happens; I/II: it does not, so every rating is inverted; N: the outcome says nothing), re-score,
+repeat until every leader is a true hypothesis (a case may accept two, see truth_mapping_note). This assumes the tests are as informative as their ratings
+claim; it is an upper bound on what the method gives, not a measurement of a real run.
+
+Red team cases (evals/redteam/<id>/): findings.json was written blind; case.json maps the attacks that name the
+assumption that really failed ("truth_attacks", empty if none does).
+"""
+from __future__ import annotations
+
+import json
+import sys
+from dataclasses import replace
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+for m in ("ach", "redteam"):
+    sys.path.insert(0, str(REPO / "methods" / m))
+
+from clarent_ach import engine as ach_engine  # noqa: E402
+from clarent_ach import render as ach_render  # noqa: E402
+from clarent_ach.model import parse as ach_parse  # noqa: E402
+from clarent_redteam import engine as rt_engine  # noqa: E402
+from clarent_redteam import render as rt_render  # noqa: E402
+from clarent_redteam.model import parse as rt_parse  # noqa: E402
+
+INVERT = {"CC": "II", "C": "I", "N": "N", "I": "C", "II": "CC"}
+
+
+def _load(p: Path) -> dict:
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def _specific_rank(res, hid: str) -> int:
+    """1-based rank among specific hypotheses (ties share a rank)."""
+    spec = [s for s in res.scores if not s.catch_all]
+    mine = next(s.inconsistency for s in spec if s.id == hid)
+    return 1 + len({s.inconsistency for s in spec if s.inconsistency < mine})
+
+
+def _simulate(an, truth: str, others: set[str]) -> tuple[int | None, list[str]]:
+    """Steps until only true hypotheses lead; None if the proposed tests never get there."""
+    run: list[str] = []
+    for _ in range(len(an.proposed) + 1):
+        res = ach_engine.score(an)
+        if set(res.leaders) <= others:   # every leader is a true hypothesis
+            return len(run), run
+        if not res.next_tests:
+            return None, run
+        top = res.next_tests[0]
+        ev = next(e for e in an.evidence if e.id == top.id)
+        r = ev.ratings.get(truth, "N")
+        ratings = dict(ev.ratings) if r in ("C", "CC") else {k: INVERT[v] for k, v in ev.ratings.items()}
+        if r == "N":   # the outcome is uninformative: the step is spent and nothing is learned
+            ratings = {k: "N" for k in ev.ratings}
+        new = replace(ev, status="observed", ref=ev.ref or "simulated", ratings=ratings)
+        an = replace(an, evidence=tuple(new if e.id == ev.id else e for e in an.evidence))
+        run.append(top.id)
+    return None, run
+
+
+def ach_case(d: Path) -> dict:
+    case, data = _load(d / "case.json"), _load(d / "analysis.json")
+    try:
+        an = ach_parse(data)
+    except ValueError as e:
+        raise SystemExit(f"{d.name}: the engine refuses analysis.json: {e}")
+    res = ach_engine.score(an)
+    (HERE / "out").mkdir(exist_ok=True)
+    (HERE / "out" / f"ach-{d.name}.md").write_text(ach_render.markdown(an, res), encoding="utf-8")
+    truth = [h for h in case.get("truth_hypothesis") or [] if any(x.id == h for x in an.hypotheses)]
+    row = {"id": d.name, "kind": case["kind"], "hypotheses": len(an.hypotheses), "observed": len(an.observed),
+           "proposed": len(an.proposed), "verdict": res.verdict, "fragile": res.fragile,
+           "leaders": list(res.leaders), "truth": truth, "truth_in_set": bool(truth),
+           "thread_comments_after_cutoff": case["thread"]["comments_to_cause"] - case["thread"]["comments_before_cutoff"],
+           "thread_hours_to_cause": case["thread"]["hours_to_cause"]}
+    if not truth:
+        return row | {"truth_rank": None, "truth_leader": False, "truth_alive": False,
+                      "top_test": res.next_tests[0].id if res.next_tests else None,
+                      "top_test_points_to_truth": None, "simulated_steps": None, "simulated_tests": []}
+    t0 = truth[0]
+    score = {s.id: s for s in res.scores}
+    rival = min((s for s in res.scores if not s.catch_all and s.id not in truth),
+                key=lambda s: (s.inconsistency, s.id), default=None)
+    top = res.next_tests[0] if res.next_tests else None
+    points = None
+    if top and rival:
+        ev = next(e for e in an.evidence if e.id == top.id)
+        points = ev.value(t0) != ev.value(rival.id)   # the top test's outcome separates the truth from its best rival
+    steps, tests = _simulate(an, t0, set(truth))
+    return row | {"truth_rank": min(_specific_rank(res, h) for h in truth),
+                  "truth_leader": any(h in res.leaders for h in truth),
+                  "truth_alive": any(not score[h].refuted for h in truth),
+                  "top_test": top.id if top else None, "top_test_points_to_truth": points,
+                  "simulated_steps": steps, "simulated_tests": tests}
+
+
+def rt_case(d: Path) -> dict:
+    case, data = _load(d / "case.json"), _load(d / "findings.json")
+    try:
+        f = rt_parse(data, d)
+    except ValueError as e:   # the engine refuses the file (exit 2 in the CLI)
+        return {"id": d.name, "invalid": str(e), "attacks_written": len(data.get("attacks", [])), "accepted": 0,
+                "rejected": 0, "truth_attacks": sorted(case.get("truth_attacks") or []), "detected": False,
+                "truth_rejected": [], "best_rank": None, "best_severity": None, "in_top": False,
+                "failed_class": case["failed_class"]}
+    res = rt_engine.analyze(f)
+    (HERE / "out").mkdir(exist_ok=True)
+    (HERE / "out" / f"redteam-{d.name}.md").write_text(rt_render.markdown(f, res), encoding="utf-8")
+    truth = set(case.get("truth_attacks") or [])
+    accepted = {a.id: a for a in res.attacks}
+    hit = sorted((accepted[i] for i in truth if i in accepted), key=lambda a: a.rank)
+    rejected_truth = sorted(i for i in truth if i not in accepted)
+    return {"id": d.name, "attacks_written": len(f.attacks), "accepted": len(res.attacks),
+            "rejected": len(res.rejections), "truth_attacks": sorted(truth), "detected": bool(hit),
+            "truth_rejected": rejected_truth, "best_rank": hit[0].rank if hit else None,
+            "best_severity": hit[0].severity if hit else None, "in_top": any(a.id in truth for a in res.top),
+            "failed_class": case["failed_class"]}
+
+
+def _cases(kind: str) -> list[Path]:
+    base = HERE / kind
+    need = "analysis.json" if kind == "ach" else "findings.json"
+    return sorted(p for p in base.iterdir() if (p / need).is_file() and (p / "case.json").is_file())
+
+
+def collect() -> dict:
+    ach = [ach_case(d) for d in _cases("ach")]
+    rt = [rt_case(d) for d in _cases("redteam")]
+    n = len(ach)
+    summary = {
+        "ach_cases": n,
+        "truth_in_set": sum(r["truth_in_set"] for r in ach),
+        "truth_leader": sum(r["truth_leader"] for r in ach),
+        "truth_alive": sum(r["truth_alive"] for r in ach),
+        "top_test_points_to_truth": sum(bool(r["top_test_points_to_truth"]) for r in ach),
+        "simulated_reached": sum(r["simulated_steps"] is not None for r in ach),
+        "redteam_cases": len(rt),
+        "redteam_detected": sum(r["detected"] for r in rt),
+        "redteam_in_top": sum(r["in_top"] for r in rt),
+    }
+    return {"summary": summary, "ach": ach, "redteam": rt}
+
+
+def table(res: dict) -> str:
+    y = lambda b: "yes" if b else ("—" if b is None else "no")  # noqa: E731
+    out = ["| case | hyps | truth in set | truth rank | leader | alive | top test → truth | sim. steps | thread comments after cutoff |",
+           "|---|--:|:-:|--:|:-:|:-:|:-:|--:|--:|"]
+    for r in res["ach"]:
+        out.append(f"| {r['id']} | {r['hypotheses']} | {y(r['truth_in_set'])} | {r['truth_rank'] or '—'} | "
+                   f"{y(r['truth_leader'])} | {y(r['truth_alive'])} | {y(r['top_test_points_to_truth'])} | "
+                   f"{'—' if r['simulated_steps'] is None else r['simulated_steps']} | {r['thread_comments_after_cutoff']} |")
+    out += ["", "| PR | attacks | accepted | failed assumption found | rank | severity | in top | class that failed |",
+            "|---|--:|--:|:-:|--:|:-:|:-:|---|"]
+    for r in res["redteam"]:
+        if r.get("invalid"):
+            out.append(f"| {r['id']} | {r['attacks_written']} | invalid input: {r['invalid']} | no | — | — | no | {r['failed_class']} |")
+            continue
+        out.append(f"| {r['id']} | {r['attacks_written']} | {r['accepted']} | {y(r['detected'])} | "
+                   f"{r['best_rank'] or '—'} | {r['best_severity'] or '—'} | {y(r['in_top'])} | {r['failed_class']} |")
+    s = res["summary"]
+    out += ["", "summary: " + ", ".join(f"{k}={v}" for k, v in s.items())]
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    res = collect()
+    text = json.dumps(res, indent=2, ensure_ascii=False) + "\n"
+    path = HERE / ("results.before.json" if "--before" in sys.argv else "results.json")
+    if "--check" in sys.argv:
+        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+            print("evals/results.json is out of date: run python evals/run.py", file=sys.stderr)
+            sys.exit(1)
+        print("eval results are up to date")
+        sys.exit(0)
+    path.write_text(text, encoding="utf-8")
+    print(table(res))

@@ -4,6 +4,7 @@ Estado al 2026-11-26: el repo es público y `clarent-methods` 0.1.0 está en PyP
 
 | Archivo | Qué es |
 |---|---|
+| [`ach-10-bugs.md`](ach-10-bugs.md) · [`ach-10-bugs.es.md`](ach-10-bugs.es.md) | Artículo técnico basado en el eval de v0.2: "What happened when I ran the CIA's ACH on 10 real bugs" (en/es) |
 | [`show-hn.md`](show-hn.md) | Título, texto y primer comentario para Show HN, con respuestas preparadas |
 | [`reddit-claudeai.md`](reddit-claudeai.md) | Post para r/ClaudeAI |
 | [`reddit-claudecode.md`](reddit-claudecode.md) | Post para r/ClaudeCode |

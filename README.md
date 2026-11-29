@@ -187,7 +187,7 @@ The skills are manual-only (`disable-model-invocation`), so they cost no context
 | TRIZ contradiction matrix (Altshuller) | `triz-matrix` | **implemented** (beta); additional method, outside the top-10 ranking |
 | Statistical Process Control (Shewhart) on CI | `spc` | **implemented** (beta) |
 | Commander's Intent / Mission Command | `intent` | **implemented** (beta) |
-| Reference Class Forecasting | `rcf` | spec |
+| Reference Class Forecasting | `rcf` | **implemented** (beta) |
 | Kepner-Tregoe IS / IS-NOT | `kt` | spec |
 | Heilmeier Catechism | `gate` | spec |
 | Fault Tree Analysis | `fta` | spec |

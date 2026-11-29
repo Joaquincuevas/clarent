@@ -426,5 +426,33 @@
       "signal_at_change": true,
       "warnings": 1
     }
+  ],
+  "rcf": [
+    {
+      "id": "pytest",
+      "tested": 86,
+      "refused": 14,
+      "coverage": {
+        "p50": 0.326,
+        "p80": 0.663,
+        "p90": 0.744
+      },
+      "pinball": {
+        "p50": 7.019,
+        "p80": 8.874,
+        "p90": 8.154
+      },
+      "naive_tested": 86,
+      "naive_coverage": {
+        "p50": 0.349,
+        "p80": 0.663,
+        "p90": 0.733
+      },
+      "naive_pinball": {
+        "p50": 7.124,
+        "p80": 8.919,
+        "p90": 7.892
+      }
+    }
   ]
 }

@@ -102,3 +102,28 @@ Before the change in point 4, only cpython and webpack could be scored; the othe
   model to performance regressions or interpreter differences. Candidate prompts for v0.3: "which code path does
   this change make hot?" (scale) and "which runtimes or interpreters does this rely on behaving the same?"
   (dependency). Not measured yet.
+
+## spc: pytest's CI duration (real series)
+
+[`spc/pytest-ci`](spc/pytest-ci/): 228 successful runs of pytest's `test.yml` on `main`, averaged in windows of 5
+(the raw series is skewed and the report says so). One signal: a sustained drop of about 4 minutes, completed at
+point 40, the window that holds the first run after
+[pytest#15255](https://github.com/pytest-dev/pytest/pull/15255) (O(N²) temp-dir creation removed). Median run
+15.5 → 13.4 min. `run.py` checks that the signal contains that run: yes. The chart narrows the change to 58
+commits; it does not prove which one. With synthetic noise, the four rules alarm in 49% of 50-point series
+(`methods/spc/CARD.md`), so a single real series that behaved is an anecdote, not a false-alarm rate.
+
+## rcf: backtest on 400 pytest PRs (real history)
+
+[`rcf/pytest`](rcf/pytest/): each of the last 100 human PRs forecast only from PRs merged before it was opened.
+
+| | forecast | refused | actual ≤ P50 / P80 / P90 | pinball P50 / P80 / P90 (days) |
+|---|--:|--:|---|---|
+| reference class (directories, size) | 86 | 14 | 33% / 66% / 74% | 7.02 / 8.87 / 8.15 |
+| every earlier PR, same 86 PRs | 86 | — | 35% / 66% / 73% | 7.12 / 8.92 / 7.89 |
+
+**The similarity adds nothing measurable** on this repository, and both forecasts are optimistic (66% under P80
+instead of 80%), most likely because PRs that are still open or were never merged are not in a merged-only
+history. A first comparison of mine showed the similarity winning; it compared 86 PRs against 100, and the gain
+disappeared once both used the same PRs. What is left of `rcf`: the outside view of the whole history, the refusal
+below 10 cases, and the log/score loop to measure your own calibration.

@@ -23,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-for m in ("ach", "redteam", "spc"):
+for m in ("ach", "redteam", "spc", "rcf"):
     sys.path.insert(0, str(REPO / "methods" / m))
 
 from clarent_ach import engine as ach_engine  # noqa: E402
@@ -36,6 +36,8 @@ from clarent_spc import engine as spc_engine  # noqa: E402
 from clarent_spc import render as spc_render  # noqa: E402
 from clarent_spc.cli import runs_to_series  # noqa: E402
 from clarent_spc.model import aggregate  # noqa: E402
+from clarent_rcf import engine as rcf_engine  # noqa: E402
+from clarent_rcf.model import load as rcf_load  # noqa: E402
 
 INVERT = {"CC": "II", "C": "I", "N": "N", "I": "C", "II": "CC"}
 
@@ -158,9 +160,32 @@ def spc_case(d: Path) -> dict:
             "signal_at_change": hit, "warnings": len(res.warnings)}
 
 
+def rcf_case(d: Path) -> dict:
+    """Backtest the reference class against a naive baseline (all earlier items) on real history."""
+    case = _load(d / "case.json")
+    items = rcf_load(str(d / "history.json"))
+    ex = tuple(case["backtest"]["exclude_authors"])
+    b = rcf_engine.backtest(items, case["backtest"]["last"], exclude_authors=ex)
+    pool = [i for i, _ in rcf_engine.reference_class(items, rcf_engine.Target(), exclude_authors=ex)]
+    rows, same = [], {r[0] for r in b.rows}   # the same items rcf forecast, so the comparison is like for like
+    for it in sorted(pool, key=lambda i: i.end)[-case["backtest"]["last"]:]:
+        if it.id not in same:
+            continue
+        prior = [x.days for x in pool if x.end < it.start]
+        if len(prior) >= rcf_engine.MIN_CLASS:
+            rows.append((it.days, *(rcf_engine.quantile(prior, q) for q in (0.5, 0.8, 0.9))))
+    r3 = lambda x: round(x, 3)  # noqa: E731
+    naive_cov = {k: r3(sum(1 for r in rows if r[0] <= r[j]) / len(rows)) for k, j in (("p50", 1), ("p80", 2), ("p90", 3))}
+    naive_pin = {k: r3(sum(rcf_engine.pinball(r[0], r[j], q) for r in rows) / len(rows))
+                 for k, j, q in (("p50", 1, 0.5), ("p80", 2, 0.8), ("p90", 3, 0.9))}
+    return {"id": d.name, "tested": b.tested, "refused": b.refused,
+            "coverage": {k: r3(v) for k, v in b.coverage.items()}, "pinball": {k: r3(v) for k, v in b.pinball.items()},
+            "naive_tested": len(rows), "naive_coverage": naive_cov, "naive_pinball": naive_pin}
+
+
 def _cases(kind: str) -> list[Path]:
     base = HERE / kind
-    need = {"ach": "analysis.json", "redteam": "findings.json", "spc": "runs.json"}[kind]
+    need = {"ach": "analysis.json", "redteam": "findings.json", "spc": "runs.json", "rcf": "history.json"}[kind]
     return sorted(p for p in base.iterdir() if (p / need).is_file() and (p / "case.json").is_file())
 
 
@@ -168,6 +193,7 @@ def collect() -> dict:
     ach = [ach_case(d) for d in _cases("ach")]
     rt = [rt_case(d) for d in _cases("redteam")]
     spc = [spc_case(d) for d in _cases("spc")]
+    rcf = [rcf_case(d) for d in _cases("rcf")]
     n = len(ach)
     summary = {
         "ach_cases": n,
@@ -183,7 +209,7 @@ def collect() -> dict:
     }
     summary["spc_cases"] = len(spc)
     summary["spc_signal_at_change"] = sum(r["signal_at_change"] for r in spc)
-    return {"summary": summary, "ach": ach, "redteam": rt, "spc": spc}
+    return {"summary": summary, "ach": ach, "redteam": rt, "spc": spc, "rcf": rcf}
 
 
 def table(res: dict) -> str:
@@ -205,6 +231,13 @@ def table(res: dict) -> str:
     out += ["", "| series | points | episodes | change at point | signal at the change |", "|---|--:|--:|--:|:-:|"]
     for r in res.get("spc", []):
         out.append(f"| {r['id']} | {r['points']} | {len(r['episodes'])} | {r['change_point']} | {y(r['signal_at_change'])} |")
+    out += ["", "| history | tested | refused | <= P50 / P80 / P90 | pinball P50 / P80 / P90 | naive <= P50 / P80 / P90 | naive pinball |",
+            "|---|--:|--:|---|---|---|---|"]
+    for r in res.get("rcf", []):
+        c, p, nc, np_ = r["coverage"], r["pinball"], r["naive_coverage"], r["naive_pinball"]
+        out.append(f"| {r['id']} | {r['tested']} | {r['refused']} | {c['p50']:.0%} / {c['p80']:.0%} / {c['p90']:.0%} | "
+                   f"{p['p50']:.2f} / {p['p80']:.2f} / {p['p90']:.2f} | {nc['p50']:.0%} / {nc['p80']:.0%} / {nc['p90']:.0%} | "
+                   f"{np_['p50']:.2f} / {np_['p80']:.2f} / {np_['p90']:.2f} |")
     s = res["summary"]
     out += ["", "summary: " + ", ".join(f"{k}={v}" for k, v in s.items())]
     return "\n".join(out)

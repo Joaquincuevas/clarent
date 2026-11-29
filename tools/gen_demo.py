@@ -24,6 +24,8 @@ DEMOS = {
     "redteam-pr.md": (["redteam", "check", "methods/redteam/examples/pr/findings.json"], 0),
     "spc-pytest.md": (["spc", "chart", "--gh-json", "methods/spc/examples/gh-pytest-main-runs.json", "--window", "5"], 0),
     "intent-lint.txt": (["intent", "lint", "methods/intent/examples/httpx-migration.md"], 0),
+    "rcf-forecast.md": (["rcf", "forecast", "methods/rcf/examples/history.synthetic.json", "--path", "src/parser/x.py",
+                         "--inside", "1"], 0),
     "redteam-rejected.md": (["redteam", "check", "methods/redteam/examples/design-doc/findings.rejected.json"], 1),
 }
 

@@ -1,0 +1,1086 @@
+{
+ "schema": "clarent.rcf/1",
+ "source": "EJEMPLO SINTÉTICO: generado con semilla 7 por tests/test_rcf.py:synthetic()",
+ "items": [
+  {
+   "id": "#0",
+   "start": "2026-01-01T00:00:00+00:00",
+   "end": "2026-01-09T05:43:11.508816+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "bot[bot]"
+  },
+  {
+   "id": "#1",
+   "start": "2026-01-02T00:00:00+00:00",
+   "end": "2026-01-02T07:41:46.694902+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#2",
+   "start": "2026-01-03T00:00:00+00:00",
+   "end": "2026-01-14T12:13:27.384706+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#3",
+   "start": "2026-01-04T00:00:00+00:00",
+   "end": "2026-01-04T06:11:26.796134+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#4",
+   "start": "2026-01-05T00:00:00+00:00",
+   "end": "2026-01-15T08:36:42.051721+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#5",
+   "start": "2026-01-06T00:00:00+00:00",
+   "end": "2026-01-06T11:49:16.417937+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#6",
+   "start": "2026-01-07T00:00:00+00:00",
+   "end": "2026-01-12T13:55:11.071005+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#7",
+   "start": "2026-01-08T00:00:00+00:00",
+   "end": "2026-01-08T14:32:33.957878+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#8",
+   "start": "2026-01-09T00:00:00+00:00",
+   "end": "2026-01-14T08:59:56.248894+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#9",
+   "start": "2026-01-10T00:00:00+00:00",
+   "end": "2026-01-10T13:07:33.589655+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#10",
+   "start": "2026-01-11T00:00:00+00:00",
+   "end": "2026-01-16T16:45:55.085968+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "bot[bot]"
+  },
+  {
+   "id": "#11",
+   "start": "2026-01-12T00:00:00+00:00",
+   "end": "2026-01-12T06:32:30.083482+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#12",
+   "start": "2026-01-13T00:00:00+00:00",
+   "end": "2026-01-22T05:53:04.579419+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#13",
+   "start": "2026-01-14T00:00:00+00:00",
+   "end": "2026-01-14T20:40:32.018857+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#14",
+   "start": "2026-01-15T00:00:00+00:00",
+   "end": "2026-01-21T05:42:44.894433+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#15",
+   "start": "2026-01-16T00:00:00+00:00",
+   "end": "2026-01-16T09:05:10.277234+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#16",
+   "start": "2026-01-17T00:00:00+00:00",
+   "end": "2026-01-28T06:35:02.304158+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#17",
+   "start": "2026-01-18T00:00:00+00:00",
+   "end": "2026-01-18T22:59:45.642103+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#18",
+   "start": "2026-01-19T00:00:00+00:00",
+   "end": "2026-01-29T18:30:16.947606+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#19",
+   "start": "2026-01-20T00:00:00+00:00",
+   "end": "2026-01-20T12:24:58.554408+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#20",
+   "start": "2026-01-21T00:00:00+00:00",
+   "end": "2026-02-04T18:18:04.411232+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "bot[bot]"
+  },
+  {
+   "id": "#21",
+   "start": "2026-01-22T00:00:00+00:00",
+   "end": "2026-01-22T05:41:39.794884+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#22",
+   "start": "2026-01-23T00:00:00+00:00",
+   "end": "2026-02-05T14:01:56.748618+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#23",
+   "start": "2026-01-24T00:00:00+00:00",
+   "end": "2026-01-24T10:21:37.793871+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#24",
+   "start": "2026-01-25T00:00:00+00:00",
+   "end": "2026-01-31T10:37:16.392021+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#25",
+   "start": "2026-01-26T00:00:00+00:00",
+   "end": "2026-01-26T07:03:41.799496+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#26",
+   "start": "2026-01-27T00:00:00+00:00",
+   "end": "2026-02-04T02:02:08.296024+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#27",
+   "start": "2026-01-28T00:00:00+00:00",
+   "end": "2026-01-28T20:28:10.653942+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#28",
+   "start": "2026-01-29T00:00:00+00:00",
+   "end": "2026-02-04T19:22:27.592254+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#29",
+   "start": "2026-01-30T00:00:00+00:00",
+   "end": "2026-01-30T15:58:00.203312+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#30",
+   "start": "2026-01-31T00:00:00+00:00",
+   "end": "2026-02-11T09:20:21.237152+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "bot[bot]"
+  },
+  {
+   "id": "#31",
+   "start": "2026-02-01T00:00:00+00:00",
+   "end": "2026-02-01T11:57:00.118153+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#32",
+   "start": "2026-02-02T00:00:00+00:00",
+   "end": "2026-02-12T11:27:31.218373+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#33",
+   "start": "2026-02-03T00:00:00+00:00",
+   "end": "2026-02-03T06:00:19.973950+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#34",
+   "start": "2026-02-04T00:00:00+00:00",
+   "end": "2026-02-09T14:18:15.410851+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#35",
+   "start": "2026-02-05T00:00:00+00:00",
+   "end": "2026-02-05T08:45:15.866230+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#36",
+   "start": "2026-02-06T00:00:00+00:00",
+   "end": "2026-02-17T19:17:45.576829+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#37",
+   "start": "2026-02-07T00:00:00+00:00",
+   "end": "2026-02-07T13:00:35.180168+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#38",
+   "start": "2026-02-08T00:00:00+00:00",
+   "end": "2026-02-16T03:23:43.155206+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#39",
+   "start": "2026-02-09T00:00:00+00:00",
+   "end": "2026-02-09T16:02:34.036006+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#40",
+   "start": "2026-02-10T00:00:00+00:00",
+   "end": "2026-02-19T12:45:51.301184+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "bot[bot]"
+  },
+  {
+   "id": "#41",
+   "start": "2026-02-11T00:00:00+00:00",
+   "end": "2026-02-11T10:33:19.894823+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#42",
+   "start": "2026-02-12T00:00:00+00:00",
+   "end": "2026-02-24T22:39:03.872035+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#43",
+   "start": "2026-02-13T00:00:00+00:00",
+   "end": "2026-02-13T18:13:14.495259+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#44",
+   "start": "2026-02-14T00:00:00+00:00",
+   "end": "2026-02-21T10:34:59.385264+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#45",
+   "start": "2026-02-15T00:00:00+00:00",
+   "end": "2026-02-15T15:49:44.166853+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#46",
+   "start": "2026-02-16T00:00:00+00:00",
+   "end": "2026-02-26T06:02:49.779293+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#47",
+   "start": "2026-02-17T00:00:00+00:00",
+   "end": "2026-02-17T21:36:09.503694+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#48",
+   "start": "2026-02-18T00:00:00+00:00",
+   "end": "2026-03-02T07:04:00.730075+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#49",
+   "start": "2026-02-19T00:00:00+00:00",
+   "end": "2026-02-19T10:19:42.258309+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#50",
+   "start": "2026-02-20T00:00:00+00:00",
+   "end": "2026-03-06T19:14:31.068234+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "bot[bot]"
+  },
+  {
+   "id": "#51",
+   "start": "2026-02-21T00:00:00+00:00",
+   "end": "2026-02-21T07:04:00.706593+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#52",
+   "start": "2026-02-22T00:00:00+00:00",
+   "end": "2026-03-03T04:20:58.118022+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#53",
+   "start": "2026-02-23T00:00:00+00:00",
+   "end": "2026-02-23T19:20:13.581052+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#54",
+   "start": "2026-02-24T00:00:00+00:00",
+   "end": "2026-03-02T12:28:34.637947+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#55",
+   "start": "2026-02-25T00:00:00+00:00",
+   "end": "2026-02-25T14:11:17.129505+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#56",
+   "start": "2026-02-26T00:00:00+00:00",
+   "end": "2026-03-03T09:24:35.070089+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#57",
+   "start": "2026-02-27T00:00:00+00:00",
+   "end": "2026-02-27T17:37:47.080004+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#58",
+   "start": "2026-02-28T00:00:00+00:00",
+   "end": "2026-03-12T15:29:49.228408+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#59",
+   "start": "2026-03-01T00:00:00+00:00",
+   "end": "2026-03-01T15:48:07.552992+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#60",
+   "start": "2026-03-02T00:00:00+00:00",
+   "end": "2026-03-15T18:06:52.829422+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "bot[bot]"
+  },
+  {
+   "id": "#61",
+   "start": "2026-03-03T00:00:00+00:00",
+   "end": "2026-03-03T10:49:26.228088+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#62",
+   "start": "2026-03-04T00:00:00+00:00",
+   "end": "2026-03-15T22:52:15.196460+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#63",
+   "start": "2026-03-05T00:00:00+00:00",
+   "end": "2026-03-05T16:12:42.845905+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#64",
+   "start": "2026-03-06T00:00:00+00:00",
+   "end": "2026-03-16T19:10:29.456500+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#65",
+   "start": "2026-03-07T00:00:00+00:00",
+   "end": "2026-03-07T13:33:32.912500+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#66",
+   "start": "2026-03-08T00:00:00+00:00",
+   "end": "2026-03-21T09:35:32.162363+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#67",
+   "start": "2026-03-09T00:00:00+00:00",
+   "end": "2026-03-09T22:56:16.357294+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#68",
+   "start": "2026-03-10T00:00:00+00:00",
+   "end": "2026-03-19T17:47:00.963531+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#69",
+   "start": "2026-03-11T00:00:00+00:00",
+   "end": "2026-03-11T17:33:06.200442+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#70",
+   "start": "2026-03-12T00:00:00+00:00",
+   "end": "2026-03-17T14:33:38.385444+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "bot[bot]"
+  },
+  {
+   "id": "#71",
+   "start": "2026-03-13T00:00:00+00:00",
+   "end": "2026-03-13T18:16:07.128513+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#72",
+   "start": "2026-03-14T00:00:00+00:00",
+   "end": "2026-03-25T11:18:39.330312+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#73",
+   "start": "2026-03-15T00:00:00+00:00",
+   "end": "2026-03-15T23:52:02.791336+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#74",
+   "start": "2026-03-16T00:00:00+00:00",
+   "end": "2026-03-29T05:15:43.015631+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#75",
+   "start": "2026-03-17T00:00:00+00:00",
+   "end": "2026-03-17T10:15:51.243178+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#76",
+   "start": "2026-03-18T00:00:00+00:00",
+   "end": "2026-03-26T20:35:23.806274+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#77",
+   "start": "2026-03-19T00:00:00+00:00",
+   "end": "2026-03-19T17:38:17.275722+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  },
+  {
+   "id": "#78",
+   "start": "2026-03-20T00:00:00+00:00",
+   "end": "2026-03-25T05:24:54.369840+00:00",
+   "paths": [
+    "src/parser/core.py",
+    "tests/parser/test_core.py"
+   ],
+   "labels": [
+    "parser"
+   ],
+   "size": 300,
+   "author": "dev"
+  },
+  {
+   "id": "#79",
+   "start": "2026-03-21T00:00:00+00:00",
+   "end": "2026-03-21T13:39:52.378189+00:00",
+   "paths": [
+    "docs/guide/a.md"
+   ],
+   "labels": [
+    "docs"
+   ],
+   "size": 20,
+   "author": "dev"
+  }
+ ]
+}

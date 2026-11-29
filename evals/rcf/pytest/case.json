@@ -1,0 +1,6 @@
+{
+  "id": "pytest",
+  "source": "gh pr list -R pytest-dev/pytest --state merged --limit 400 --json number,createdAt,mergedAt,additions,deletions,labels,author,files (2026-11-28), converted with `clarent rcf build --gh-json`",
+  "backtest": {"last": 100, "exclude_authors": ["app/*"]},
+  "note": "Each of the last 100 human PRs is forecast from PRs that were merged before it was opened (no look-ahead). The baseline uses every earlier human PR, with no similarity."
+}

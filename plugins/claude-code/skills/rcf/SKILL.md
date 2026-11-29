@@ -19,7 +19,7 @@ Stdlib-only Python. Use whichever of `python3` / `python` exists:
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/run.py" build .clarent/rcf/history.json --gh OWNER/REPO   # or --git . (merge commits)
-python3 "${CLAUDE_SKILL_DIR}/scripts/run.py" forecast .clarent/rcf/history.json --path src/orders/ --size 200 --exclude-author 'app/*'
+python3 "${CLAUDE_SKILL_DIR}/scripts/run.py" forecast .clarent/rcf/history.json --exclude-author 'app/*'   # optional: --path src/orders/ --size 200
 python3 "${CLAUDE_SKILL_DIR}/scripts/run.py" log .clarent/rcf/history.json --id <branch> --path ... --inside 2
 python3 "${CLAUDE_SKILL_DIR}/scripts/run.py" score --history .clarent/rcf/history.json
 python3 "${CLAUDE_SKILL_DIR}/scripts/run.py" backtest .clarent/rcf/history.json --exclude-author 'app/*'
@@ -29,7 +29,8 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/run.py" backtest .clarent/rcf/history.json 
 
 1. **Build the history** once (`--gh` for squash-merge repositories, `--git` for merge commits). Exclude bots
    (`--exclude-author 'app/*'`, `--exclude-author 'dependabot*'`).
-2. **Describe the work**: the folders it will touch (`--path`), a label if the repo uses them, expected changed lines.
+2. **Start from the whole history** (no `--path`): in the eval, similarity by folders and size did no better than
+   the whole history. Add `--path`, `--label` or `--size` only to check whether this kind of work differs, and say so.
 3. **Forecast without `--inside` first** and show the P50/P80/P90. If it refuses (fewer than 10 similar items),
    say so; widen the target or use `--any`, and say you did.
 4. **Then** ask for (or give) the inside estimate and re-run with `--inside`: the report says where it falls.

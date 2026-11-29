@@ -17,7 +17,7 @@
 | 1 | **H3** npx and yarn launch Jest with different environments (cwd, INIT_CWD, PWD or npm_* variables). Jest computes a different rootDir or runner path from them. | 0 | alive | — |
 | 1 | **H5** Yarn classic's install layout (symlinked or linked local package, different hoisting) makes the realpath of the runner differ from its logical path. This breaks resolution only when the directory is deeply nested. | 0 | alive | — |
 | 1 | **H6** Something else, not covered by H1-H5. | 0 | catch-all | — |
-| 2 | **H2** unrs-resolver mishandles relative or nested paths. With the directory layout Yarn produces, it returns a different file from the one Node's resolution would return. | 9 | refuted | E5 |
+| 2 | **H2** unrs-resolver mishandles relative or nested paths. With the directory layout Yarn produces, it returns a different file from the one Node's resolution would return. | 9 | contested | E5 |
 | 3 | **H4** The runner module loads but its export shape (CJS/ESM interop, namespace object versus default export) is not a constructor. | 36 | refuted | E5, E6, E2 |
 
 ## Matrix
@@ -54,14 +54,15 @@ Evidence that does **not discriminate** under ACH logic: E1, E3, E4, E7. Consist
 
 | Test | Priority | Favors | Against |
 |---|--:|---|---|
-| **P1** In foo/bar/dip run `npx jest --showConfig` and `yarn jest --showConfig` and diff the rootDir, cwd and runner values. Outcome rated: the configs differ in rootDir or runner. | 9.0 | H1, H3 | — |
-| **P2** Print INIT_CWD, PWD, process.cwd() and npm_config_* variables from inside the Jest process under `npx jest` and under `yarn jest`. Outcome rated: they differ and the `../../../` offset matches the difference. | 9.0 | H1, H3 | — |
-| **P3** Call unrs-resolver directly with the failing basedir and runner specifier and compare against Node's `require.resolve` with the same inputs. Outcome rated: unrs-resolver returns a different file. | 9.0 | H5 | H1, H3 |
-| **P4** Repeat the repro with `npm install` instead of Yarn, at the same depth, and run `npx jest`. Outcome rated: the error disappears. | 9.0 | H5 | H3 |
-| **P6** Run `npx jest` from directories nested 1, 2, 3 and 4 levels deep in the Yarn-installed repro. Outcome rated: failure begins at depth 3 and grows with depth, with the `../` count in the path tracking depth. | 3.0 | H1, H3, H5 | — |
+| **P4** Repeat the repro with `npm install` instead of Yarn, at the same depth, and run `npx jest`. Outcome rated: the error disappears. | 9.0 | H5, H2 | H3 |
+| **P1** In foo/bar/dip run `npx jest --showConfig` and `yarn jest --showConfig` and diff the rootDir, cwd and runner values. Outcome rated: the configs differ in rootDir or runner. | 13.5 | H1, H3 | H2 |
+| **P2** Print INIT_CWD, PWD, process.cwd() and npm_config_* variables from inside the Jest process under `npx jest` and under `yarn jest`. Outcome rated: they differ and the `../../../` offset matches the difference. | 13.5 | H1, H3 | H2 |
+| **P3** Call unrs-resolver directly with the failing basedir and runner specifier and compare against Node's `require.resolve` with the same inputs. Outcome rated: unrs-resolver returns a different file. | 13.5 | H5, H2 | H1, H3 |
+| **P6** Run `npx jest` from directories nested 1, 2, 3 and 4 levels deep in the Yarn-installed repro. Outcome rated: failure begins at depth 3 and grows with depth, with the `../` count in the path tracking depth. | 3.0 | H1, H3, H5, H2 | — |
 
 ## Warnings
 
+- H2 passes the refutation threshold on a single item (E5), so it is kept alive as contested. One observation is a weak reason to discard a cause: re-check E5 and its rating.
 - H6 (catch-all) is not refuted: 'something else' cannot be ruled out. Treat the leader as a working hypothesis, not a conclusion.
 - Fragile conclusion: removing E5 changes the leader. Verify that evidence first.
 

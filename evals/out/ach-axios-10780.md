@@ -52,9 +52,9 @@ Evidence that does **not discriminate** under ACH logic: E1, E5. Consistent with
 
 | Test | Priority | Favors | Against |
 |---|--:|---|---|
+| **T4** PROPOSED: Run the unchanged repro with axios 1.15.1 on Node 20 and Node 22 as well as Node 24. Outcome of interest: the warning also appears on the older Node versions. | 9.0 | H1, H5, H2 | H4 |
 | **T1** PROPOSED: In the repro on 1.15.1, after Promise.all resolves and a setImmediate tick, read socket.listenerCount('error') on the pooled socket. Outcome of interest: the count returns to its pre-request baseline. | 18.0 | H1, H5 | H2 |
 | **T3** PROPOSED: Timestamp each request's response 'end', its req 'close', and the next request's 'socket' event on the same socket. Outcome of interest: req 'close' fires for every request but consistently after the next request's 'socket' event, with the gap growing under slower response consumers. | 13.5 | H1, H5 | H2 |
-| **T4** PROPOSED: Run the unchanged repro with axios 1.15.1 on Node 20 and Node 22 as well as Node 24. Outcome of interest: the warning also appears on the older Node versions. | 9.0 | H1, H5, H2 | H4 |
 | **T2** PROPOSED: Wrap socket.on/removeListener in the repro to track listeners named handleRequestSocketError separately from other 'error' listeners. Outcome of interest: the peak count of that specific handler on one socket exceeds 10. | 4.5 | H1, H5, H2 | — |
 | **T5** PROPOSED: Run the repro on 1.15.1 with only the #10576 socket-error hunk in the http adapter reverted (or patched to a no-op). Outcome of interest: the warning disappears. | 4.5 | H1, H5, H2 | — |
 

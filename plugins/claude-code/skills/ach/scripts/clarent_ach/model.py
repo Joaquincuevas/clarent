@@ -23,6 +23,7 @@ COST_VALUE = {"low": 1, "medium": 2, "high": 3}
 STATUSES = ("observed", "proposed")
 
 DEFAULT_REFUTE_THRESHOLD = 6
+DEFAULT_REFUTE_MIN_ITEMS = 2   # refuting on one observation is fragile (evals/RESULTS.md)
 
 
 class ACHError(ValueError):
@@ -63,6 +64,7 @@ class Analysis:
     hypotheses: tuple[Hypothesis, ...]
     evidence: tuple[Evidence, ...]
     refute_threshold: int
+    refute_min_items: int
     warnings: tuple[str, ...]
 
     @property
@@ -114,7 +116,13 @@ def parse(data: dict, *, strict: bool = False) -> Analysis:
         eid = str(_need(e, "id", where))
         if any(x.id == eid for x in evs):
             raise ACHError(t("dup_id", where=where, id=eid))
-        status = str(e.get("status", "observed")).lower()
+        if "status" not in e and not str(e.get("ref", "")).strip():
+            # v0.2: no status and no citation is a test someone proposes, not something observed
+            # (a model-written matrix in evals/ lost its proposed tests this way and refuted the real cause)
+            status = "proposed"
+            warnings.append(t("w_no_status", eid=e.get("id", where)))
+        else:
+            status = str(e.get("status", "observed")).lower()
         if status not in STATUSES:
             raise ACHError(t("bad_status", where=where, allowed=STATUSES))
         ratings_raw = e.get("ratings", {})
@@ -162,6 +170,7 @@ def parse(data: dict, *, strict: bool = False) -> Analysis:
         warnings.append(t("w_only_confirms"))
 
     threshold = int(data.get("refute_threshold", DEFAULT_REFUTE_THRESHOLD))
+    min_items = max(1, int(data.get("refute_min_items", DEFAULT_REFUTE_MIN_ITEMS)))
     if strict and warnings:
         raise ACHError(t("strict_fail") + "\n  - " + "\n  - ".join(warnings))
     return Analysis(
@@ -170,5 +179,6 @@ def parse(data: dict, *, strict: bool = False) -> Analysis:
         hypotheses=tuple(hyps),
         evidence=tuple(evs),
         refute_threshold=threshold,
+        refute_min_items=min_items,
         warnings=tuple(warnings),
     )

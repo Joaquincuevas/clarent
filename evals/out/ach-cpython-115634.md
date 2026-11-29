@@ -15,8 +15,8 @@
 |---|-----------|---------------:|--------|-----------------|
 | 1 | **H3** The manager thread deadlocks or loses a wakeup when handling the exiting worker's sentinel, so it stops processing the queue whether or not a replacement was started. | 0 | alive | — |
 | 1 | **H6** Something else, not covered by H1-H5. | 0 | catch-all | — |
-| 2 | **H1** After a worker exits at its task limit, the executor manager thread does not start a replacement (process-count or idle-worker accounting skips the respawn), so pending work items are never served. | 6 | refuted | E2 |
-| 2 | **H2** A replacement worker is spawned, but it hangs or dies silently during spawn bootstrap (for example while re-importing the main module). The manager does not notice, so queued items are never consumed. | 6 | refuted | E2 |
+| 2 | **H1** After a worker exits at its task limit, the executor manager thread does not start a replacement (process-count or idle-worker accounting skips the respawn), so pending work items are never served. | 6 | contested | E2 |
+| 2 | **H2** A replacement worker is spawned, but it hangs or dies silently during spawn bootstrap (for example while re-importing the main module). The manager does not notice, so queued items are never consumed. | 6 | contested | E2 |
 | 3 | **H4** The hang is specific to the reporter's environment (WSL2, Ubuntu packaging, or a pre-release build) and is not a general CPython bug. | 21 | refuted | E7, E10, E11 |
 | 4 | **H5** The hang is user error: the script lacks an `if __name__ == '__main__'` guard, which the spawn start method requires. | 36 | refuted | E8, E9 |
 
@@ -65,11 +65,11 @@ Evidence that does **not discriminate** under ACH logic: E1, E3, E4, E5, E6. Con
 | **T1** PROPOSED: Run the guarded repro with multiprocessing.log_to_stderr(logging.DEBUG), and when it hangs run `ps --ppid <main pid>`. Outcome rated: no live pool worker child exists after the first worker exits. | 18.0 | H1 | H2 |
 | **T5** PROPOSED: At the hang, dump thread stacks with py-spy or faulthandler.dump_traceback_later. Outcome rated: the manager thread is idle in connection.wait with items still pending, not blocked on a lock. | 13.5 | H1, H2 | H3 |
 | **T3** PROPOSED: Run the guarded repro with an explicit mp_context=multiprocessing.get_context('forkserver'). Outcome rated: it still hangs, so the problem is not specific to the spawn bootstrap path. | 9.0 | H3, H1 | H2 |
-| **T4** PROPOSED: Run the guarded repro on native bare-metal Linux and on macOS (spawn default), outside WSL2 and Docker. Outcome rated: it still hangs. | 9.0 | H3, H1, H2 | H4, H5 |
-| **T2** PROPOSED: Run the guarded repro with 2 and 3 submitted tasks (max_tasks_per_child=2, 1 worker). Outcome rated: 2 tasks complete, 3 tasks hang on the third result, so the first restart is the failure point. | 6.0 | H3, H1, H2 | H5 |
 
 ## Warnings
 
+- H1 passes the refutation threshold on a single item (E2), so it is kept alive as contested. One observation is a weak reason to discard a cause: re-check E2 and its rating.
+- H2 passes the refutation threshold on a single item (E2), so it is kept alive as contested. One observation is a weak reason to discard a cause: re-check E2 and its rating.
 - H6 (catch-all) is not refuted: 'something else' cannot be ruled out. Treat the leader as a working hypothesis, not a conclusion.
 - Fragile conclusion: removing E2 changes the leader. Verify that evidence first.
 

@@ -208,7 +208,15 @@ def parse(data: dict, base_dir: Path, *, root: Path | None = None, targets: list
         where = f"attacks[{i}]"
         if not isinstance(x, dict):
             raise RedTeamError(t("not_object", where=where))
-        xid = str(_need(x, "id", where))
+        if x.get("id") in ("", None):   # v0.2: models often omit attack ids (evals/RESULTS.md); number them
+            used = {str(y.get("id")) for y in raw_x if isinstance(y, dict) and y.get("id")}
+            n = i + 1
+            while f"X{n}" in used:
+                n += 1
+            xid = f"X{n}"
+            warnings.append(t("w_auto_id", where=where, id=xid))
+        else:
+            xid = str(x["id"])
         if any(y.id == xid for y in attacks):
             raise RedTeamError(t("dup_id", where=where, id=xid))
         cls = str(_need(x, "class", where))

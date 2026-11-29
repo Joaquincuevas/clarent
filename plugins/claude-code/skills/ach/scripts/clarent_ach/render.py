@@ -23,7 +23,7 @@ def markdown(an: Analysis, res: Result) -> str:
           f"| # | {t('col_hyp')} | {t('col_incons')} | {t('col_state')} | {t('col_contra')} |",
           "|---|-----------|---------------:|--------|-----------------|"]
     for s in res.scores:
-        state = t("st_catch_all") if s.catch_all else (t("st_refuted") if s.refuted else t("st_alive"))
+        state = t("st_catch_all") if s.catch_all else (t("st_refuted") if s.refuted else t("st_contested") if s.contested else t("st_alive"))
         L.append(f"| {s.rank} | **{s.id}** {s.text} | {s.inconsistency} | {state} | "
                  f"{', '.join(s.contradicted_by) or '—'} |")
     L.append("")

@@ -29,7 +29,7 @@ def _thread(repo: str, n: int) -> dict:
 
 
 def _cut(text: str) -> str:
-    text = (text or "").strip()
+    text = (text or "").replace("\r\n", "\n").strip()
     return text if len(text) <= MAX_CHARS else text[:MAX_CHARS] + "\n\n[... cut by evals/fetch.py ...]"
 
 

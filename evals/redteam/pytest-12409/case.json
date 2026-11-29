@@ -8,5 +8,5 @@
   "failed_assumption": "OrderedDict.move_to_end behaves the same on every supported interpreter. A PyPy bug in move_to_end(last=False) corrupted the dict and crashed collection with a KeyError; pytest added a workaround.",
   "failed_class": "dependency",
   "truth_attacks": [],
-  "truth_mapping_note": ""
+  "truth_mapping_note": "X8 worries about typing.OrderedDict behaving differently across Python versions, not about OrderedDict.move_to_end on PyPy. Not counted."
 }

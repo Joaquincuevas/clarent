@@ -18,7 +18,7 @@
 | 1 | **H3** A specific third-party library code pattern (a tanstack package was raised in the thread) is mishandled by the 5.99.0 parser or code generation, producing an undeclared reference. | 0 | alive | — |
 | 1 | **H6** Something else (e.g. a changed runtime-requirement or chunk-graph behaviour not covered above). | 0 | catch-all | — |
 | 2 | **H5** A custom plugin, loader or configuration in the affected apps depends on webpack internals that changed in 5.99.0 and produces broken output. | 4 | alive | E4 |
-| 3 | **H4** The minifier (e.g. terser) mangles or drops a binding, and the 5.99.0 output merely exposes it. | 12 | refuted | E3 |
+| 3 | **H4** The minifier (e.g. terser) mangles or drops a binding, and the 5.99.0 output merely exposes it. | 12 | contested | E3 |
 
 ## Matrix
 
@@ -51,14 +51,15 @@ Evidence that does **not discriminate** under ACH logic: E1, E2, E5. Consistent 
 
 | Test | Priority | Favors | Against |
 |---|--:|---|---|
+| **T2** Proposed: git bisect webpack between v5.98.0 and v5.99.0 against the affected app, and inspect the first bad commit. Rated for the outcome that it touches export/constant inlining or tree-shaking code. | 18.0 | H2 | H1, H5, H4 |
+| **T1** Proposed: build with 5.99.0 and optimization.concatenateModules set to false (dev and prod). Rated for the outcome that the ReferenceError still occurs. | 13.5 | H2, H3, H5, H4 | H1 |
+| **T5** Proposed: diff the unminified 5.98.0 and 5.99.0 bundles for the undefined identifier named in the error. Rated for the outcome that its declaration is missing or renamed inside a concatenated module group in the 5.99.0 output. | 18.0 | H1, H2 | H4 |
 | **T3** Proposed: build a minimal entry that imports only the suspected tanstack package(s) with 5.99.0 and run it. Rated for the outcome that the ReferenceError reproduces. | 18.0 | H1, H2, H3 | H5 |
-| **T1** Proposed: build with 5.99.0 and optimization.concatenateModules set to false (dev and prod). Rated for the outcome that the ReferenceError still occurs. | 13.5 | H2, H3, H5 | H1 |
-| **T2** Proposed: git bisect webpack between v5.98.0 and v5.99.0 against the affected app, and inspect the first bad commit. Rated for the outcome that it touches export/constant inlining or tree-shaking code. | 13.5 | H2 | H1, H5 |
-| **T4** Proposed: build the affected app with 5.99.0 using a stripped-down config (no custom plugins or loaders, optimization.minimize false). Rated for the outcome that the ReferenceError still occurs. | 13.5 | H1, H2, H3 | H5 |
-| **T5** Proposed: diff the unminified 5.98.0 and 5.99.0 bundles for the undefined identifier named in the error. Rated for the outcome that its declaration is missing or renamed inside a concatenated module group in the 5.99.0 output. | 9.0 | H1, H2 | — |
+| **T4** Proposed: build the affected app with 5.99.0 using a stripped-down config (no custom plugins or loaders, optimization.minimize false). Rated for the outcome that the ReferenceError still occurs. | 13.5 | H1, H2, H3 | H5, H4 |
 
 ## Warnings
 
+- H4 passes the refutation threshold on a single item (E3), so it is kept alive as contested. One observation is a weak reason to discard a cause: re-check E3 and its rating.
 - H6 (catch-all) is not refuted: 'something else' cannot be ruled out. Treat the leader as a working hypothesis, not a conclusion.
 - Fragile conclusion: removing E3, E4 changes the leader. Verify that evidence first.
 

@@ -15,7 +15,7 @@
 |---|-----------|---------------:|--------|-----------------|
 | 1 | **H1** A fixed depth cap in the pydantic-core recursion guard is hit by deep nesting and is reported as a cyclic reference. Failure depends on nesting depth (about 256 for validation, about 128 for serialization), not on content. | 0 | alive | — |
 | 1 | **H6** Something else, such as a Python-level or json-parsing effect, a version-specific regression, or an interaction not listed above. | 0 | catch-all | — |
-| 2 | **H3** A native stack-safety limit (stack headroom check) in the Rust code is mapped to the same cyclic-reference error. The failing depth would vary with platform, build and thread stack size. | 6 | refuted | E9 |
+| 2 | **H3** A native stack-safety limit (stack headroom check) in the Rust code is mapped to the same cyclic-reference error. The failing depth would vary with platform, build and thread stack size. | 6 | contested | E9 |
 | 3 | **H5** The failure is specific to schema shape (discriminated unions, forward-ref/definition references, or Optional self-reference) and not to depth in general. | 12 | refuted | E5, E8 |
 | 4 | **H2** The recursion guard tracks visited objects by identity (id/address). Reused ids of temporary or interned objects produce false 'already visiting' hits, so failures depend on allocation patterns rather than depth. | 22 | refuted | E5, E8, E9, E3 |
 | 4 | **H4** Total input size or node count, not depth, triggers the error (for example a counter that accumulates across a large document). | 22 | refuted | E5, E8, E9, E6 |
@@ -60,14 +60,14 @@ Evidence that does **not discriminate** under ACH logic: E1, E10, E2, E4, E7. Co
 
 | Test | Priority | Favors | Against |
 |---|--:|---|---|
-| **T1** PROPOSED: Sweep depth n (250-260, then 512, 1000) for the Optional[A] repro and record the exact threshold. Repeat in threads with different threading.stack_size values and on another OS/arch. Predicted outcome: the same sharp threshold regardless of stack size and platform. | 8.0 | H1 | H3, H2, H4 |
-| **T3** PROPOSED: Run the depth-256 chain with the Optional[A] schema, then with the discriminated-union EventTactic/Event schema, then with a plain list-nesting schema, and compare thresholds. Predicted outcome: all schemas fail at a comparable depth, independent of union or discriminator use. | 8.0 | H1, H3 | H5 |
-| **T4** PROPOSED: Run the depth-255 and depth-256 validations 1,000 times each in one process, varying gc and allocation pressure. Predicted outcome: results are fully deterministic (255 always passes, 256 always fails). | 8.0 | H1, H3, H5, H4 | H2 |
-| **T5** PROPOSED: Read pydantic-core's recursion guard (src/recursion_guard.rs and its callers) and check for an explicit depth counter with a constant limit that produces the recursion_loop / 'depth exceeded' errors. Predicted outcome: an explicit constant depth limit exists and matches the observed thresholds. | 8.0 | H1 | H3, H2, H4 |
-| **T2** PROPOSED: Validate a wide, shallow acyclic input (for example a list of 1,000,000 small models, or a tree of depth 10 with millions of nodes). Predicted outcome: validates without error. | 6.0 | H1, H3, H2 | H4 |
+| **T1** PROPOSED: Sweep depth n (250-260, then 512, 1000) for the Optional[A] repro and record the exact threshold. Repeat in threads with different threading.stack_size values and on another OS/arch. Predicted outcome: the same sharp threshold regardless of stack size and platform. | 8.0 | H1 | H3 |
+| **T5** PROPOSED: Read pydantic-core's recursion guard (src/recursion_guard.rs and its callers) and check for an explicit depth counter with a constant limit that produces the recursion_loop / 'depth exceeded' errors. Predicted outcome: an explicit constant depth limit exists and matches the observed thresholds. | 8.0 | H1 | H3 |
+| **T3** PROPOSED: Run the depth-256 chain with the Optional[A] schema, then with the discriminated-union EventTactic/Event schema, then with a plain list-nesting schema, and compare thresholds. Predicted outcome: all schemas fail at a comparable depth, independent of union or discriminator use. | 2.0 | H1, H3 | — |
+| **T4** PROPOSED: Run the depth-255 and depth-256 validations 1,000 times each in one process, varying gc and allocation pressure. Predicted outcome: results are fully deterministic (255 always passes, 256 always fails). | 2.0 | H1, H3 | — |
 
 ## Warnings
 
+- H3 passes the refutation threshold on a single item (E9), so it is kept alive as contested. One observation is a weak reason to discard a cause: re-check E9 and its rating.
 - H6 (catch-all) is not refuted: 'something else' cannot be ruled out. Treat the leader as a working hypothesis, not a conclusion.
 - Fragile conclusion: removing E9 changes the leader. Verify that evidence first.
 

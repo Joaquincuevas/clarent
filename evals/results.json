@@ -3,11 +3,12 @@
     "ach_cases": 10,
     "truth_in_set": 10,
     "truth_leader": 5,
-    "truth_alive": 7,
-    "top_test_points_to_truth": 7,
-    "simulated_reached": 4,
+    "truth_alive": 10,
+    "top_test_points_to_truth": 9,
+    "simulated_reached": 5,
+    "stuck_explained": 4,
     "redteam_cases": 5,
-    "redteam_detected": 2,
+    "redteam_detected": 3,
     "redteam_in_top": 2
   },
   "ach": [
@@ -34,14 +35,17 @@
       "truth_rank": 1,
       "truth_leader": true,
       "truth_alive": true,
-      "top_test": "T1",
+      "top_test": "T4",
       "top_test_points_to_truth": true,
       "simulated_steps": null,
       "simulated_tests": [
+        "T4",
         "T1",
         "T3",
-        "T4"
-      ]
+        "T2",
+        "T5"
+      ],
+      "stuck_explained": true
     },
     {
       "id": "cpython-104344",
@@ -66,11 +70,13 @@
       "truth_alive": true,
       "top_test": "P2",
       "top_test_points_to_truth": true,
-      "simulated_steps": 2,
+      "simulated_steps": 3,
       "simulated_tests": [
         "P2",
+        "P1",
         "P3"
-      ]
+      ],
+      "stuck_explained": false
     },
     {
       "id": "cpython-115634",
@@ -91,14 +97,15 @@
       "thread_hours_to_cause": 4.0,
       "truth_rank": 2,
       "truth_leader": false,
-      "truth_alive": false,
+      "truth_alive": true,
       "top_test": "T1",
       "top_test_points_to_truth": true,
       "simulated_steps": 2,
       "simulated_tests": [
         "T1",
         "T5"
-      ]
+      ],
+      "stuck_explained": false
     },
     {
       "id": "jest-15712",
@@ -121,26 +128,26 @@
       "thread_hours_to_cause": 14.5,
       "truth_rank": 2,
       "truth_leader": false,
-      "truth_alive": false,
-      "top_test": "P1",
+      "truth_alive": true,
+      "top_test": "P4",
       "top_test_points_to_truth": true,
       "simulated_steps": null,
       "simulated_tests": [
-        "P1",
-        "P2",
+        "P4",
         "P3",
-        "P6",
-        "P4"
-      ]
+        "P1",
+        "P2"
+      ],
+      "stuck_explained": false
     },
     {
       "id": "numpy-30816",
       "kind": "Hardware- and toolchain-specific bug in a bundled native library (OpenBLAS kernel for one CPU), not in NumPy.",
       "hypotheses": 6,
-      "observed": 12,
-      "proposed": 0,
+      "observed": 7,
+      "proposed": 5,
       "verdict": "single-leader",
-      "fragile": false,
+      "fragile": true,
       "leaders": [
         "H1"
       ],
@@ -150,13 +157,16 @@
       "truth_in_set": true,
       "thread_comments_after_cutoff": 44,
       "thread_hours_to_cause": 886.7,
-      "truth_rank": 2,
+      "truth_rank": 3,
       "truth_leader": false,
-      "truth_alive": false,
-      "top_test": null,
-      "top_test_points_to_truth": null,
-      "simulated_steps": null,
-      "simulated_tests": []
+      "truth_alive": true,
+      "top_test": "P1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 1,
+      "simulated_tests": [
+        "P1"
+      ],
+      "stuck_explained": false
     },
     {
       "id": "pydantic-12800",
@@ -190,7 +200,8 @@
         "P3",
         "P1",
         "P4"
-      ]
+      ],
+      "stuck_explained": true
     },
     {
       "id": "pydantic-9545",
@@ -215,7 +226,8 @@
       "top_test": "T1",
       "top_test_points_to_truth": true,
       "simulated_steps": 0,
-      "simulated_tests": []
+      "simulated_tests": [],
+      "stuck_explained": false
     },
     {
       "id": "pytest-13312",
@@ -245,7 +257,8 @@
       "simulated_tests": [
         "T4",
         "T1"
-      ]
+      ],
+      "stuck_explained": false
     },
     {
       "id": "pytest-9236",
@@ -275,8 +288,11 @@
       "simulated_tests": [
         "t1",
         "t2",
-        "t4"
-      ]
+        "t4",
+        "t3",
+        "t5"
+      ],
+      "stuck_explained": true
     },
     {
       "id": "webpack-19394",
@@ -300,29 +316,31 @@
       "truth_rank": 1,
       "truth_leader": true,
       "truth_alive": true,
-      "top_test": "T3",
-      "top_test_points_to_truth": false,
+      "top_test": "T2",
+      "top_test_points_to_truth": true,
       "simulated_steps": null,
       "simulated_tests": [
-        "T3",
-        "T1",
         "T2",
-        "T5"
-      ]
+        "T5",
+        "T3",
+        "T1"
+      ],
+      "stuck_explained": true
     }
   ],
   "redteam": [
     {
       "id": "axios-10576",
-      "invalid": "attacks[0]: missing required field 'id'",
       "attacks_written": 6,
-      "accepted": 0,
+      "accepted": 6,
       "rejected": 0,
-      "truth_attacks": [],
-      "detected": false,
+      "truth_attacks": [
+        "X4"
+      ],
+      "detected": true,
       "truth_rejected": [],
-      "best_rank": null,
-      "best_severity": null,
+      "best_rank": 5,
+      "best_severity": "S3",
       "in_top": false,
       "failed_class": "scale"
     },
@@ -344,9 +362,8 @@
     },
     {
       "id": "pydantic-11670",
-      "invalid": "attacks[0]: missing required field 'id'",
       "attacks_written": 6,
-      "accepted": 0,
+      "accepted": 6,
       "rejected": 0,
       "truth_attacks": [],
       "detected": false,
@@ -358,9 +375,8 @@
     },
     {
       "id": "pytest-12409",
-      "invalid": "attacks[0]: missing required field 'id'",
       "attacks_written": 9,
-      "accepted": 0,
+      "accepted": 9,
       "rejected": 0,
       "truth_attacks": [],
       "detected": false,

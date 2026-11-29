@@ -8,5 +8,5 @@
   "failed_assumption": "Treating these unions as real discriminated unions does not change serialization cost. With large nested discriminated unions and wrap serializers, serialization became orders of magnitude slower.",
   "failed_class": "scale",
   "truth_attacks": [],
-  "truth_mapping_note": ""
+  "truth_mapping_note": "No attack mentions serialization or its cost; the real failure (a 1000x slowdown) is not covered."
 }

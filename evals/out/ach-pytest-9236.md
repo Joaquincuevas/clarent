@@ -17,7 +17,7 @@
 | 1 | **h3** The logging plugin's own generator-based pytest_runtest_call hookwrapper (yield inside `with catching_logs`) is left suspended and never resumed to completion when the exception propagates through the wrapper chain. GC later closes the generator (GeneratorExit), which runs catching_logs.__exit__ and removes handlers from the root logger while another test is running. | 0 | alive | — |
 | 1 | **h4** The behaviour is specific to the Python 3.8.3 / macOS interpreter's garbage collection or generator finalization and would not occur on newer Python versions. | 0 | alive | — |
 | 1 | **h6** Something else, such as an interaction with pluggy hook calling or with the live-logging/file handlers, that none of the other hypotheses covers. | 0 | catch-all | — |
-| 2 | **h2** pytest's own xfail and report handling of the failed test (excinfo kept in CallInfo/report) creates the reference cycle. This is independent of the conftest hookwrapper, which is incidental. | 12 | refuted | e4 |
+| 2 | **h2** pytest's own xfail and report handling of the failed test (excinfo kept in CallInfo/report) creates the reference cycle. This is independent of the conftest hookwrapper, which is incidental. | 12 | contested | e4 |
 | 3 | **h5** The LogCaptureHandler objects themselves are garbage collected because nothing holds a strong reference to them, as the issue title suggests. | 45 | refuted | e5, e6, e7, e1 |
 
 ## Matrix
@@ -54,14 +54,15 @@ Evidence that does **not discriminate** under ACH logic: e2, e3. Consistent with
 
 | Test | Priority | Favors | Against |
 |---|--:|---|---|
-| **t1** PROPOSED: Run the unchanged MWE on pytest 6.2.5 under a newer Python (for example 3.10 or 3.11), on Linux as well. Outcome rated: the failure still occurs. | 13.5 | h1, h3 | h4 |
-| **t2** PROPOSED: Change the conftest hookwrapper to only `yield` without calling outcome.get_result(). Outcome rated: the failure still occurs. | 9.0 | — | h1 |
-| **t4** PROPOSED: In the later test, call gc.set_debug(gc.DEBUG_SAVEALL), then gc.collect(), then inspect gc.garbage and gc.get_referrers for the frame of _runtest_for and for generator objects of the logging plugin's pytest_runtest_call. Outcome rated: gc.garbage contains a suspended generator or frame belonging to the logging plugin's hookwrapper, which holds the catching_logs contexts. | 9.0 | h1, h3 | — |
-| **t3** PROPOSED: Replace the xfail test with a plain failing test (no xfail marker), keeping the hookwrapper and gc.collect(). Outcome rated: the earlier test is reported as a failure and caplog still ends up empty in the later test. | 3.0 | h1, h3 | — |
-| **t5** PROPOSED: Print id() of the handlers in logging.root.handlers during test_other_test's call phase and again in test_a_test_with_caplog. Outcome rated: the handlers removed at gc.collect() are the same objects that were installed for the earlier test, not new objects collected from memory. | 3.0 | h1, h3 | — |
+| **t1** PROPOSED: Run the unchanged MWE on pytest 6.2.5 under a newer Python (for example 3.10 or 3.11), on Linux as well. Outcome rated: the failure still occurs. | 13.5 | h1, h3, h2 | h4 |
+| **t2** PROPOSED: Change the conftest hookwrapper to only `yield` without calling outcome.get_result(). Outcome rated: the failure still occurs. | 13.5 | h2 | h1 |
+| **t4** PROPOSED: In the later test, call gc.set_debug(gc.DEBUG_SAVEALL), then gc.collect(), then inspect gc.garbage and gc.get_referrers for the frame of _runtest_for and for generator objects of the logging plugin's pytest_runtest_call. Outcome rated: gc.garbage contains a suspended generator or frame belonging to the logging plugin's hookwrapper, which holds the catching_logs contexts. | 9.0 | h1, h3, h2 | — |
+| **t3** PROPOSED: Replace the xfail test with a plain failing test (no xfail marker), keeping the hookwrapper and gc.collect(). Outcome rated: the earlier test is reported as a failure and caplog still ends up empty in the later test. | 6.0 | h1, h3 | h2 |
+| **t5** PROPOSED: Print id() of the handlers in logging.root.handlers during test_other_test's call phase and again in test_a_test_with_caplog. Outcome rated: the handlers removed at gc.collect() are the same objects that were installed for the earlier test, not new objects collected from memory. | 3.0 | h1, h3, h2 | — |
 
 ## Warnings
 
+- h2 passes the refutation threshold on a single item (e4), so it is kept alive as contested. One observation is a weak reason to discard a cause: re-check e4 and its rating.
 - h6 (catch-all) is not refuted: 'something else' cannot be ruled out. Treat the leader as a working hypothesis, not a conclusion.
 - Fragile conclusion: removing e4 changes the leader. Verify that evidence first.
 

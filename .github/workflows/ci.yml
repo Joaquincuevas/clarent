@@ -32,3 +32,5 @@ jobs:
         run: python tools/gen_demo.py --check
       - name: README.md and README.es.md have the same sections
         run: python tools/check_readmes.py
+      - name: Eval results are up to date
+        run: python evals/run.py --check

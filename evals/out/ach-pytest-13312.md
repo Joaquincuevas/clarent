@@ -18,7 +18,7 @@
 | 1 | **H5** PyPy GC or finalization timing (for example weakref/id-based keys or object moves) makes the outcome nondeterministic, so the crash depends on allocation history. | 0 | alive | — |
 | 1 | **H6** Something else: another cause not covered by H1-H5. | 0 | catch-all | — |
 | 2 | **H1** A PyPy bug in OrderedDict (app_odict.py: move_to_end implemented as del plus re-set) can leave a duplicate or stale key, so a later lookup raises KeyError. | 2 | alive | E4 |
-| 3 | **H3** A pytest bug in the fixture-reordering code (reorder_items / get_parametrized_fixture_keys, the 8.2.2 regression) mutates or relies on dict/OrderedDict state in a way that is only incidentally valid on CPython. PyPy exposes it. | 9 | refuted | E1 |
+| 3 | **H3** A pytest bug in the fixture-reordering code (reorder_items / get_parametrized_fixture_keys, the 8.2.2 regression) mutates or relies on dict/OrderedDict state in a way that is only incidentally valid on CPython. PyPy exposes it. | 9 | contested | E1 |
 
 ## Matrix
 
@@ -51,13 +51,15 @@ Evidence that does **not discriminate** under ACH logic: E2, E3, E5. Consistent 
 
 | Test | Priority | Favors | Against |
 |---|--:|---|---|
-| **T4** Log the sequence of operations (insert, move_to_end, delete) and keys that pytest's reorder code performs in the failing run. Replay that sequence with opaque integer keys in a standalone script on PyPy. Ratings are for the outcome: the standalone replay reproduces the duplicate key or KeyError. | 18.0 | H2, H1 | H4, H5 |
-| **T1** Patch pytest's reorder code on PyPy to use a plain dict with d[k] = d.pop(k) instead of OrderedDict.move_to_end (the hack in comment 9). Run the failing suite. Ratings are for the outcome: the crash persists. | 13.5 | H2, H4, H5 | H1 |
-| **T2** Replace the dataclass params with plain strings or ints with stable hashes in the failing fixture, keeping the same test set and counts. Ratings are for the outcome: the crash persists. | 13.5 | H2, H5, H1 | H4 |
-| **T3** Run the identical command on PyPy at least 20 times with the same test set and no changes. Ratings are for the outcome: it fails deterministically every time. | 13.5 | H2, H4, H1 | H5 |
+| **T4** Log the sequence of operations (insert, move_to_end, delete) and keys that pytest's reorder code performs in the failing run. Replay that sequence with opaque integer keys in a standalone script on PyPy. Ratings are for the outcome: the standalone replay reproduces the duplicate key or KeyError. | 18.0 | H2, H1 | H4, H5, H3 |
+| **T2** Replace the dataclass params with plain strings or ints with stable hashes in the failing fixture, keeping the same test set and counts. Ratings are for the outcome: the crash persists. | 13.5 | H2, H5, H1, H3 | H4 |
+| **T3** Run the identical command on PyPy at least 20 times with the same test set and no changes. Ratings are for the outcome: it fails deterministically every time. | 13.5 | H2, H4, H1, H3 | H5 |
+| **T1** Patch pytest's reorder code on PyPy to use a plain dict with d[k] = d.pop(k) instead of OrderedDict.move_to_end (the hack in comment 9). Run the failing suite. Ratings are for the outcome: the crash persists. | 13.5 | H2, H4, H5, H3 | H1 |
+| **T5** On PyPy, bisect pytest versions and commits between 8.2.1 and 8.2.2 with the failing suite. Ratings are for the outcome: the bisect lands on a commit that changes the reordering or fixture-key code. | 6.0 | H3 | — |
 
 ## Warnings
 
+- H3 passes the refutation threshold on a single item (E1), so it is kept alive as contested. One observation is a weak reason to discard a cause: re-check E1 and its rating.
 - H6 (catch-all) is not refuted: 'something else' cannot be ruled out. Treat the leader as a working hypothesis, not a conclusion.
 - Fragile conclusion: removing E1, E4 changes the leader. Verify that evidence first.
 

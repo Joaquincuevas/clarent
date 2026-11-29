@@ -47,15 +47,17 @@ def _specific_rank(res, hid: str) -> int:
     return 1 + len({s.inconsistency for s in spec if s.inconsistency < mine})
 
 
-def _simulate(an, truth: str, others: set[str]) -> tuple[int | None, list[str]]:
-    """Steps until only true hypotheses lead; None if the proposed tests never get there."""
+def _simulate(an, truth: str, others: set[str]) -> tuple[int | None, list[str], bool]:
+    """Steps until only true hypotheses lead; None if the proposed tests never get there.
+
+    The third value says whether, when stuck, the report warned that no proposed test separates the leaders."""
     run: list[str] = []
     for _ in range(len(an.proposed) + 1):
         res = ach_engine.score(an)
         if set(res.leaders) <= others:   # every leader is a true hypothesis
-            return len(run), run
+            return len(run), run, False
         if not res.next_tests:
-            return None, run
+            return None, run, any("separates the leaders" in w for w in res.warnings)
         top = res.next_tests[0]
         ev = next(e for e in an.evidence if e.id == top.id)
         r = ev.ratings.get(truth, "N")
@@ -65,7 +67,8 @@ def _simulate(an, truth: str, others: set[str]) -> tuple[int | None, list[str]]:
         new = replace(ev, status="observed", ref=ev.ref or "simulated", ratings=ratings)
         an = replace(an, evidence=tuple(new if e.id == ev.id else e for e in an.evidence))
         run.append(top.id)
-    return None, run
+    res = ach_engine.score(an)
+    return None, run, any("separates the leaders" in w for w in res.warnings)
 
 
 def ach_case(d: Path) -> dict:
@@ -86,7 +89,8 @@ def ach_case(d: Path) -> dict:
     if not truth:
         return row | {"truth_rank": None, "truth_leader": False, "truth_alive": False,
                       "top_test": res.next_tests[0].id if res.next_tests else None,
-                      "top_test_points_to_truth": None, "simulated_steps": None, "simulated_tests": []}
+                      "top_test_points_to_truth": None, "simulated_steps": None, "simulated_tests": [],
+                      "stuck_explained": False}
     t0 = truth[0]
     score = {s.id: s for s in res.scores}
     rival = min((s for s in res.scores if not s.catch_all and s.id not in truth),
@@ -96,12 +100,12 @@ def ach_case(d: Path) -> dict:
     if top and rival:
         ev = next(e for e in an.evidence if e.id == top.id)
         points = ev.value(t0) != ev.value(rival.id)   # the top test's outcome separates the truth from its best rival
-    steps, tests = _simulate(an, t0, set(truth))
+    steps, tests, explained = _simulate(an, t0, set(truth))
     return row | {"truth_rank": min(_specific_rank(res, h) for h in truth),
                   "truth_leader": any(h in res.leaders for h in truth),
                   "truth_alive": any(not score[h].refuted for h in truth),
                   "top_test": top.id if top else None, "top_test_points_to_truth": points,
-                  "simulated_steps": steps, "simulated_tests": tests}
+                  "simulated_steps": steps, "simulated_tests": tests, "stuck_explained": explained}
 
 
 def rt_case(d: Path) -> dict:
@@ -144,6 +148,7 @@ def collect() -> dict:
         "truth_alive": sum(r["truth_alive"] for r in ach),
         "top_test_points_to_truth": sum(bool(r["top_test_points_to_truth"]) for r in ach),
         "simulated_reached": sum(r["simulated_steps"] is not None for r in ach),
+        "stuck_explained": sum(r["stuck_explained"] for r in ach),
         "redteam_cases": len(rt),
         "redteam_detected": sum(r["detected"] for r in rt),
         "redteam_in_top": sum(r["in_top"] for r in rt),

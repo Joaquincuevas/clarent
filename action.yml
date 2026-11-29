@@ -1,4 +1,4 @@
-name: Clarent
+name: Clarent Method Checks
 description: Deterministic method checks on pull requests — red team findings checked against the diff, and SPC on CI duration.
 branding:
   icon: check-circle

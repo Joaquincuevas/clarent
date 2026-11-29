@@ -22,6 +22,7 @@ M: dict[str, dict[str, str]] = {
         "strict_fail": "strict mode, warnings:",
         # --- model warnings
         "w_missing_rating": "{eid}: no rating for {ids} (assumed N)",
+        "w_no_status": "{eid}: no 'status' and no 'ref', so it is treated as a proposed test (set \"status\": \"observed\" and a ref if it was observed)",
         "w_uncited": ("{eid}: observed evidence without 'ref' (command, file:line or log excerpt). "
                       "Without a citation it cannot be verified; do not accept it if an LLM inferred it."),
         "w_two_hyp": "Only 2 hypotheses: ACH works best with a broad set that includes a catch-all (\"catch_all\": true).",
@@ -48,7 +49,12 @@ M: dict[str, dict[str, str]] = {
         "not_probability": "This is a ranking of inconsistencies, **not a probability**.",
         "h_ranking": "Hypothesis ranking (lower inconsistency = better)",
         "col_hyp": "Hypothesis", "col_incons": "Inconsistency", "col_state": "State", "col_contra": "Contradicted by",
-        "st_catch_all": "catch-all", "st_refuted": "refuted", "st_alive": "alive",
+        "st_catch_all": "catch-all", "st_refuted": "refuted", "st_alive": "alive", "st_contested": "contested",
+        "w_no_leader_test": ("No proposed test separates the leaders ({ids}): more tests of this set will not change "
+                             "the conclusion. Ask: what would I observe if {a} were true and {b} false? Add that as a "
+                             "proposed test where they predict opposite results."),
+        "w_contested": ("{id} passes the refutation threshold on a single item ({eid}), so it is kept alive as "
+                        "contested. One observation is a weak reason to discard a cause: re-check {eid} and its rating."),
         "h_matrix": "Matrix", "col_evidence": "Evidence", "col_weight": "weight", "no_ref": "(no ref)",
         "h_diag": "Evidence diagnosticity", "col_type": "Type", "col_spread": "Spread", "col_spread_w": "Spread×weight",
         "non_diag": ("Evidence that does **not discriminate** under ACH logic: {ids}. "
@@ -90,6 +96,7 @@ M: dict[str, dict[str, str]] = {
         "all_catch_all": "al menos una hipótesis debe ser específica (no catch_all)",
         "strict_fail": "modo estricto, advertencias:",
         "w_missing_rating": "{eid}: sin rating para {ids} (se asume N)",
+        "w_no_status": "{eid}: sin 'status' ni 'ref', así que se trata como prueba propuesta (pon \"status\": \"observed\" y una ref si se observó)",
         "w_uncited": ("{eid}: evidencia observada sin 'ref' (comando, archivo:línea o log). "
                       "Sin cita no es verificable; no la aceptes si la infirió un LLM."),
         "w_two_hyp": "Solo 2 hipótesis: ACH funciona mejor con un conjunto amplio que incluya una hipótesis comodín (\"catch_all\": true).",
@@ -114,7 +121,12 @@ M: dict[str, dict[str, str]] = {
         "not_probability": "Esto es un ranking de inconsistencias, **no una probabilidad**.",
         "h_ranking": "Ranking de hipótesis (menor inconsistencia = mejor)",
         "col_hyp": "Hipótesis", "col_incons": "Inconsistencia", "col_state": "Estado", "col_contra": "Contradicha por",
-        "st_catch_all": "comodín", "st_refuted": "refutada", "st_alive": "viva",
+        "st_catch_all": "comodín", "st_refuted": "refutada", "st_alive": "viva", "st_contested": "disputada",
+        "w_no_leader_test": ("Ninguna prueba propuesta separa a las líderes ({ids}): más pruebas de este conjunto no "
+                             "cambian la conclusión. Pregunta: ¿qué observaría si {a} fuera cierta y {b} falsa? Agrégalo "
+                             "como prueba propuesta donde predigan resultados opuestos."),
+        "w_contested": ("{id} supera el umbral de refutación con una sola evidencia ({eid}), así que sigue viva como "
+                        "disputada. Una observación es poca razón para descartar una causa: revisa {eid} y su calificación."),
         "h_matrix": "Matriz", "col_evidence": "Evidencia", "col_weight": "peso", "no_ref": "(sin ref)",
         "h_diag": "Diagnosticidad de la evidencia", "col_type": "Tipo", "col_spread": "Spread", "col_spread_w": "Spread×peso",
         "non_diag": ("Evidencia que **no discrimina** bajo la lógica ACH: {ids}. "

@@ -1,0 +1,133 @@
+{
+  "schema": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "_active_count is incremented for every live connection and decremented when it closes, so _active_count == 0 means no connection is left.",
+      "quote": "if self._waiters is None or self._active_count == 0",
+      "status": "unverified",
+      "check": "Read Server._attach/_detach/_wakeup in Lib/asyncio/base_events.py and grep every caller of _attach/_detach in selector_events.py and proactor_events.py."
+    },
+    {
+      "id": "A2",
+      "text": "Callers invoke wait_closed() only after close() and after their clients are able to disconnect; nothing in the text bounds the wait.",
+      "quote": "wait_closed() was a no-op when used as recommended",
+      "status": "unverified",
+      "check": "Grep stdlib and popular frameworks (aiohttp, uvicorn, hypercorn) for wait_closed() calls and see whether the connections are closed first."
+    },
+    {
+      "id": "A3",
+      "text": "The old guard on _sockets is safely redundant: _waiters is None already implies the server is closed and drained.",
+      "quote": "if self._sockets is None or self._waiters is None",
+      "status": "unverified",
+      "check": "Trace when _waiters is set to None versus _sockets (close() vs _wakeup()) and confirm no state exists where _sockets is None but _waiters is a list with active connections."
+    },
+    {
+      "id": "A4",
+      "text": "Nobody calls wait_closed() before close() with zero active connections and expects it to wait. The new test asserts it returns immediately when idle.",
+      "quote": "asyncio.start_server(serve, socket_helper.HOSTv4, 0)",
+      "status": "unverified",
+      "check": "Run wait_closed() on a freshly started, never-closed server and see whether it returns immediately, which conflicts with the 'after closing the server' wording."
+    },
+    {
+      "id": "A5",
+      "text": "Other Server implementations and event loops (uvloop, Proactor, third-party subclasses) maintain _active_count the same way as the stdlib.",
+      "quote": "srv._attach()",
+      "status": "unverified",
+      "check": "Inspect uvloop's Server and ProactorEventLoop's accept path for _attach/_detach calls; run test_server.py on Windows."
+    },
+    {
+      "id": "A6",
+      "text": "Existing user code is correct under the new blocking semantics; the author only hopes so.",
+      "quote": "Hopefully that's not a portend of problems in user code",
+      "status": "unverified",
+      "check": "Search public repos for 'await server.wait_closed()' preceded by close() with open client connections, and run their test suites on the patched build."
+    }
+  ],
+  "attacks": [
+    {
+      "id": "T1",
+      "class": "failure-modes",
+      "assumption": "A2",
+      "quote": "wait_closed() was a no-op when used as recommended",
+      "attack": "Code that did 'server.close(); await server.wait_closed()' with clients still connected (idle keep-alive, websockets, a handler that never returns) now blocks forever on the unresolved waiter. Shutdown hangs where it used to finish instantly, and no timeout or cancellation path is added.",
+      "check": "Start a server, connect a client that never sends or closes, call close() then wait_closed() with and without asyncio.wait_for, and confirm it never returns.",
+      "impact": 4,
+      "plausibility": 5
+    },
+    {
+      "id": "T2",
+      "class": "key-assumptions",
+      "assumption": "A1",
+      "quote": "if self._waiters is None or self._active_count == 0",
+      "attack": "The fix relies entirely on _active_count being exact. If any transport creation path misses _attach, or a transport is lost without _detach (an exception during accept, a transport that is never closed), the count stays above zero and wait_closed() hangs, or it returns early while a connection is live. The diff shows none of that bookkeeping.",
+      "check": "Read _attach/_detach and each accept path in selector_events.py and proactor_events.py; fault-inject an exception in the protocol factory and check _active_count afterwards.",
+      "impact": 4,
+      "plausibility": 3
+    },
+    {
+      "id": "T3",
+      "class": "abuse",
+      "assumption": "A2",
+      "quote": "wait for all existing connections to complete, after closing the server.",
+      "attack": "Graceful shutdown now waits on every client connection. A remote peer that opens a connection and never finishes (slowloris style) can keep the server from completing shutdown or restart indefinitely, because there is no deadline.",
+      "check": "Open a raw TCP connection to a server using wait_closed() in its shutdown path, then trigger shutdown and measure whether the process exits.",
+      "impact": 3,
+      "plausibility": 4
+    },
+    {
+      "id": "T4",
+      "class": "dependency",
+      "assumption": "A5",
+      "quote": "srv._attach()",
+      "attack": "The correctness test drives private _attach()/_detach() instead of real connections, so it does not show that real transports on selector, proactor or third-party loops (uvloop) keep _active_count right. A loop that never calls _attach makes wait_closed() return immediately, which silently keeps the old bug there.",
+      "check": "Run a real-connection variant of test_wait_closed on selector and proactor loops and under uvloop; grep each implementation for _attach callers.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "id": "T5",
+      "class": "reversibility",
+      "assumption": "A6",
+      "quote": "Hopefully that's not a portend of problems in user code",
+      "attack": "This changes a call that was a de facto no-op into one that can block. Once released, users add awaits that depend on the new blocking behavior, so reverting would hang or break them. Having to fix a test fixture suggests other cleanup code has the same ordering mistake, and the NEWS entry says nothing about the risk or any escape hatch.",
+      "check": "Check whether the change was backported or flagged in the release notes, and scan downstream projects' test suites against the patched interpreter for new hangs.",
+      "impact": 3,
+      "plausibility": 4
+    },
+    {
+      "id": "T6",
+      "class": "key-assumptions",
+      "assumption": "A4",
+      "quote": "if self._waiters is None or self._active_count == 0",
+      "attack": "With the _sockets check removed, wait_closed() on a server that is still open and has no connections returns immediately (the new test asserts this). The NEWS wording says it waits 'after closing the server', so the semantics for an open server are unspecified. Callers that use it as 'wait until closed' get a false completion signal before close().",
+      "check": "Call wait_closed() on an open idle server, then close() it, and compare against the documented behavior.",
+      "impact": 2,
+      "plausibility": 3
+    },
+    {
+      "id": "T7",
+      "class": "failure-modes",
+      "assumption": "A6",
+      "quote": "the cleanup sequence for the test fixture was botched",
+      "attack": "The existing test needed its cleanup reordered, which means call sites that closed the server and then awaited wait_closed() before closing client transports now deadlock. Only one test was fixed, so other tests or user fixtures with the same ordering stay hidden until they time out.",
+      "check": "Run the full asyncio test suite and downstream suites repeatedly with a short timeout and look for new hangs involving wait_closed().",
+      "impact": 3,
+      "plausibility": 4
+    }
+  ],
+  "skipped_classes": [
+    {
+      "class": "scale",
+      "reason": "The diff adds no loops, data structures or per-connection work. The only added cost is one future per wait_closed() call, which is negligible. The shutdown-duration concern is covered under abuse and failure-modes."
+    }
+  ]
+}

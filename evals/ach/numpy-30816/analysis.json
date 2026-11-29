@@ -1,0 +1,210 @@
+{
+  "title": "np.linalg.norm returns nan/different value on ubuntu-24.04-arm after NumPy 2.4.2",
+  "question": "Why does np.linalg.norm on a stored complex array return nan or a wrong value only on aarch64 Linux (neoversev2, SVE) with NumPy 2.4.2 wheels, but not with 2.4.1 or on other platforms?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "A bug in the bundled OpenBLAS (0.3.31.dev, commit 5ffbf38b) multithreaded kernel for ARM64 neoversev2/SVE, introduced by the OpenBLAS bump between 2.4.1 and 2.4.2, produces wrong results when more than one thread is used."
+    },
+    {
+      "id": "H2",
+      "text": "The recently changed ARM64 SNRM2/DNRM2 kernel (accumulation in double precision) in OpenBLAS 0.3.31.dev is wrong (e.g. overflow/nan) for some inputs, independent of threading."
+    },
+    {
+      "id": "H3",
+      "text": "A strided/misaligned access issue: norm on complex data computes real/imag parts as stride-2 vector operations, with the imag view only itemsize-aligned, and the OpenBLAS ARM64 kernel mishandles that stride/alignment."
+    },
+    {
+      "id": "H4",
+      "text": "Two different OpenBLAS builds are loaded in one process (numpy's 0.3.31.dev and scipy's 0.3.30), and their interaction (shared thread pool/symbols) corrupts results."
+    },
+    {
+      "id": "H5",
+      "text": "The test input itself (test_array.npy) contains nan/inf/denormal or otherwise non-normalized values, and the change in 2.4.2 only exposes different handling of them."
+    },
+    {
+      "id": "H6",
+      "text": "Something else (e.g. NumPy-level change in 2.4.2, runner/CPU-specific issue, uv/Python build difference).",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "observed",
+      "text": "Reporter says the code passes on ubuntu-24.04, macos-15, macos-15-intel, windows-2025 and fails on ubuntu-24.04-arm with norm = nan, and other cases give significantly different numeric values; downgrading to 2.4.1 fixes it.",
+      "ref": "https://github.com/numpy/numpy/issues/30816",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "kind": "observed",
+      "text": "NumPy was installed from PyPI via uv pip (wheel), and the failing CI run is on a GitHub-hosted arm runner.",
+      "ref": "https://github.com/numpy/numpy/issues/30816#issuecomment-3884165975",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "kind": "observed",
+      "text": "Running with OPENBLAS_NUM_THREADS=1 fixed the failure in the reporter's tests.",
+      "ref": "https://github.com/numpy/numpy/issues/30816#issuecomment-3884468795",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "II",
+        "H3": "I",
+        "H4": "C",
+        "H5": "II",
+        "H6": "I"
+      }
+    },
+    {
+      "id": "E4",
+      "kind": "observed",
+      "text": "np.show_runtime() reports numpy 2.4.2 on aarch64, architecture neoversev2 with SVE found, numpy's libscipy_openblas64 version 0.3.31.dev, and a separate scipy libscipy_openblas version 0.3.30, both pthreads.",
+      "ref": "https://github.com/numpy/numpy/issues/30816#issuecomment-3884468795",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "kind": "observed",
+      "text": "A maintainer (OpenBLAS) reports nothing obvious in 0.3.31 that would not break other architectures, and notes the ARM64 SNRM2 change to double accumulation a month ago would affect single-threaded operation too.",
+      "ref": "https://github.com/numpy/numpy/issues/30816#issuecomment-3884802075",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "I",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "kind": "observed",
+      "text": "A maintainer states that the norm path should use double vector multiplication with stride 2 (real*imag views), and the imag view is only itemsize-aligned.",
+      "ref": "https://github.com/numpy/numpy/issues/30816#issuecomment-3885003096",
+      "credibility": "low",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E7",
+      "kind": "observed",
+      "text": "NumPy 2.4.2 PyPI wheels use scipy-openblas64=0.3.31.22.1, built from OpenBLAS commit 5ffbf38b; a maintainer suspects the OpenBLAS bump may have been made to fix another issue.",
+      "ref": "https://github.com/numpy/numpy/issues/30816#issuecomment-3885321032",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "I",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P1",
+      "kind": "proposed",
+      "text": "Run np.linalg.norm on the test array under OPENBLAS_NUM_THREADS=1, 2, 4 and OPENBLAS_CORETYPE=ARMV8 (or NEOVERSEN1) to see whether the failure depends on thread count or on the SVE/neoversev2 kernel.",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "I",
+        "H4": "C",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P2",
+      "kind": "proposed",
+      "text": "Check the test array with np.isfinite(a).all(), a.dtype, a.flags, and a.max()/min() on the failing runner, then run norm on a copy (np.ascontiguousarray of real and imag parts separately).",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "CC",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P3",
+      "kind": "proposed",
+      "text": "In a clean virtualenv with only numpy 2.4.2 (no scipy installed) on an ubuntu-24.04-arm runner, run the reproducer.",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P4",
+      "kind": "proposed",
+      "text": "Call the BLAS primitives directly on the failing runner (scipy.linalg.blas.dnrm2, ddot, and norm of a.real.copy() and a.imag.copy() vs strided views) with the test data and compare to a float64 pure-NumPy reference such as np.sqrt(np.sum(a.real**2 + a.imag**2)).",
+      "ratings": {
+        "H1": "C",
+        "H2": "CC",
+        "H3": "CC",
+        "H4": "C",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P5",
+      "kind": "proposed",
+      "text": "Install numpy 2.4.1 and 2.4.2 side by side on the arm runner, and run 2.4.2 with the OpenBLAS library from 2.4.1 swapped in (or vice versa) to isolate NumPy code changes from the bundled OpenBLAS.",
+      "ratings": {
+        "H1": "CC",
+        "H2": "CC",
+        "H3": "CC",
+        "H4": "C",
+        "H5": "I",
+        "H6": "II"
+      }
+    }
+  ]
+}

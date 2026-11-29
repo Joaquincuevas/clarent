@@ -1,0 +1,488 @@
+{
+ "scanned_at": "2026-11-28",
+ "results": {
+  "reference class": {
+   "total_count": 3143,
+   "items": [
+    {
+     "repo": "scalar/scalar",
+     "stars": 16471,
+     "pushed": "2026-11-28",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Scalar is an open-source API platform:　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　🌐 Modern REST API Client　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　📖 Beautif"
+    },
+    {
+     "repo": "TGMPA/TGM-Plugin-Activation",
+     "stars": 1749,
+     "pushed": "2024-01-31",
+     "archived": false,
+     "lang": "PHP",
+     "desc": "TGM Plugin Activation is a PHP library that allows you to easily require or recommend plugins for your WordPress themes (and plugins). It allows your "
+    },
+    {
+     "repo": "bueltge/wordpress-admin-style",
+     "stars": 980,
+     "pushed": "2025-11-25",
+     "archived": false,
+     "lang": "PHP",
+     "desc": "This plugin reference elements from wp-admin in an overview with the necessary markup and CSS classes to help you to develop WordPress compliant."
+    },
+    {
+     "repo": "rmolinamir/typescript-cheatsheet",
+     "stars": 821,
+     "pushed": "2025-08-13",
+     "archived": true,
+     "lang": "TypeScript",
+     "desc": "A set of TypeScript related notes used for quick reference. The cheatsheet contains references to types, classes, decorators, and many other TypeScrip"
+    },
+    {
+     "repo": "Unity-Technologies/guid-based-reference",
+     "stars": 667,
+     "pushed": "2022-07-02",
+     "archived": false,
+     "lang": "C#",
+     "desc": "A component for giving Game Objects a GUID and a class to create references to objects in any Scene by GUID"
+    },
+    {
+     "repo": "JohannesMP/unity-scene-reference",
+     "stars": 357,
+     "pushed": "2022-08-04",
+     "archived": true,
+     "lang": "C#",
+     "desc": "A SceneReference wrapper class that uses ISerializationCallbackReceiver and a custom PropertyDrawer to provide safe, user-friendly scene references in"
+    },
+    {
+     "repo": "chrisneagu/FTC-Skystone-Dark-Angels-Romania-2020",
+     "stars": 328,
+     "pushed": "2024-04-12",
+     "archived": false,
+     "lang": "Java",
+     "desc": "NOTICE This repository contains the public FTC SDK for the SKYSTONE (2019-2020) competition season. If you are looking for the current season's FTC SD"
+    },
+    {
+     "repo": "SolidAlloy/ClassTypeReference-for-Unity",
+     "stars": 327,
+     "pushed": "2022-07-24",
+     "archived": false,
+     "lang": "C#",
+     "desc": "Property drawer that allows class selection from drop-down in Unity."
+    }
+   ]
+  },
+  "reference class forecasting": {
+   "total_count": 17,
+   "items": [
+    {
+     "repo": "Sorghobrayan-dotcom/near-posterior",
+     "stars": 2,
+     "pushed": "2026-11-21",
+     "archived": false,
+     "lang": "Python",
+     "desc": "A NEAR investment thesis built on base rates: reference-class forecast, backtest and specification curve. NEAR HACKATHON, track thesis."
+    },
+    {
+     "repo": "Pcapp2727/PRISM",
+     "stars": 1,
+     "pushed": "2026-04-21",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "PRISM — AI-powered decision intelligence engine. Evidence-grounded analysis using reference class forecasting, convexity analysis, bias detection, and"
+    },
+    {
+     "repo": "sethmblack/skill-reference-class-forecasting",
+     "stars": 0,
+     "pushed": "2026-02-19",
+     "archived": false,
+     "lang": null,
+     "desc": "Paks skill: reference-class-forecasting"
+    },
+    {
+     "repo": "sebsenb123/Reference-Class-Forecasting",
+     "stars": 0,
+     "pushed": "2020-06-19",
+     "archived": false,
+     "lang": "Python",
+     "desc": ""
+    },
+    {
+     "repo": "KaraZajac/TOCSIN",
+     "stars": 0,
+     "pushed": "2026-11-20",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Conflict-forecasting system: UCDP reference-class base rates, self-resolving questions, calibration scoring vs the prior"
+    },
+    {
+     "repo": "S-ganti/metaculus-forecaster",
+     "stars": 0,
+     "pushed": "2026-10-24",
+     "archived": false,
+     "lang": "HTML",
+     "desc": "Forecasting toolkit: reference-class base rates + cascade-network Monte Carlo, fused in log-odds and calibrated. Worked Metaculus forecasts included."
+    },
+    {
+     "repo": "Photronix2020/ForeCast-Wiki",
+     "stars": 0,
+     "pushed": "2026-11-24",
+     "archived": false,
+     "lang": "HTML",
+     "desc": "Reference wiki for ForeCast, the rotation coach for every class in WoW: Forever"
+    },
+    {
+     "repo": "cintra-correia/COFFEAD-RCF-to-HEVM-",
+     "stars": 0,
+     "pushed": "2026-11-25",
+     "archived": false,
+     "lang": null,
+     "desc": "Supplementary material for \"From Reference Classes to Similarity-Based Forecasting: A Hierarchical and Path-Dependent Framework for Complex Projects\"."
+    }
+   ]
+  },
+  "estimate git": {
+   "total_count": 400,
+   "items": [
+    {
+     "repo": "kimmobrunfeldt/git-hours",
+     "stars": 816,
+     "pushed": "2023-12-05",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "Estimate time spent on a git repository"
+    },
+    {
+     "repo": "uxrecipe/uxrecipe.github.io",
+     "stars": 129,
+     "pushed": "2017-05-02",
+     "archived": false,
+     "lang": "HTML",
+     "desc": "UX Recipe - a checklist where you discover, choose and estimate your next UX project tools & techniques."
+    },
+    {
+     "repo": "aashish254/burn",
+     "stars": 101,
+     "pushed": "2026-11-23",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "Local-first, zero-dependency cost ledger for your AI coding agents. Reads the transcripts Claude Code / OpenCode / Codex / Gemini CLI already leave on"
+    },
+    {
+     "repo": "Hackingzone/winpirate",
+     "stars": 61,
+     "pushed": "2018-01-31",
+     "archived": false,
+     "lang": "PowerShell",
+     "desc": "to grab or steal the password of systemAutomated sticky keys hack. Post exploitation it grabs browser passwords, history, and network passwords Downlo"
+    },
+    {
+     "repo": "taqui-786/GitEstimate",
+     "stars": 50,
+     "pushed": "2024-01-02",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Github Estimate Generator  make with Nextjs 13 👇"
+    },
+    {
+     "repo": "luigitni/git-estimate",
+     "stars": 36,
+     "pushed": "2023-04-29",
+     "archived": false,
+     "lang": "Go",
+     "desc": "Estimates hours and days spent by all developers on a git repository"
+    },
+    {
+     "repo": "muety/gitcount",
+     "stars": 27,
+     "pushed": "2019-01-02",
+     "archived": false,
+     "lang": "Go",
+     "desc": "A command-line tool to estimate the time spent on a git project, based on a very simple heuristic"
+    },
+    {
+     "repo": "estimate-all-the-lwe-ntru-schemes/estimate-all-the-lwe-ntru-schemes.github.io",
+     "stars": 26,
+     "pushed": "2018-08-29",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Repository and website for the Estimate all the {LWE, NTRU} schemes! code and paper."
+    }
+   ]
+  },
+  "pr cycle time": {
+   "total_count": 519,
+   "items": [
+    {
+     "repo": "Sfedfcv/redesigned-pancake",
+     "stars": 284,
+     "pushed": "2021-05-16",
+     "archived": false,
+     "lang": null,
+     "desc": "Skip to content github / docs Code Issues 80 Pull requests 35 Discussions Actions Projects 2 Security Insights Merge branch 'main' into 1862-Add-Travi"
+    },
+    {
+     "repo": "ManojKumarPatnaik/Major-project-list",
+     "stars": 264,
+     "pushed": "2025-07-29",
+     "archived": false,
+     "lang": null,
+     "desc": "A list of practical projects that anyone can solve in any programming language (See solutions). These projects are divided into multiple categories, a"
+    },
+    {
+     "repo": "sanusanth/Python-Basic-programs",
+     "stars": 101,
+     "pushed": "2023-02-15",
+     "archived": false,
+     "lang": "Python",
+     "desc": "What is Python? Executive Summary Python is an interpreted, object-oriented, high-level programming language with dynamic semantics. Its high-level bu"
+    },
+    {
+     "repo": "GeorgiosEtsias/Time-series-prediction-NARX",
+     "stars": 41,
+     "pushed": "2023-01-14",
+     "archived": false,
+     "lang": "MATLAB",
+     "desc": "The project uses a nonlinear autoregressive exogenous (NARX), model to make time-series prediction on data obtained from drive cycling testing on buse"
+    },
+    {
+     "repo": "cilab-ufersa/period_cycle_prediction",
+     "stars": 31,
+     "pushed": "2025-01-27",
+     "archived": false,
+     "lang": "Python",
+     "desc": "PERIOD CYCLE PREDICTION©: Predictive Modeling of Menstrual Cycle Length: A Time Series Forecasting Approach ♀ https://arxiv.org/pdf/2308.07927.pdf"
+    },
+    {
+     "repo": "kishorsinghgour/CountDownProgressView",
+     "stars": 23,
+     "pushed": "2017-04-03",
+     "archived": false,
+     "lang": "Java",
+     "desc": "This is a simple rounded progress view that shows remaining time/cycle/events as text in center."
+    },
+    {
+     "repo": "ShreyasMaitreya/Data-Driven-End-of-Life-and-End-of--Charge-Prediction-for-Lithium-Ion-Batteries",
+     "stars": 22,
+     "pushed": "2021-05-05",
+     "archived": false,
+     "lang": "MATLAB",
+     "desc": "Here, I attempt to predict the performance/health and end of useful life of a lithium ion battery over a period of time/number of cycles both at a con"
+    },
+    {
+     "repo": "DheerajKumar97/Customer-Life-Time-Value-Prediction-Flask-Deployment--Heroku",
+     "stars": 16,
+     "pushed": "2022-06-22",
+     "archived": false,
+     "lang": "Jupyter Notebook",
+     "desc": "The motive of the project is to predict the Customer LifeTime Value of a Four Wheeler Insurance Company and it is implemented by satisfying all MLR As"
+    }
+   ]
+  },
+  "forecast git": {
+   "total_count": 918,
+   "items": [
+    {
+     "repo": "zszszszsz/.config",
+     "stars": 373,
+     "pushed": "2023-10-05",
+     "archived": false,
+     "lang": "Shell",
+     "desc": "# # Automatically generated file; DO NOT EDIT. # OpenWrt Configuration # CONFIG_MODULES=y CONFIG_HAVE_DOT_CONFIG=y # CONFIG_TARGET_sunxi is not set # "
+    },
+    {
+     "repo": "Cre4T3Tiv3/gitvoyant",
+     "stars": 87,
+     "pushed": "2026-03-30",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Temporal Code Intelligence platform. Time-series complexity analysis across Python, JavaScript, Java, and Go. Linear regression trend detection, cyclo"
+    },
+    {
+     "repo": "26worldcup/26worldcup.github.io",
+     "stars": 64,
+     "pushed": "2026-07-20",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "2026 World Cup Open Source Companion ⚽: schedule, groups, bracket, teams, venues, weather, where to watch, win probabilities and tournament forecast, "
+    },
+    {
+     "repo": "low-voltage-loadforecasting/low-voltage-loadforecasting.github.io",
+     "stars": 33,
+     "pushed": "2024-08-20",
+     "archived": false,
+     "lang": "HTML",
+     "desc": "This is the repository for the Github pages site produced with Jekyll to our page hosting an overview of load forecasting data sets as presented in ou"
+    },
+    {
+     "repo": "SamotsvetyForecasting/optimal-scoring",
+     "stars": 19,
+     "pushed": "2022-04-18",
+     "archived": false,
+     "lang": "TeX",
+     "desc": "This git repository outlines three scoring rules that I believe might serve current forecasting platforms better than current alternatives. It stems f"
+    },
+    {
+     "repo": "sogno-platform/proloaf",
+     "stars": 16,
+     "pushed": "2026-04-02",
+     "archived": false,
+     "lang": "Jupyter Notebook",
+     "desc": "A Probabilistic Load Forecasting Project. Mirror of https://git.rwth-aachen.de/acs/public/automation/plf/proloaf"
+    },
+    {
+     "repo": "MisaghMomeniB/tehran-weather-analysis",
+     "stars": 15,
+     "pushed": "2025-06-13",
+     "archived": false,
+     "lang": "Python",
+     "desc": "A Python-based Data Analysis Tool for Examining and Visualizing Weather Patterns in Tehran. Utilizes Historical Weather Data to Provide Insights Into "
+    },
+    {
+     "repo": "SalamoneJack/NetLedger",
+     "stars": 13,
+     "pushed": "2026-11-07",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Network configuration backup to Git with change intelligence, health monitoring and capacity forecasts. NAPALM-based, multi-vendor; runs on Kubernetes"
+    }
+   ]
+  },
+  "estimation history": {
+   "total_count": 216,
+   "items": [
+    {
+     "repo": "Aryia-Behroziuan/neurons",
+     "stars": 99,
+     "pushed": "2023-11-15",
+     "archived": false,
+     "lang": null,
+     "desc": "An ANN is a model based on a collection of connected units or nodes called \"artificial neurons\", which loosely model the neurons in a biological brain"
+    },
+    {
+     "repo": "ja-vazquez/SimpleMC",
+     "stars": 33,
+     "pushed": "2025-08-28",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Updated version of a simple MCMC code for cosmological parameter estimation where only expansion history matters."
+    },
+    {
+     "repo": "preflight-dev/preflight",
+     "stars": 14,
+     "pushed": "2026-03-20",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "✈️ 24-tool MCP server for Claude Code: preflight checks for your prompts, cross-service context, session history search with LanceDB vectors, correcti"
+    },
+    {
+     "repo": "kfuku52/RADTE",
+     "stars": 11,
+     "pushed": "2026-10-26",
+     "archived": false,
+     "lang": "R",
+     "desc": "Divergence time estimation in the complex history of gene family evolution"
+    },
+    {
+     "repo": "npollock14/ChatGPT-Cost-Estimator",
+     "stars": 8,
+     "pushed": "2023-11-19",
+     "archived": false,
+     "lang": "Python",
+     "desc": "A cost estimation tool for your ChatGPT Plus conversation history."
+    },
+    {
+     "repo": "connor-obrien888/prime",
+     "stars": 8,
+     "pushed": "2026-11-10",
+     "archived": false,
+     "lang": "Jupyter Notebook",
+     "desc": "PRIME (Probabilistic Regressor for Input to the Magnetosphere Estimation) is a probabilistic algorithm that uses solar wind time history from L1 monit"
+    },
+    {
+     "repo": "5DollarBurger/Condition-Based-Maintenance",
+     "stars": 6,
+     "pushed": "2021-07-03",
+     "archived": false,
+     "lang": "Python",
+     "desc": "This work proposes a joint-probabilistic model between the remaining life and inspection observations, which is then used to perform prognostics on cu"
+    },
+    {
+     "repo": "jamie-mh/estimmo-api",
+     "stars": 5,
+     "pushed": "2026-02-20",
+     "archived": false,
+     "lang": "C#",
+     "desc": "🗺️ French real-estate estimation and history API"
+    }
+   ]
+  },
+  "lead time forecast": {
+   "total_count": 215,
+   "items": [
+    {
+     "repo": "Aryia-Behroziuan/neurons",
+     "stars": 99,
+     "pushed": "2023-11-15",
+     "archived": false,
+     "lang": null,
+     "desc": "An ANN is a model based on a collection of connected units or nodes called \"artificial neurons\", which loosely model the neurons in a biological brain"
+    },
+    {
+     "repo": "dutta33/Retail-Demand-Forecasting-Model-using-Factorization-Machines",
+     "stars": 9,
+     "pushed": "2020-01-26",
+     "archived": false,
+     "lang": "Jupyter Notebook",
+     "desc": "It is challenging to build useful forecasts for sparse demand products. If the forecast is lower than the actual demand, it can lead to poor assortmen"
+    },
+    {
+     "repo": "qusaybtoush/Texas-Wind---Turbine---Accuracy-99-",
+     "stars": 8,
+     "pushed": "2022-06-11",
+     "archived": false,
+     "lang": "Jupyter Notebook",
+     "desc": "Texas Wind - Turbine About Dataset Problem Statement: The intermittent nature and low control over the wind conditions bring up the same problem to ev"
+    },
+    {
+     "repo": "francoispzn/mtsf-research",
+     "stars": 4,
+     "pushed": "2026-08-10",
+     "archived": false,
+     "lang": "Python",
+     "desc": "CSLL: complex spectral lead-lag operator for multivariate time-series forecasting — when does phase-aware coupling help? (paper + code)"
+    },
+    {
+     "repo": "mattia-battiston/probabilistic-forecasting",
+     "stars": 3,
+     "pushed": "2015-04-24",
+     "archived": false,
+     "lang": "Java",
+     "desc": "Probabilistic forecasting tool to forecast how long a bunch of stories are going to take, based on the team lead time distribution"
+    },
+    {
+     "repo": "Harsh-Belekar/Inventory-Data-Analysis",
+     "stars": 3,
+     "pushed": "2026-07-16",
+     "archived": false,
+     "lang": "Jupyter Notebook",
+     "desc": " 🏢 End-to-end Inventory Data Analysis project covering Demand Forecasting, ABC Analysis, EOQ, Inventory Turnover, Lead Time, and Carrying Cost Optimiz"
+    },
+    {
+     "repo": "sundeepgoel72/HA-battery-remainingtime-integration",
+     "stars": 3,
+     "pushed": "2026-06-05",
+     "archived": false,
+     "lang": "Python",
+     "desc": "  Home Assistant custom integration for lead-acid battery remaining-time estimation with ensemble forecasting, adaptive learning, and depletion-voltag"
+    },
+    {
+     "repo": "mojtaba-arvin/demand-forecast-kit",
+     "stars": 2,
+     "pushed": "2026-11-28",
+     "archived": false,
+     "lang": "Python",
+     "desc": "An open-source Python toolkit for probabilistic demand forecasting, rolling-origin evaluation, model selection, lead-time calibration, and inventory r"
+    }
+   ]
+  }
+ }
+}

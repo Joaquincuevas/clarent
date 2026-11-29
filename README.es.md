@@ -23,10 +23,14 @@ Clarent los convierte en comandos que calculan (un motor determinista, sin ning�
 | `clarent ach` | Análisis de Hipótesis Competidoras, CIA (Heuer) | Ordena las causas rivales según cuánta evidencia las contradice y sugiere la siguiente prueba a ejecutar. |
 | `clarent redteam` | Red Teaming, Ejército de EE. UU. (UFMCS) | Ataca un documento de diseño o un PR y rechaza todo ataque que no esté citado del texto. |
 | `clarent triz-matrix` | Matriz de contradicciones TRIZ, Altshuller (URSS) | Dado "mejorar X sin empeorar Y", devuelve los principios inventivos de la tabla de 1973. |
+| `clarent spc` | Control Estadístico de Procesos, Shewhart / Western Electric | Distingue un cambio real en la duración o la tasa de fallos del CI del ruido y nombra los commits candidatos. |
+| `clarent intent` | Intención del Comandante, Ejército de EE. UU. (ADP 6-0) | Delega con propósito, estado final y límites, y comprueba que el cambio se quedó dentro. |
+| `clarent rcf` | Pronóstico por clase de referencia (Kahneman y Tversky; Flyvbjerg) | "¿Cuánto tardará?" desde tu propio historial de PRs, vista externa primero. |
+| `clarent aar` | Revisión después de la acción, Ejército de EE. UU. (TC 25-20) | Revisa un despliegue o un incidente con veredictos calculados y ninguna acción sin dueño ni verificación. |
 
 La diferencia: la IA propone; el motor puntúa, valida y rechaza lo que no tenga evidencia.
 
-> **Estado: pre-lanzamiento (v0.1).** Hay tres métodos implementados de punta a punta (`ach`, 24 pruebas; `redteam`, 82; `triz-matrix`, 38). Otros ocho están especificados en [`research/product-spec.md`](research/product-spec.md); el resto del plan está en [`research/roadmap.md`](research/roadmap.md). Nada de lo que hay aquí afirma que tu agente corregirá más errores; véase [Lo que no afirmamos](#lo-que-no-afirmamos).
+> **Estado: v0.2 (beta).** Hay siete métodos implementados de punta a punta (`ach`, 30 pruebas; `redteam`, 82; `triz-matrix`, 38; `spc`, 15; `intent`, 16; `rcf`, 10; `aar`, 13; núcleo e integraciones, 34), evaluados en bugs y PRs reales: [mira qué funcionó y qué no](#sirve). Documentación: [https://joaquincuevas.github.io/clarent/es/](https://joaquincuevas.github.io/clarent/es/). Nada de lo que hay aquí afirma que tu agente corregirá más errores; véase [Lo que no afirmamos](#lo-que-no-afirmamos).
 
 ## Instalación<!-- id: install -->
 
@@ -40,9 +44,33 @@ pip install clarent-methods                                        # el CLI `cla
 /plugin install clarent-methods@clarent                            # ...e instala las skills
 ```
 
+## ¿Sirve?<!-- id: eval -->
+
+Medido en problemas reales ya resueltos, con los fallos incluidos ([`evals/RESULTS.md`](evals/RESULTS.md), reproducible con `python evals/run.py`). Las entradas las escribió un modelo a ciegas, con lo que existía antes de cada arreglo; un modelo, una corrida por caso: son anécdotas con números, no un benchmark.
+
+| Método | Casos reales | Resultado |
+|---|---|---|
+| `ach` | 10 bugs cerrados (numpy, webpack, axios, jest, pytest, CPython, pydantic) | La causa real estaba entre las hipótesis en 10/10 y seguía viva en 10/10 (7/10 antes de los cambios de v0.2), pero **solo quedó primera en 5/10**; los mantenedores que conocían el código fueron más rápidos. |
+| `redteam` | 5 PRs fusionados que después necesitaron un arreglo | El supuesto que después falló se nombró en **3/5** (primero en dos); una lentitud de 1000x y un bug exclusivo de PyPy se pasaron por alto. |
+| `spc` | CI de pytest, 228 corridas | Una señal, en la ventana de la primera corrida tras un PR que eliminó trabajo cuadrático (mediana 15,5 → 13,4 min). Con ruido puro alarma en el 49% de las series de 50 puntos con las cuatro reglas. |
+| `rcf` | 400 PRs de pytest, backtest | Pronósticos optimistas (66% de las duraciones reales bajo el P80) y **la similitud no aportó nada** frente al historial completo; ahora es opcional. |
+| `intent` | un subagente real | Bloqueado una vez por escribir en una ruta prohibida; borró el archivo y pasó. |
+| `aar` | la fuga de listeners de axios 1.15.1 | Veredictos e intervalos calculados; el primer borrador se rechazó por una causa faltante. |
+
+## Integraciones<!-- id: integrations -->
+
+```bash
+clarent init --dry-run                      # detecta el proyecto; luego `clarent init` pregunta antes de cada cambio
+pip install 'clarent-methods[mcp]' && claude mcp add --scope project clarent -- clarent mcp   # cada método como herramienta MCP
+```
+
+- **Servidor MCP** (extra opcional): una herramienta por método para Claude Code, Cursor y otros clientes: [documentación](https://joaquincuevas.github.io/clarent/es/integrations/mcp/).
+- **GitHub Action** (`uses: Joaquincuevas/clarent@v0.2.0`): un comentario por PR con los findings de red team verificados contra el código y una carta SPC de la duración del CI: [documentación](https://joaquincuevas.github.io/clarent/es/integrations/github-action/).
+- **Hooks de Claude Code** (opcionales): sugieren `ach` cuando el mismo test falla dos veces, `aar` cuando se cierra un incidente, y mantienen a un subagente dentro de su contrato `intent`: [documentación](https://joaquincuevas.github.io/clarent/es/integrations/hooks/).
+
 ## ¿Por qué otro repositorio de métodos?<!-- id: why -->
 
-Doctrina militar, el taller de Toyota, los algoritmos de los inventores soviéticos, la ingeniería de seguridad de la NASA: décadas de método para encontrar causas raíz, atacar planes y estimar con honestidad. Clarent los convierte en herramientas pequeñas y auditables para desarrolladores y sus agentes de programación: skills de Claude Code, un CLI y (pronto) hooks, herramientas MCP y GitHub Actions.
+Doctrina militar, el taller de Toyota, los algoritmos de los inventores soviéticos, la ingeniería de seguridad de la NASA: décadas de método para encontrar causas raíz, atacar planes y estimar con honestidad. Clarent los convierte en herramientas pequeñas y auditables para desarrolladores y sus agentes de programación: skills de Claude Code, un CLI, un servidor MCP, una GitHub Action y hooks opcionales.
 
 Ya existen colecciones de "marcos de pensamiento como prompts" (la más grande que encontramos tiene unas 1,7 mil estrellas; véase [`research/novelty.md`](research/novelty.md)). Le dan al agente una lista de verificación. La regla de Clarent es más estricta: **todo método debe tener un núcleo determinista**, algo que el código calcula o rechaza sin ningún LLM de por medio, además de disciplina con la evidencia:
 
@@ -174,6 +202,10 @@ El informe continúa con un recordatorio de que los principios son estímulos pa
 /clarent-methods:ach test_checkout_total fails ~1 in 8 CI runs
 /clarent-methods:redteam docs/adr-014-event-sourcing.md
 /clarent-methods:triz-matrix make /search faster without making it harder to run
+/clarent-methods:spc .github/workflows/ci.yml
+/clarent-methods:intent migrar el cliente HTTP a httpx
+/clarent-methods:rcf agregar paginación a /orders
+/clarent-methods:aar el despliegue 2.4
 ```
 
 Las skills son solo manuales (`disable-model-invocation`), así que no consumen contexto hasta que las invocas. `ach` hace que el agente liste primero las causas rivales, reúna evidencia ejecutando comandos, evalúe cada elemento contra *todas* las hipótesis y vuelva a puntuar hasta que sobreviva una explicación o el diagnóstico se declare sin resolver.
@@ -185,28 +217,28 @@ Las skills son solo manuales (`disable-model-invocation`), así que no consumen 
 | Análisis de Hipótesis Competidoras (Heuer, CIA) | `ach` | **implementado** (referencia) |
 | Red Teaming (UFMCS) | `redteam` | **implementado** (beta) |
 | Matriz de contradicciones TRIZ (Altshuller) | `triz-matrix` | **implementado** (beta); método adicional, fuera del ranking de los 10 primeros |
-| Control Estadístico de Procesos (Shewhart) en el CI | `spc` | especificación |
-| Intención del Comandante / Mission Command | `intent` | especificación |
-| Pronóstico por clase de referencia | `rcf` | especificación |
+| Control Estadístico de Procesos (Shewhart) en el CI | `spc` | **implementado** (beta) |
+| Intención del Comandante / Mission Command | `intent` | **implementado** (beta) |
+| Pronóstico por clase de referencia | `rcf` | **implementado** (beta) |
 | Kepner-Tregoe ES / NO ES | `kt` | especificación |
 | Catecismo de Heilmeier | `gate` | especificación |
 | Análisis de Árbol de Fallos | `fta` | especificación |
 | HAZOP (palabras guía sobre APIs y flujos de datos) | `hazop` | especificación |
-| Revisión Posterior a la Acción (US Army TC 25-20) | `aar` | especificación |
+| Revisión Posterior a la Acción (US Army TC 25-20) | `aar` | **implementado** (beta) |
 | FMEA, STAMP / STPA | `fmea`, `stpa` | pospuesto a la v2 |
 
 El ranking es juicio del autor, no una medición; las puntuaciones, los criterios y las correcciones hechas en el camino están en [`research/ranking.md`](research/ranking.md). Se catalogaron 63 métodos, cada fuente marcada como `read / exists / blocked / unverified`: [`research/`](research/).
 
 ## Lo que no afirmamos<!-- id: no-claims -->
 
-- Que una skill haga que un agente resuelva más tareas. gstack (uno de los repos más grandes de este espacio) publica en su README un resultado nulo en su propio benchmark de corrección de errores; publicaremos el nuestro, sea nulo o no.
+- Que una skill haga que un agente resuelva más tareas. Nuestro eval ([`evals/RESULTS.md`](evals/RESULTS.md)) mide qué hacen los motores con entradas escritas por un modelo en casos reales; no compara agentes con y sin Clarent.
 - Que los números sean de Heuer, de Shewhart o de Goldratt. Cuando una constante es nuestra (pesos, umbrales), la ficha del método lo dice.
 - Que todas las fuentes del catálogo estén verificadas. Cada una lleva su nivel de verificación.
 - Que los datos de la matriz TRIZ tengan una cadena de titularidad limpia. Sus licencias y vacíos están escritos en [`DATA_LICENSE.md`](methods/triz-matrix/clarent_triz/data/DATA_LICENSE.md); 29 de sus 1 248 celdas son discutidas entre transcripciones, y puedes aportar tu propia matriz con `--data`.
-- Que las demostraciones sean incidentes reales. Los ejemplos son sintéticos y están rotulados como tales.
-- Que los métodos especificados existan. `spc`, `intent`, `rcf`, `kt`, `gate`, `fta`, `hazop` y `aar` son especificaciones; no se promete nada sobre cuándo estarán disponibles.
+- Que los ejemplos sean incidentes reales. Los archivos de `methods/*/examples/` son sintéticos y están rotulados como tales; los casos reales están en `evals/`, cada uno con sus enlaces de origen.
+- Que los métodos especificados existan. `kt`, `gate`, `fta` y `hazop` son especificaciones; no se promete nada sobre cuándo estarán disponibles.
 - Que los hallazgos del red team sean correctos. El motor rechaza los hallazgos que no están citados del texto o no están respaldados por evidencia; decidir si un ataque es acertado sigue siendo un juicio. Tres de sus seis clases de ataque (`scale`, `dependency`, `reversibility`) son propias de Clarent y no están en el manual de UFMCS en el que se basa.
-- Que funcione en agentes distintos de Claude Code. El plugin está validado con `claude plugin validate`; Cursor, Codex y otros no se han probado.
+- Que funcione en agentes distintos de Claude Code. El plugin está validado con `claude plugin validate` y el servidor MCP se prueba con el cliente MCP oficial; Cursor, Codex y otros no se han probado.
 - Que el ranking de métodos sea una medición, ni que sus hallazgos de "no existe un repo equivalente" sean prueba de ausencia: son cotas inferiores obtenidas de búsquedas en GitHub.
 
 ## Contribuir<!-- id: contributing -->

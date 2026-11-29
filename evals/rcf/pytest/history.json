@@ -1,0 +1,6232 @@
+{
+ "schema": "clarent.rcf/1",
+ "source": "saved gh pr list (pytest-prs-raw.json)",
+ "items": [
+  {
+   "id": "#14291",
+   "start": "2026-03-15T00:43:24+00:00",
+   "end": "2026-03-15T11:12:37+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 316,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14292",
+   "start": "2026-03-15T10:58:09+00:00",
+   "end": "2026-03-15T18:08:12+00:00",
+   "paths": [
+    "doc/en/deprecations.rst",
+    "src/_pytest/config/compat.py",
+    "src/_pytest/deprecated.py",
+    "src/_pytest/nodes.py",
+    "src/_pytest/python.py",
+    "testing/deprecated_test.py",
+    "testing/test_nodes.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 188,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14294",
+   "start": "2026-03-15T22:08:23+00:00",
+   "end": "2026-03-16T17:36:14+00:00",
+   "paths": [
+    "src/_pytest/fixtures.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 26,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14293",
+   "start": "2026-03-15T11:38:04+00:00",
+   "end": "2026-03-17T10:34:36+00:00",
+   "paths": [
+    "doc/en/deprecations.rst",
+    "src/_pytest/outcomes.py",
+    "testing/test_runner.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 157,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14298",
+   "start": "2026-03-17T09:32:12+00:00",
+   "end": "2026-03-17T12:19:53+00:00",
+   "paths": [
+    "doc/en/index.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 2,
+   "author": "The-Compiler"
+  },
+  {
+   "id": "#14301",
+   "start": "2026-03-17T12:20:07+00:00",
+   "end": "2026-03-17T13:31:23+00:00",
+   "paths": [
+    "doc/en/index.rst"
+   ],
+   "labels": [],
+   "size": 2,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14303",
+   "start": "2026-03-18T13:00:23+00:00",
+   "end": "2026-03-18T13:38:41+00:00",
+   "paths": [
+    "changelog/14303.doc.rst",
+    "doc/en/conf.py",
+    "doc/en/requirements.txt"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 8,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14295",
+   "start": "2026-03-16T18:34:01+00:00",
+   "end": "2026-03-20T11:03:17+00:00",
+   "paths": [
+    "changelog/12882.deprecation.rst",
+    "doc/en/deprecations.rst",
+    "src/_pytest/deprecated.py",
+    "src/_pytest/fixtures.py",
+    "src/_pytest/runner.py",
+    "testing/python/fixtures.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 188,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14305",
+   "start": "2026-03-20T12:54:53+00:00",
+   "end": "2026-03-20T19:03:30+00:00",
+   "paths": [
+    ".readthedocs.yaml",
+    "doc/en/conf.py",
+    "tox.ini"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 6,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14299",
+   "start": "2026-03-17T10:56:04+00:00",
+   "end": "2026-03-20T19:04:28+00:00",
+   "paths": [
+    "doc/en/conf.py",
+    "doc/en/reference/reference.rst",
+    "src/_pytest/warning_types.py",
+    "src/_pytest/warnings.py",
+    "src/pytest/__init__.py",
+    "testing/test_warnings.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 42,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14309",
+   "start": "2026-03-22T00:40:37+00:00",
+   "end": "2026-03-22T11:56:34+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 230,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14307",
+   "start": "2026-03-21T21:07:33+00:00",
+   "end": "2026-03-22T14:23:47+00:00",
+   "paths": [
+    "src/_pytest/config/__init__.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 50,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14308",
+   "start": "2026-03-21T21:33:38+00:00",
+   "end": "2026-03-22T14:24:16+00:00",
+   "paths": [
+    "src/_pytest/hookspec.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 5,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14316",
+   "start": "2026-03-23T03:03:40+00:00",
+   "end": "2026-03-23T05:01:16+00:00",
+   "paths": [
+    ".github/workflows/deploy.yml",
+    ".github/workflows/test.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 8,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14310",
+   "start": "2026-03-22T12:42:12+00:00",
+   "end": "2026-03-26T18:52:15+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/11225.improvement.rst",
+    "doc/en/how-to/capture-warnings.rst",
+    "src/_pytest/recwarn.py",
+    "testing/test_recwarn.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 62,
+   "author": "JaeHyuckSa"
+  },
+  {
+   "id": "#14336",
+   "start": "2026-03-29T00:44:39+00:00",
+   "end": "2026-03-29T09:55:20+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 318,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14337",
+   "start": "2026-03-30T03:02:39+00:00",
+   "end": "2026-03-30T04:30:04+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14339",
+   "start": "2026-03-30T10:19:13+00:00",
+   "end": "2026-03-30T17:26:02+00:00",
+   "paths": [
+    "src/_pytest/fixtures.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 4,
+   "author": "MarcoGorelli"
+  },
+  {
+   "id": "#14341",
+   "start": "2026-03-30T21:02:23+00:00",
+   "end": "2026-03-30T21:49:18+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 2,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14335",
+   "start": "2026-03-28T20:28:16+00:00",
+   "end": "2026-03-31T14:00:10+00:00",
+   "paths": [
+    "changelog/14335.deprecation.rst",
+    "doc/en/deprecations.rst",
+    "src/_pytest/deprecated.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 8,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14342",
+   "start": "2026-03-31T09:16:24+00:00",
+   "end": "2026-04-01T12:22:11+00:00",
+   "paths": [
+    "changelog/14342.improvement.rst",
+    "doc/en/deprecations.rst",
+    "src/_pytest/fixtures.py",
+    "src/pytest/__init__.py",
+    "testing/deprecated_test.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 13,
+   "author": "The-Compiler"
+  },
+  {
+   "id": "#14325",
+   "start": "2026-03-25T17:33:26+00:00",
+   "end": "2026-04-01T15:35:36+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14137.improvement.rst",
+    "doc/en/conf.py",
+    "src/_pytest/fixtures.py",
+    "src/_pytest/mark/structures.py",
+    "src/_pytest/python.py",
+    "src/_pytest/scope.py",
+    "src/pytest/__init__.py",
+    "testing/typing_checks.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 52,
+   "author": "JuliaKnaak"
+  },
+  {
+   "id": "#14350",
+   "start": "2026-04-05T00:44:51+00:00",
+   "end": "2026-04-05T05:55:11+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 246,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14353",
+   "start": "2026-04-06T03:03:50+00:00",
+   "end": "2026-04-06T05:14:08+00:00",
+   "paths": [
+    ".github/workflows/test.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 4,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14352",
+   "start": "2026-04-06T03:02:40+00:00",
+   "end": "2026-04-06T05:14:46+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14354",
+   "start": "2026-04-06T03:04:08+00:00",
+   "end": "2026-04-07T10:45:18+00:00",
+   "paths": [
+    ".github/workflows/deploy.yml",
+    ".github/workflows/test.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 4,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14343",
+   "start": "2026-03-31T15:18:12+00:00",
+   "end": "2026-04-07T14:43:09+00:00",
+   "paths": [
+    "changelog/14343.bugfix.rst",
+    "src/_pytest/tmpdir.py",
+    "testing/test_tmpdir.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 58,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14363",
+   "start": "2026-04-07T14:43:25+00:00",
+   "end": "2026-04-07T15:02:05+00:00",
+   "paths": [
+    "changelog/14343.bugfix.rst",
+    "src/_pytest/tmpdir.py",
+    "testing/test_tmpdir.py"
+   ],
+   "labels": [],
+   "size": 58,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14360",
+   "start": "2026-04-06T21:41:29+00:00",
+   "end": "2026-04-07T15:10:41+00:00",
+   "paths": [
+    ".pre-commit-config.yaml",
+    "src/_pytest/raises.py",
+    "testing/code/test_code.py",
+    "testing/code/test_excinfo.py",
+    "testing/test_capture.py",
+    "testing/test_collection.py"
+   ],
+   "labels": [],
+   "size": 16,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14366",
+   "start": "2026-04-07T16:34:16+00:00",
+   "end": "2026-04-07T16:48:47+00:00",
+   "paths": [
+    "changelog/14050.bugfix.rst",
+    "src/_pytest/_io/pprint.py",
+    "src/_pytest/_io/saferepr.py",
+    "src/_pytest/pytester_assertions.py",
+    "testing/io/test_saferepr.py",
+    "testing/test_assertion.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 102,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14367",
+   "start": "2026-04-07T16:52:42+00:00",
+   "end": "2026-04-07T17:16:52+00:00",
+   "paths": [
+    "changelog/12444.bugfix.rst",
+    "changelog/12689.contrib.rst",
+    "changelog/13388.doc.rst",
+    "changelog/13634.bugfix.rst",
+    "changelog/13731.doc.rst",
+    "changelog/13734.bugfix.rst",
+    "changelog/14088.doc.rst",
+    "changelog/14195.bugfix.rst",
+    "changelog/14255.doc.rst",
+    "changelog/14343.bugfix.rst",
+    "doc/en/announce/index.rst",
+    "doc/en/announce/release-9.0.3.rst",
+    "doc/en/builtin.rst",
+    "doc/en/changelog.rst",
+    "doc/en/example/parametrize.rst",
+    "doc/en/example/pythoncollection.rst",
+    "doc/en/getting-started.rst",
+    "doc/en/how-to/fixtures.rst"
+   ],
+   "labels": [],
+   "size": 127,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14368",
+   "start": "2026-04-07T17:20:21+00:00",
+   "end": "2026-04-07T17:38:41+00:00",
+   "paths": [
+    "changelog/12444.bugfix.rst",
+    "changelog/12689.contrib.rst",
+    "changelog/13388.doc.rst",
+    "changelog/13634.bugfix.rst",
+    "changelog/13731.doc.rst",
+    "changelog/13734.bugfix.rst",
+    "changelog/14088.doc.rst",
+    "changelog/14195.bugfix.rst",
+    "changelog/14255.doc.rst",
+    "changelog/14343.bugfix.rst",
+    "doc/en/announce/index.rst",
+    "doc/en/announce/release-9.0.3.rst",
+    "doc/en/builtin.rst",
+    "doc/en/changelog.rst",
+    "doc/en/example/parametrize.rst",
+    "doc/en/example/pythoncollection.rst",
+    "doc/en/getting-started.rst",
+    "doc/en/how-to/fixtures.rst"
+   ],
+   "labels": [],
+   "size": 127,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14370",
+   "start": "2026-04-08T15:35:55+00:00",
+   "end": "2026-04-08T17:00:27+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14338",
+   "start": "2026-03-30T03:04:07+00:00",
+   "end": "2026-04-10T06:52:57+00:00",
+   "paths": [
+    ".github/workflows/update-plugin-list.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14373",
+   "start": "2026-04-09T10:43:53+00:00",
+   "end": "2026-04-10T07:06:41+00:00",
+   "paths": [
+    "changelog/14373.improvement.rst",
+    "src/_pytest/python_api.py",
+    "testing/python/approx.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 10,
+   "author": "MarcoGorelli"
+  },
+  {
+   "id": "#14380",
+   "start": "2026-04-11T11:38:48+00:00",
+   "end": "2026-04-11T16:04:43+00:00",
+   "paths": [
+    "doc/en/reference/reference.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 6,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14379",
+   "start": "2026-04-10T21:26:57+00:00",
+   "end": "2026-04-11T16:05:48+00:00",
+   "paths": [
+    "src/_pytest/assertion/rewrite.py",
+    "src/_pytest/pathlib.py",
+    "testing/test_pathlib.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 40,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14384",
+   "start": "2026-04-12T00:47:04+00:00",
+   "end": "2026-04-12T06:45:30+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 184,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14385",
+   "start": "2026-04-13T21:09:07+00:00",
+   "end": "2026-04-13T21:51:15+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 6,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14372",
+   "start": "2026-04-08T23:22:17+00:00",
+   "end": "2026-04-16T11:59:32+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14371.feature.rst",
+    "doc/en/how-to/capture-warnings.rst",
+    "doc/en/reference/exit-codes.rst",
+    "doc/en/reference/reference.rst",
+    "src/_pytest/config/__init__.py",
+    "src/_pytest/main.py",
+    "src/_pytest/terminal.py",
+    "testing/test_warnings.py"
+   ],
+   "labels": [
+    "type: enhancement",
+    "topic: reporting",
+    "plugin: warnings",
+    "bot:chronographer:provided"
+   ],
+   "size": 274,
+   "author": "miketheman"
+  },
+  {
+   "id": "#14402",
+   "start": "2026-04-20T03:04:02+00:00",
+   "end": "2026-04-20T07:42:34+00:00",
+   "paths": [
+    ".github/workflows/deploy.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14400",
+   "start": "2026-04-20T03:03:48+00:00",
+   "end": "2026-04-20T07:43:04+00:00",
+   "paths": [
+    ".github/workflows/update-plugin-list.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14399",
+   "start": "2026-04-20T03:03:40+00:00",
+   "end": "2026-04-20T19:19:50+00:00",
+   "paths": [
+    ".github/workflows/deploy.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14405",
+   "start": "2026-04-20T20:50:16+00:00",
+   "end": "2026-04-20T21:31:46+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 2,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14395",
+   "start": "2026-04-19T00:48:56+00:00",
+   "end": "2026-04-21T11:53:23+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 258,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14382",
+   "start": "2026-04-11T13:25:41+00:00",
+   "end": "2026-04-21T11:54:18+00:00",
+   "paths": [
+    "changelog/14381.bugfix.rst",
+    "src/_pytest/config/__init__.py",
+    "testing/test_helpconfig.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 15,
+   "author": "nicoddemus"
+  },
+  {
+   "id": "#14401",
+   "start": "2026-04-20T03:03:54+00:00",
+   "end": "2026-04-21T11:57:23+00:00",
+   "paths": [
+    ".github/workflows/update-plugin-list.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14407",
+   "start": "2026-04-21T11:54:31+00:00",
+   "end": "2026-04-21T12:07:51+00:00",
+   "paths": [
+    "changelog/14381.bugfix.rst",
+    "src/_pytest/config/__init__.py",
+    "testing/test_helpconfig.py"
+   ],
+   "labels": [],
+   "size": 15,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14393",
+   "start": "2026-04-18T12:59:30+00:00",
+   "end": "2026-04-25T18:54:10+00:00",
+   "paths": [
+    "changelog/14392.bugfix.rst",
+    "src/_pytest/raises.py",
+    "testing/python/raises.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 24,
+   "author": "EternalRights"
+  },
+  {
+   "id": "#14391",
+   "start": "2026-04-17T23:54:54+00:00",
+   "end": "2026-04-26T07:21:17+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14389.bugfix.rst",
+    "src/_pytest/raises.py",
+    "testing/python/raises.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 31,
+   "author": "lavaFreak"
+  },
+  {
+   "id": "#14421",
+   "start": "2026-04-26T07:52:00+00:00",
+   "end": "2026-04-26T08:07:39+00:00",
+   "paths": [
+    "changelog/14389.bugfix.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 2,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14420",
+   "start": "2026-04-26T07:22:06+00:00",
+   "end": "2026-04-26T08:27:06+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14389.bugfix.rst",
+    "src/_pytest/raises.py",
+    "testing/python/raises.py"
+   ],
+   "labels": [],
+   "size": 31,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14419",
+   "start": "2026-04-26T00:51:23+00:00",
+   "end": "2026-04-26T12:20:45+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 218,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14426",
+   "start": "2026-04-27T21:36:50+00:00",
+   "end": "2026-04-28T05:13:25+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 6,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14422",
+   "start": "2026-04-26T09:00:52+00:00",
+   "end": "2026-04-29T08:50:08+00:00",
+   "paths": [
+    "changelog/13484.bugfix.rst",
+    "src/_pytest/config/__init__.py",
+    "testing/test_warnings.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 19,
+   "author": "EternalRights"
+  },
+  {
+   "id": "#14383",
+   "start": "2026-04-11T16:42:52+00:00",
+   "end": "2026-05-01T07:31:46+00:00",
+   "paths": [
+    "src/_pytest/assertion/util.py",
+    "testing/python/approx.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 102,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14418",
+   "start": "2026-04-25T17:38:27+00:00",
+   "end": "2026-05-01T07:52:20+00:00",
+   "paths": [
+    "changelog/14377.bugfix.rst",
+    "src/_pytest/assertion/__init__.py",
+    "src/_pytest/assertion/util.py",
+    "testing/test_assertion.py",
+    "testing/test_assertrewrite.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 49,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14433",
+   "start": "2026-05-01T11:25:20+00:00",
+   "end": "2026-05-01T11:44:50+00:00",
+   "paths": [
+    "changelog/14148.doc.rst",
+    "doc/en/how-to/cache.rst"
+   ],
+   "labels": [],
+   "size": 13,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14430",
+   "start": "2026-04-29T17:57:59+00:00",
+   "end": "2026-05-01T12:09:07+00:00",
+   "paths": [
+    "changelog/14430.improvement.rst",
+    "src/_pytest/runner.py",
+    "testing/python/fixtures.py",
+    "testing/test_setuponly.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 16,
+   "author": "The-Compiler"
+  },
+  {
+   "id": "#14437",
+   "start": "2026-05-03T00:57:30+00:00",
+   "end": "2026-05-03T05:02:52+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 246,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14438",
+   "start": "2026-05-03T05:36:24+00:00",
+   "end": "2026-05-03T06:07:47+00:00",
+   "paths": [
+    "src/_pytest/pytester.py"
+   ],
+   "labels": [
+    "skip news",
+    "bot:chronographer:provided"
+   ],
+   "size": 12,
+   "author": "EmmanuelNiyonshuti"
+  },
+  {
+   "id": "#14369",
+   "start": "2026-04-08T12:40:05+00:00",
+   "end": "2026-05-03T09:06:01+00:00",
+   "paths": [
+    "changelog/14248.bugfix.rst",
+    "src/_pytest/fixtures.py",
+    "testing/example_scripts/fixtures/test_getfixturevalue_dynamic.py",
+    "testing/python/fixtures.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 255,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14429",
+   "start": "2026-04-29T17:02:29+00:00",
+   "end": "2026-05-07T17:50:26+00:00",
+   "paths": [
+    "changelog/13817.bugfix.rst",
+    "src/_pytest/config/argparsing.py",
+    "testing/test_parseopt.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 28,
+   "author": "EternalRights"
+  },
+  {
+   "id": "#14414",
+   "start": "2026-04-23T11:02:53+00:00",
+   "end": "2026-05-08T07:57:43+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/8395.feature.rst",
+    "src/_pytest/python_api.py",
+    "testing/python/approx.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 310,
+   "author": "hamza-mobeen"
+  },
+  {
+   "id": "#14375",
+   "start": "2026-04-10T09:36:06+00:00",
+   "end": "2026-05-08T19:36:04+00:00",
+   "paths": [
+    "changelog/3697.bugfix.rst",
+    "src/_pytest/logging.py",
+    "testing/logging/test_fixture.py",
+    "testing/logging/test_reporting.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 84,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14443",
+   "start": "2026-05-06T05:28:27+00:00",
+   "end": "2026-05-08T20:40:32+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14442.bugfix.rst",
+    "src/_pytest/config/__init__.py",
+    "testing/test_config.py",
+    "testing/test_mark.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 47,
+   "author": "praneethhere"
+  },
+  {
+   "id": "#14450",
+   "start": "2026-05-08T22:22:44+00:00",
+   "end": "2026-05-09T10:49:30+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14449",
+   "start": "2026-05-08T20:40:45+00:00",
+   "end": "2026-05-09T17:02:31+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14442.bugfix.rst",
+    "src/_pytest/config/__init__.py",
+    "testing/test_config.py",
+    "testing/test_mark.py"
+   ],
+   "labels": [],
+   "size": 47,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14455",
+   "start": "2026-05-10T00:57:38+00:00",
+   "end": "2026-05-10T06:39:15+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 220,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14460",
+   "start": "2026-05-10T20:44:07+00:00",
+   "end": "2026-05-11T11:44:32+00:00",
+   "paths": [
+    "changelog/14434.deprecation.rst",
+    "doc/en/deprecations.rst",
+    "src/_pytest/deprecated.py",
+    "src/_pytest/pastebin.py",
+    "testing/test_pastebin.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 47,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14464",
+   "start": "2026-05-11T20:49:27+00:00",
+   "end": "2026-05-11T21:44:42+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 2,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14466",
+   "start": "2026-05-12T00:43:44+00:00",
+   "end": "2026-05-12T09:24:13+00:00",
+   "paths": [
+    "src/_pytest/python_api.py",
+    "testing/python/approx.py"
+   ],
+   "labels": [
+    "topic: approx",
+    "skip news",
+    "bot:chronographer:provided"
+   ],
+   "size": 143,
+   "author": "EternalRights"
+  },
+  {
+   "id": "#14467",
+   "start": "2026-05-12T07:54:49+00:00",
+   "end": "2026-05-12T14:02:31+00:00",
+   "paths": [
+    "changelog/13902.doc.rst",
+    "doc/en/how-to/subtests.rst"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 5,
+   "author": "1Utkarsh1"
+  },
+  {
+   "id": "#14475",
+   "start": "2026-05-13T07:08:00+00:00",
+   "end": "2026-05-13T15:42:39+00:00",
+   "paths": [
+    "changelog/14474.bugfix.rst",
+    "src/_pytest/mark/expression.py",
+    "testing/test_mark_expression.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 19,
+   "author": "EternalRights"
+  },
+  {
+   "id": "#14479",
+   "start": "2026-05-13T15:50:42+00:00",
+   "end": "2026-05-14T09:20:33+00:00",
+   "paths": [
+    "doc/en/how-to/plugins.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 2,
+   "author": "lphuc2250gma"
+  },
+  {
+   "id": "#14478",
+   "start": "2026-05-13T15:42:55+00:00",
+   "end": "2026-05-14T09:25:38+00:00",
+   "paths": [
+    "changelog/14474.bugfix.rst",
+    "src/_pytest/mark/expression.py",
+    "testing/test_mark_expression.py"
+   ],
+   "labels": [],
+   "size": 19,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14472",
+   "start": "2026-05-13T00:59:41+00:00",
+   "end": "2026-05-14T09:40:34+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14456.bugfix.rst",
+    "src/_pytest/python_api.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 4,
+   "author": "algojogacor"
+  },
+  {
+   "id": "#14490",
+   "start": "2026-05-17T00:58:50+00:00",
+   "end": "2026-05-17T06:56:37+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 274,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14425",
+   "start": "2026-04-27T10:35:48+00:00",
+   "end": "2026-05-18T16:18:31+00:00",
+   "paths": [
+    "changelog/6757.feature.rst",
+    "doc/en/how-to/output.rst",
+    "doc/en/reference/reference.rst",
+    "src/_pytest/assertion/__init__.py",
+    "src/_pytest/assertion/util.py",
+    "testing/test_assertion.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 349,
+   "author": "hamza-mobeen"
+  },
+  {
+   "id": "#14496",
+   "start": "2026-05-18T21:42:59+00:00",
+   "end": "2026-05-18T22:37:26+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 6,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14503",
+   "start": "2026-05-23T01:02:11+00:00",
+   "end": "2026-05-23T12:18:03+00:00",
+   "paths": [
+    "changelog/14465.doc.rst",
+    "doc/en/how-to/writing_hook_functions.rst"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 3,
+   "author": "golikovichev"
+  },
+  {
+   "id": "#14504",
+   "start": "2026-05-23T11:50:20+00:00",
+   "end": "2026-05-23T12:39:19+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14461.improvement.rst",
+    "src/_pytest/assertion/util.py",
+    "testing/test_assertion.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 46,
+   "author": "CortexShadow"
+  },
+  {
+   "id": "#14487",
+   "start": "2026-05-15T20:22:02+00:00",
+   "end": "2026-05-23T13:15:00+00:00",
+   "paths": [
+    "changelog/13038.doc.rst",
+    "doc/en/how-to/doctest.rst"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 7,
+   "author": "MukundaKatta"
+  },
+  {
+   "id": "#14486",
+   "start": "2026-05-15T20:20:27+00:00",
+   "end": "2026-05-23T13:15:39+00:00",
+   "paths": [
+    "changelog/11022.doc.rst",
+    "doc/en/how-to/monkeypatch.rst"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 10,
+   "author": "MukundaKatta"
+  },
+  {
+   "id": "#14485",
+   "start": "2026-05-15T20:14:49+00:00",
+   "end": "2026-05-23T13:16:12+00:00",
+   "paths": [
+    "changelog/11307.doc.rst",
+    "doc/en/how-to/writing_hook_functions.rst"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 11,
+   "author": "MukundaKatta"
+  },
+  {
+   "id": "#14468",
+   "start": "2026-05-12T14:02:47+00:00",
+   "end": "2026-05-23T14:02:59+00:00",
+   "paths": [
+    "changelog/13902.doc.rst",
+    "doc/en/how-to/subtests.rst"
+   ],
+   "labels": [],
+   "size": 5,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14505",
+   "start": "2026-05-23T14:28:44+00:00",
+   "end": "2026-05-23T14:43:56+00:00",
+   "paths": [
+    "src/_pytest/unittest.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 2,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14509",
+   "start": "2026-05-24T08:47:09+00:00",
+   "end": "2026-05-24T10:23:53+00:00",
+   "paths": [
+    "src/_pytest/raises.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 33,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14512",
+   "start": "2026-05-24T11:39:04+00:00",
+   "end": "2026-05-24T13:04:33+00:00",
+   "paths": [
+    "src/_pytest/logging.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 35,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14507",
+   "start": "2026-05-24T01:01:05+00:00",
+   "end": "2026-05-24T13:31:50+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 278,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14506",
+   "start": "2026-05-23T16:29:04+00:00",
+   "end": "2026-05-24T13:43:25+00:00",
+   "paths": [
+    "testing/test_tmpdir.py"
+   ],
+   "labels": [
+    "skip news",
+    "bot:chronographer:provided"
+   ],
+   "size": 12,
+   "author": "EternalRights"
+  },
+  {
+   "id": "#14501",
+   "start": "2026-05-21T06:50:23+00:00",
+   "end": "2026-05-24T13:57:35+00:00",
+   "paths": [
+    "changelog/3850.bugfix.rst",
+    "src/_pytest/junitxml.py",
+    "testing/test_junitxml.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 31,
+   "author": "puneetdixit200"
+  },
+  {
+   "id": "#14508",
+   "start": "2026-05-24T07:03:25+00:00",
+   "end": "2026-05-24T14:32:32+00:00",
+   "paths": [
+    "src/_pytest/python_api.py"
+   ],
+   "labels": [
+    "type: performance",
+    "skip news"
+   ],
+   "size": 12,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14441",
+   "start": "2026-05-05T15:27:08+00:00",
+   "end": "2026-05-24T17:51:04+00:00",
+   "paths": [
+    "changelog/14441.improvement.rst",
+    "src/_pytest/unraisableexception.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 12,
+   "author": "miketheman"
+  },
+  {
+   "id": "#14518",
+   "start": "2026-05-25T03:25:45+00:00",
+   "end": "2026-05-25T04:43:22+00:00",
+   "paths": [
+    ".github/workflows/test.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 4,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14517",
+   "start": "2026-05-25T03:23:22+00:00",
+   "end": "2026-05-25T04:43:56+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14516",
+   "start": "2026-05-25T03:23:19+00:00",
+   "end": "2026-05-25T04:44:36+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14520",
+   "start": "2026-05-25T11:41:26+00:00",
+   "end": "2026-05-25T19:50:38+00:00",
+   "paths": [
+    "src/_pytest/assertion/_compare_any.py",
+    "src/_pytest/assertion/_compare_mapping.py",
+    "src/_pytest/assertion/_compare_sequence.py",
+    "src/_pytest/assertion/_compare_set.py",
+    "src/_pytest/assertion/_guards.py",
+    "src/_pytest/assertion/_typing.py",
+    "src/_pytest/assertion/compare_text.py",
+    "src/_pytest/assertion/highlight.py",
+    "src/_pytest/assertion/util.py",
+    "src/_pytest/raises.py",
+    "testing/test_assertion.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 1157,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14522",
+   "start": "2026-05-25T21:22:38+00:00",
+   "end": "2026-05-26T04:48:55+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 2,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14521",
+   "start": "2026-05-25T19:57:18+00:00",
+   "end": "2026-05-26T05:47:36+00:00",
+   "paths": [
+    "src/_pytest/assertion/_compare_any.py",
+    "src/_pytest/assertion/_compare_mapping.py",
+    "src/_pytest/assertion/_compare_sequence.py",
+    "src/_pytest/assertion/compare_text.py",
+    "src/_pytest/assertion/util.py",
+    "src/_pytest/raises.py",
+    "testing/test_assertion.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 247,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14511",
+   "start": "2026-05-24T10:06:37+00:00",
+   "end": "2026-05-26T15:03:53+00:00",
+   "paths": [
+    "doc/en/index.rst"
+   ],
+   "labels": [
+    "type: docs",
+    "skip news"
+   ],
+   "size": 1,
+   "author": "The-Compiler"
+  },
+  {
+   "id": "#14525",
+   "start": "2026-05-26T15:04:09+00:00",
+   "end": "2026-05-26T15:50:14+00:00",
+   "paths": [
+    "doc/en/index.rst"
+   ],
+   "labels": [],
+   "size": 1,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14499",
+   "start": "2026-05-19T19:50:49+00:00",
+   "end": "2026-05-27T17:38:09+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14263.bugfix.rst",
+    "src/_pytest/unraisableexception.py",
+    "testing/test_unraisableexception.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 156,
+   "author": "paulzuradzki"
+  },
+  {
+   "id": "#14527",
+   "start": "2026-05-27T08:23:36+00:00",
+   "end": "2026-05-27T19:53:15+00:00",
+   "paths": [
+    ".github/workflows/test.yml",
+    "changelog/14524.improvement.rst",
+    "pyproject.toml",
+    "testing/test_assertrewrite.py",
+    "tox.ini"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 33,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14484",
+   "start": "2026-05-15T02:33:15+00:00",
+   "end": "2026-05-28T14:00:25+00:00",
+   "paths": [
+    "changelog/14483.bugfix.rst",
+    "src/_pytest/junitxml.py",
+    "testing/test_junitxml.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 13,
+   "author": "EternalRights"
+  },
+  {
+   "id": "#14532",
+   "start": "2026-05-28T14:00:43+00:00",
+   "end": "2026-05-28T14:19:03+00:00",
+   "paths": [
+    "changelog/14483.bugfix.rst",
+    "src/_pytest/junitxml.py",
+    "testing/test_junitxml.py"
+   ],
+   "labels": [],
+   "size": 13,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14493",
+   "start": "2026-05-17T11:49:59+00:00",
+   "end": "2026-05-30T11:49:43+00:00",
+   "paths": [
+    "changelog/14492.bugfix.rst",
+    "src/_pytest/_code/code.py",
+    "testing/code/test_code.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 20,
+   "author": "EternalRights"
+  },
+  {
+   "id": "#14535",
+   "start": "2026-05-30T11:49:55+00:00",
+   "end": "2026-05-30T12:06:39+00:00",
+   "paths": [
+    "changelog/14492.bugfix.rst",
+    "src/_pytest/_code/code.py",
+    "testing/code/test_code.py"
+   ],
+   "labels": [],
+   "size": 20,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14537",
+   "start": "2026-05-31T01:05:18+00:00",
+   "end": "2026-05-31T05:48:29+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 204,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14547",
+   "start": "2026-06-01T21:55:45+00:00",
+   "end": "2026-06-02T09:35:09+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 4,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14541",
+   "start": "2026-06-01T05:07:22+00:00",
+   "end": "2026-06-02T12:16:07+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14494",
+   "start": "2026-05-18T03:29:27+00:00",
+   "end": "2026-06-02T13:05:11+00:00",
+   "paths": [
+    ".github/workflows/deploy.yml",
+    ".github/workflows/test.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 4,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14480",
+   "start": "2026-05-14T09:40:47+00:00",
+   "end": "2026-06-02T13:18:55+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14456.bugfix.rst",
+    "src/_pytest/python_api.py"
+   ],
+   "labels": [],
+   "size": 4,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14550",
+   "start": "2026-06-03T17:58:53+00:00",
+   "end": "2026-06-04T07:25:11+00:00",
+   "paths": [
+    "doc/en/how-to/assert.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 4,
+   "author": "trendels"
+  },
+  {
+   "id": "#14553",
+   "start": "2026-06-04T07:25:25+00:00",
+   "end": "2026-06-04T07:49:15+00:00",
+   "paths": [
+    "doc/en/how-to/assert.rst"
+   ],
+   "labels": [],
+   "size": 4,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14536",
+   "start": "2026-05-30T12:29:11+00:00",
+   "end": "2026-06-04T11:57:56+00:00",
+   "paths": [
+    "src/_pytest/_code/code.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 28,
+   "author": "nicoddemus"
+  },
+  {
+   "id": "#14549",
+   "start": "2026-06-03T17:11:00+00:00",
+   "end": "2026-06-04T12:46:36+00:00",
+   "paths": [
+    ".github/ISSUE_TEMPLATE/3_security_vulnerability.md",
+    "README.rst",
+    "SECURITY.md",
+    "doc/en/index.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 19,
+   "author": "nicoddemus"
+  },
+  {
+   "id": "#14539",
+   "start": "2026-05-31T14:53:41+00:00",
+   "end": "2026-06-04T12:49:31+00:00",
+   "paths": [
+    "changelog/13155.doc.rst",
+    "doc/en/example/parametrize.rst"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 11,
+   "author": "morning-verlu"
+  },
+  {
+   "id": "#14555",
+   "start": "2026-06-04T12:49:45+00:00",
+   "end": "2026-06-04T12:52:30+00:00",
+   "paths": [
+    "changelog/13155.doc.rst",
+    "doc/en/example/parametrize.rst"
+   ],
+   "labels": [],
+   "size": 11,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14572",
+   "start": "2026-06-07T01:07:14+00:00",
+   "end": "2026-06-07T09:17:06+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 228,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14565",
+   "start": "2026-06-06T19:10:55+00:00",
+   "end": "2026-06-07T15:15:20+00:00",
+   "paths": [
+    "src/_pytest/fixtures.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 9,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14573",
+   "start": "2026-06-07T09:14:44+00:00",
+   "end": "2026-06-07T15:17:59+00:00",
+   "paths": [
+    "src/_pytest/_code/code.py",
+    "src/_pytest/fixtures.py",
+    "src/_pytest/skipping.py",
+    "testing/code/test_excinfo.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 214,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14566",
+   "start": "2026-06-06T19:14:23+00:00",
+   "end": "2026-06-07T18:50:56+00:00",
+   "paths": [
+    "changelog/14513.improvement.rst",
+    "src/_pytest/fixtures.py",
+    "testing/python/fixtures.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 87,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14574",
+   "start": "2026-06-08T03:02:35+00:00",
+   "end": "2026-06-08T04:51:35+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14558",
+   "start": "2026-06-05T16:31:38+00:00",
+   "end": "2026-06-08T09:39:06+00:00",
+   "paths": [
+    "doc/en/example/nonpython.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 4,
+   "author": "dhruvatr"
+  },
+  {
+   "id": "#14540",
+   "start": "2026-06-01T03:10:57+00:00",
+   "end": "2026-06-08T13:04:30+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14533.breaking.rst",
+    "doc/en/how-to/doctest.rst",
+    "pyproject.toml",
+    "src/_pytest/doctest.py",
+    "src/_pytest/fixtures.py",
+    "testing/test_doctest.py",
+    "tox.ini"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 85,
+   "author": "minbang930"
+  },
+  {
+   "id": "#14577",
+   "start": "2026-06-08T21:04:26+00:00",
+   "end": "2026-06-09T03:03:12+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 2,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14567",
+   "start": "2026-06-06T19:26:11+00:00",
+   "end": "2026-06-09T15:13:58+00:00",
+   "paths": [
+    "changelog/14004.deprecation.rst",
+    "changelog/14513.deprecation.rst",
+    "doc/en/deprecations.rst",
+    "src/_pytest/deprecated.py",
+    "src/_pytest/fixtures.py",
+    "src/_pytest/python.py",
+    "testing/deprecated_test.py",
+    "testing/python/metafunc.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 156,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14582",
+   "start": "2026-06-10T15:58:28+00:00",
+   "end": "2026-06-11T14:28:46+00:00",
+   "paths": [
+    "changelog/14582.misc.rst",
+    "testing/code/test_excinfo.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 3,
+   "author": "syncrain"
+  },
+  {
+   "id": "#14568",
+   "start": "2026-06-06T19:30:49+00:00",
+   "end": "2026-06-11T15:11:39+00:00",
+   "paths": [
+    "changelog/12376.feature.rst",
+    "doc/en/deprecations.rst",
+    "doc/en/reference/reference.rst",
+    "src/_pytest/fixtures.py",
+    "src/_pytest/python.py",
+    "src/_pytest/unittest.py",
+    "src/pytest/__init__.py",
+    "testing/python/fixtures.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 100,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14542",
+   "start": "2026-06-01T05:10:19+00:00",
+   "end": "2026-06-12T07:40:22+00:00",
+   "paths": [
+    ".github/workflows/stale.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14546",
+   "start": "2026-06-01T21:04:57+00:00",
+   "end": "2026-06-13T12:30:39+00:00",
+   "paths": [
+    "src/_pytest/assertion/__init__.py",
+    "src/_pytest/assertion/_compare_any.py",
+    "src/_pytest/assertion/_compare_set.py",
+    "src/_pytest/assertion/util.py",
+    "testing/test_assertion.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 194,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14587",
+   "start": "2026-06-13T13:53:31+00:00",
+   "end": "2026-06-13T15:55:06+00:00",
+   "paths": [
+    "src/_pytest/assertion/_compare_set.py",
+    "src/_pytest/assertion/util.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 21,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14589",
+   "start": "2026-06-13T18:14:55+00:00",
+   "end": "2026-06-13T18:53:29+00:00",
+   "paths": [
+    "changelog/10819.deprecation.rst",
+    "changelog/11022.doc.rst",
+    "changelog/11225.improvement.rst",
+    "changelog/11295.improvement.rst",
+    "changelog/11307.doc.rst",
+    "changelog/12376.feature.rst",
+    "changelog/12882.deprecation.rst",
+    "changelog/13038.doc.rst",
+    "changelog/13155.doc.rst",
+    "changelog/13192.bugfix.rst",
+    "changelog/13241.improvement.rst",
+    "changelog/13304.doc.rst",
+    "changelog/13409.deprecation.rst",
+    "changelog/13484.bugfix.rst",
+    "changelog/13626.bugfix.rst",
+    "changelog/13784.bugfix.rst",
+    "changelog/13817.bugfix.rst",
+    "changelog/13862.improvement.rst",
+    "changelog/13884.bugfix.rst",
+    "changelog/13885.bugfix.rst",
+    "changelog/13902.doc.rst",
+    "changelog/13917.bugfix.rst",
+    "changelog/13946.deprecation.rst",
+    "changelog/13963.bugfix.rst",
+    "changelog/14004.bugfix.rst",
+    "changelog/14004.deprecation.rst",
+    "changelog/14012.doc.rst",
+    "changelog/14023.feature.rst",
+    "changelog/14026.improvement.rst",
+    "changelog/14050.bugfix.rst",
+    "changelog/14080.bugfix.rst",
+    "changelog/14114.bugfix.rst",
+    "changelog/14137.improvement.rst",
+    "changelog/14148.doc.rst",
+    "changelog/14161.bugfix.rst",
+    "changelog/14214.bugfix.rst",
+    "changelog/14234.bugfix.rst",
+    "changelog/14248.bugfix.rst",
+    "changelog/14263.bugfix.rst",
+    "changelog/14303.doc.rst",
+    "changelog/14335.deprecation.rst",
+    "changelog/14342.improvement.rst",
+    "changelog/14371.feature.rst",
+    "changelog/14373.improvement.rst",
+    "changelog/14377.bugfix.rst",
+    "changelog/14381.bugfix.rst",
+    "changelog/14389.bugfix.rst",
+    "changelog/14392.bugfix.rst",
+    "changelog/14430.improvement.rst",
+    "changelog/14434.deprecation.rst",
+    "changelog/14441.improvement.rst",
+    "changelog/14442.bugfix.rst",
+    "changelog/14456.bugfix.rst",
+    "changelog/14461.improvement.rst",
+    "changelog/14465.doc.rst",
+    "changelog/14474.bugfix.rst",
+    "changelog/14483.bugfix.rst",
+    "changelog/14492.bugfix.rst",
+    "changelog/14513.deprecation.rst",
+    "changelog/14513.improvement.rst",
+    "changelog/14524.improvement.rst",
+    "changelog/14533.breaking.rst",
+    "changelog/14582.misc.rst",
+    "changelog/1764.deprecation.rst",
+    "changelog/1764.improvement.rst",
+    "changelog/3697.bugfix.rst",
+    "changelog/3850.bugfix.rst",
+    "changelog/5848.bugfix.rst",
+    "changelog/6757.feature.rst",
+    "changelog/719.bugfix.rst",
+    "changelog/8265.improvement.rst",
+    "changelog/8395.feature.rst",
+    "doc/en/announce/index.rst",
+    "doc/en/announce/release-9.1.0.rst",
+    "doc/en/builtin.rst",
+    "doc/en/changelog.rst",
+    "doc/en/example/parametrize.rst",
+    "doc/en/example/pythoncollection.rst",
+    "doc/en/example/reportingdemo.rst",
+    "doc/en/getting-started.rst",
+    "doc/en/how-to/cache.rst",
+    "doc/en/how-to/fixtures.rst",
+    "doc/en/reference/reference.rst"
+   ],
+   "labels": [],
+   "size": 631,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14590",
+   "start": "2026-06-13T18:55:23+00:00",
+   "end": "2026-06-13T19:18:44+00:00",
+   "paths": [
+    "changelog/10819.deprecation.rst",
+    "changelog/11022.doc.rst",
+    "changelog/11225.improvement.rst",
+    "changelog/11295.improvement.rst",
+    "changelog/11307.doc.rst",
+    "changelog/12376.feature.rst",
+    "changelog/12882.deprecation.rst",
+    "changelog/13038.doc.rst",
+    "changelog/13155.doc.rst",
+    "changelog/13192.bugfix.rst",
+    "changelog/13241.improvement.rst",
+    "changelog/13304.doc.rst",
+    "changelog/13409.deprecation.rst",
+    "changelog/13484.bugfix.rst",
+    "changelog/13626.bugfix.rst",
+    "changelog/13784.bugfix.rst",
+    "changelog/13817.bugfix.rst",
+    "changelog/13862.improvement.rst",
+    "changelog/13884.bugfix.rst",
+    "changelog/13885.bugfix.rst",
+    "changelog/13902.doc.rst",
+    "changelog/13917.bugfix.rst",
+    "changelog/13946.deprecation.rst",
+    "changelog/13963.bugfix.rst",
+    "changelog/14004.bugfix.rst",
+    "changelog/14004.deprecation.rst",
+    "changelog/14012.doc.rst",
+    "changelog/14023.feature.rst",
+    "changelog/14026.improvement.rst",
+    "changelog/14050.bugfix.rst",
+    "changelog/14080.bugfix.rst",
+    "changelog/14114.bugfix.rst",
+    "changelog/14137.improvement.rst",
+    "changelog/14148.doc.rst",
+    "changelog/14161.bugfix.rst",
+    "changelog/14214.bugfix.rst",
+    "changelog/14234.bugfix.rst",
+    "changelog/14248.bugfix.rst",
+    "changelog/14263.bugfix.rst",
+    "changelog/14303.doc.rst",
+    "changelog/14335.deprecation.rst",
+    "changelog/14342.improvement.rst",
+    "changelog/14371.feature.rst",
+    "changelog/14373.improvement.rst",
+    "changelog/14377.bugfix.rst",
+    "changelog/14381.bugfix.rst",
+    "changelog/14389.bugfix.rst",
+    "changelog/14392.bugfix.rst",
+    "changelog/14430.improvement.rst",
+    "changelog/14434.deprecation.rst",
+    "changelog/14441.improvement.rst",
+    "changelog/14442.bugfix.rst",
+    "changelog/14456.bugfix.rst",
+    "changelog/14461.improvement.rst",
+    "changelog/14465.doc.rst",
+    "changelog/14474.bugfix.rst",
+    "changelog/14483.bugfix.rst",
+    "changelog/14492.bugfix.rst",
+    "changelog/14513.deprecation.rst",
+    "changelog/14513.improvement.rst",
+    "changelog/14524.improvement.rst",
+    "changelog/14533.breaking.rst",
+    "changelog/14582.misc.rst",
+    "changelog/1764.deprecation.rst",
+    "changelog/1764.improvement.rst",
+    "changelog/3697.bugfix.rst",
+    "changelog/3850.bugfix.rst",
+    "changelog/5848.bugfix.rst",
+    "changelog/6757.feature.rst",
+    "changelog/719.bugfix.rst",
+    "changelog/8265.improvement.rst",
+    "changelog/8395.feature.rst",
+    "doc/en/announce/index.rst",
+    "doc/en/announce/release-9.1.0.rst",
+    "doc/en/builtin.rst",
+    "doc/en/changelog.rst",
+    "doc/en/example/parametrize.rst",
+    "doc/en/example/pythoncollection.rst",
+    "doc/en/example/reportingdemo.rst",
+    "doc/en/getting-started.rst",
+    "doc/en/how-to/cache.rst",
+    "doc/en/how-to/fixtures.rst",
+    "doc/en/reference/reference.rst"
+   ],
+   "labels": [],
+   "size": 631,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14595",
+   "start": "2026-06-14T01:09:38+00:00",
+   "end": "2026-06-14T06:04:46+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 242,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14600",
+   "start": "2026-06-15T03:02:51+00:00",
+   "end": "2026-06-15T03:54:45+00:00",
+   "paths": [
+    ".github/workflows/deploy.yml",
+    ".github/workflows/doc-check-links.yml",
+    ".github/workflows/prepare-release-pr.yml",
+    ".github/workflows/test.yml",
+    ".github/workflows/update-plugin-list.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 16,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14599",
+   "start": "2026-06-15T03:02:25+00:00",
+   "end": "2026-06-15T03:55:13+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14597",
+   "start": "2026-06-14T08:39:53+00:00",
+   "end": "2026-06-15T13:59:38+00:00",
+   "paths": [
+    "changelog/14591.bugfix.rst",
+    "src/_pytest/fixtures.py",
+    "testing/python/fixtures.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 41,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14604",
+   "start": "2026-06-15T13:59:53+00:00",
+   "end": "2026-06-15T15:40:01+00:00",
+   "paths": [
+    "changelog/14591.bugfix.rst",
+    "src/_pytest/fixtures.py",
+    "testing/python/fixtures.py"
+   ],
+   "labels": [],
+   "size": 41,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14609",
+   "start": "2026-06-15T21:16:50+00:00",
+   "end": "2026-06-16T04:28:03+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 2,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14611",
+   "start": "2026-06-16T11:47:37+00:00",
+   "end": "2026-06-16T14:53:35+00:00",
+   "paths": [
+    "changelog/14606.bugfix.rst",
+    "src/_pytest/mark/structures.py",
+    "testing/typing_checks.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 40,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14612",
+   "start": "2026-06-16T14:53:52+00:00",
+   "end": "2026-06-16T15:14:20+00:00",
+   "paths": [
+    "changelog/14606.bugfix.rst",
+    "src/_pytest/mark/structures.py",
+    "testing/typing_checks.py"
+   ],
+   "labels": [],
+   "size": 40,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14538",
+   "start": "2026-05-31T12:50:20+00:00",
+   "end": "2026-06-17T11:33:15+00:00",
+   "paths": [
+    ".github/workflows/update-plugin-list.yml"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 23,
+   "author": "dyollb"
+  },
+  {
+   "id": "#14617",
+   "start": "2026-06-17T12:07:48+00:00",
+   "end": "2026-06-17T12:11:44+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 194,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14620",
+   "start": "2026-06-17T13:35:29+00:00",
+   "end": "2026-06-17T14:56:56+00:00",
+   "paths": [
+    "changelog/14220.bugfix.rst",
+    "src/_pytest/raises.py",
+    "testing/python/raises_group.py"
+   ],
+   "labels": [],
+   "size": 21,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14616",
+   "start": "2026-06-17T12:05:58+00:00",
+   "end": "2026-06-18T13:57:24+00:00",
+   "paths": [
+    ".github/workflows/update-plugin-list.yml",
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 198,
+   "author": "nicoddemus"
+  },
+  {
+   "id": "#14618",
+   "start": "2026-06-17T12:20:13+00:00",
+   "end": "2026-06-18T14:00:52+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 374,
+   "author": "nicoddemus"
+  },
+  {
+   "id": "#14614",
+   "start": "2026-06-17T09:18:09+00:00",
+   "end": "2026-06-18T14:06:25+00:00",
+   "paths": [
+    "src/_pytest/python.py",
+    "testing/python/metafunc.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 28,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14622",
+   "start": "2026-06-18T12:27:38+00:00",
+   "end": "2026-06-19T09:15:50+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14608.bugfix.rst",
+    "src/_pytest/config/__init__.py",
+    "testing/test_conftest.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 43,
+   "author": "chrisburr"
+  },
+  {
+   "id": "#14596",
+   "start": "2026-06-14T07:37:35+00:00",
+   "end": "2026-06-19T09:16:43+00:00",
+   "paths": [
+    "doc/en/how-to/fixtures.rst",
+    "testing/python/fixtures.py",
+    "testing/python/metafunc.py",
+    "testing/test_unittest.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 54,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14624",
+   "start": "2026-06-19T09:16:04+00:00",
+   "end": "2026-06-19T09:32:47+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14608.bugfix.rst",
+    "src/_pytest/config/__init__.py",
+    "testing/test_conftest.py"
+   ],
+   "labels": [],
+   "size": 43,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14625",
+   "start": "2026-06-19T09:16:57+00:00",
+   "end": "2026-06-19T09:40:45+00:00",
+   "paths": [
+    "doc/en/how-to/fixtures.rst",
+    "testing/python/fixtures.py",
+    "testing/python/metafunc.py",
+    "testing/test_unittest.py"
+   ],
+   "labels": [],
+   "size": 54,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14627",
+   "start": "2026-06-19T09:44:32+00:00",
+   "end": "2026-06-19T10:59:11+00:00",
+   "paths": [
+    "changelog/14220.bugfix.rst",
+    "changelog/14591.bugfix.rst",
+    "changelog/14606.bugfix.rst",
+    "changelog/14608.bugfix.rst",
+    "doc/en/announce/index.rst",
+    "doc/en/announce/release-9.1.1.rst",
+    "doc/en/builtin.rst",
+    "doc/en/changelog.rst",
+    "doc/en/example/parametrize.rst",
+    "doc/en/example/pythoncollection.rst",
+    "doc/en/example/simple.rst",
+    "doc/en/getting-started.rst",
+    "doc/en/how-to/fixtures.rst"
+   ],
+   "labels": [],
+   "size": 60,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14628",
+   "start": "2026-06-19T11:02:14+00:00",
+   "end": "2026-06-19T11:05:11+00:00",
+   "paths": [
+    "changelog/14220.bugfix.rst",
+    "changelog/14591.bugfix.rst",
+    "changelog/14606.bugfix.rst",
+    "changelog/14608.bugfix.rst",
+    "doc/en/announce/index.rst",
+    "doc/en/announce/release-9.1.1.rst",
+    "doc/en/builtin.rst",
+    "doc/en/changelog.rst",
+    "doc/en/example/parametrize.rst",
+    "doc/en/example/pythoncollection.rst",
+    "doc/en/example/simple.rst",
+    "doc/en/getting-started.rst",
+    "doc/en/how-to/fixtures.rst"
+   ],
+   "labels": [],
+   "size": 60,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14588",
+   "start": "2026-06-13T16:24:01+00:00",
+   "end": "2026-06-21T04:49:47+00:00",
+   "paths": [
+    "src/_pytest/_io/pprint.py",
+    "testing/io/test_pprint.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 644,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14631",
+   "start": "2026-06-21T01:11:24+00:00",
+   "end": "2026-06-22T11:16:36+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 118,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14636",
+   "start": "2026-06-22T11:16:50+00:00",
+   "end": "2026-06-22T11:44:18+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 118,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14643",
+   "start": "2026-06-22T21:17:44+00:00",
+   "end": "2026-06-22T22:06:05+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 4,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14647",
+   "start": "2026-06-23T16:52:32+00:00",
+   "end": "2026-06-25T12:57:27+00:00",
+   "paths": [
+    "changelog/14164.improvement.rst",
+    "doc/en/reference/reference.rst",
+    "src/_pytest/approx.py",
+    "src/_pytest/assertion/_compare_any.py",
+    "src/_pytest/doctest.py",
+    "src/pytest/__init__.py",
+    "testing/python/approx.py",
+    "testing/test_reports.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 320,
+   "author": "bluetech"
+  },
+  {
+   "id": "#14576",
+   "start": "2026-06-08T11:15:47+00:00",
+   "end": "2026-06-25T13:23:44+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/12860.improvement.rst",
+    "src/_pytest/assertion/_guards.py",
+    "testing/test_assertion.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 39,
+   "author": "croc100"
+  },
+  {
+   "id": "#14646",
+   "start": "2026-06-23T11:47:09+00:00",
+   "end": "2026-06-26T14:19:29+00:00",
+   "paths": [
+    "changelog/14638.bugfix.rst",
+    "src/_pytest/config/findpaths.py",
+    "testing/test_config.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 37,
+   "author": "vismaytiwari"
+  },
+  {
+   "id": "#14653",
+   "start": "2026-06-26T12:14:27+00:00",
+   "end": "2026-06-26T14:31:06+00:00",
+   "paths": [
+    "doc/en/how-to/capture-warnings.rst"
+   ],
+   "labels": [
+    "skip news",
+    "bot:chronographer:provided"
+   ],
+   "size": 3,
+   "author": "itxsamad1"
+  },
+  {
+   "id": "#14639",
+   "start": "2026-06-22T15:48:02+00:00",
+   "end": "2026-06-27T14:29:07+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14637.bugfix.rst",
+    "src/_pytest/assertion/compare_text.py",
+    "testing/test_assertion.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 12,
+   "author": "Aditya-Tripuraneni"
+  },
+  {
+   "id": "#14656",
+   "start": "2026-06-28T01:04:57+00:00",
+   "end": "2026-06-28T05:03:27+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 198,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14657",
+   "start": "2026-06-28T05:03:40+00:00",
+   "end": "2026-06-28T05:50:01+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 198,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14652",
+   "start": "2026-06-25T18:28:17+00:00",
+   "end": "2026-06-28T08:34:30+00:00",
+   "paths": [
+    "src/_pytest/assertion/_typing.py",
+    "src/_pytest/assertion/truncate.py",
+    "testing/test_assertion.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 98,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14655",
+   "start": "2026-06-27T14:28:00+00:00",
+   "end": "2026-06-28T11:55:53+00:00",
+   "paths": [
+    "doc/en/backwards-compatibility.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 1,
+   "author": "RetroEdit"
+  },
+  {
+   "id": "#14659",
+   "start": "2026-06-29T03:03:11+00:00",
+   "end": "2026-06-29T03:45:15+00:00",
+   "paths": [
+    ".github/workflows/deploy.yml",
+    ".github/workflows/doc-check-links.yml",
+    ".github/workflows/prepare-release-pr.yml",
+    ".github/workflows/test.yml",
+    ".github/workflows/update-plugin-list.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 16,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14658",
+   "start": "2026-06-29T03:02:31+00:00",
+   "end": "2026-06-29T03:45:43+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14663",
+   "start": "2026-06-29T21:06:34+00:00",
+   "end": "2026-06-30T05:25:40+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 4,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14676",
+   "start": "2026-07-05T00:52:09+00:00",
+   "end": "2026-07-05T06:43:32+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 206,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14678",
+   "start": "2026-07-05T06:43:45+00:00",
+   "end": "2026-07-05T07:04:44+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 206,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14679",
+   "start": "2026-07-06T03:02:39+00:00",
+   "end": "2026-07-06T04:22:34+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14680",
+   "start": "2026-07-06T03:03:03+00:00",
+   "end": "2026-07-07T14:39:40+00:00",
+   "paths": [
+    ".github/workflows/deploy.yml",
+    ".github/workflows/doc-check-links.yml",
+    ".github/workflows/prepare-release-pr.yml",
+    ".github/workflows/test.yml",
+    ".github/workflows/update-plugin-list.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 10,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14681",
+   "start": "2026-07-06T03:03:31+00:00",
+   "end": "2026-07-07T14:39:58+00:00",
+   "paths": [
+    ".github/workflows/update-plugin-list.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14682",
+   "start": "2026-07-06T12:35:38+00:00",
+   "end": "2026-07-07T14:43:21+00:00",
+   "paths": [
+    "doc/en/example/nonpython.rst",
+    "doc/en/how-to/assert.rst",
+    "doc/en/reference/customize.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 8,
+   "author": "The-Compiler"
+  },
+  {
+   "id": "#14688",
+   "start": "2026-07-07T14:43:37+00:00",
+   "end": "2026-07-07T15:04:39+00:00",
+   "paths": [
+    "doc/en/example/nonpython.rst",
+    "doc/en/how-to/assert.rst",
+    "doc/en/reference/customize.rst"
+   ],
+   "labels": [],
+   "size": 8,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14701",
+   "start": "2026-07-13T05:15:01+00:00",
+   "end": "2026-07-13T14:32:15+00:00",
+   "paths": [
+    ".github/workflows/test.yml",
+    "testing/_py/test_local.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 4,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14699",
+   "start": "2026-07-13T03:02:25+00:00",
+   "end": "2026-07-13T15:01:27+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14703",
+   "start": "2026-07-13T14:33:37+00:00",
+   "end": "2026-07-13T15:06:12+00:00",
+   "paths": [
+    ".github/workflows/test.yml",
+    "testing/_py/test_local.py"
+   ],
+   "labels": [],
+   "size": 4,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14735",
+   "start": "2026-07-20T03:03:24+00:00",
+   "end": "2026-07-20T04:20:03+00:00",
+   "paths": [
+    ".github/workflows/stale.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14734",
+   "start": "2026-07-20T03:02:45+00:00",
+   "end": "2026-07-20T04:20:37+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14733",
+   "start": "2026-07-20T03:02:41+00:00",
+   "end": "2026-07-20T04:36:29+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14704",
+   "start": "2026-07-13T21:53:05+00:00",
+   "end": "2026-07-21T07:50:39+00:00",
+   "paths": [
+    ".pre-commit-config.yaml",
+    "testing/freeze/tox_run.py",
+    "testing/test_monkeypatch.py"
+   ],
+   "labels": [],
+   "size": 13,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14738",
+   "start": "2026-07-20T18:59:42+00:00",
+   "end": "2026-07-21T09:55:59+00:00",
+   "paths": [
+    "src/_pytest/hookspec.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 5,
+   "author": "Joosboy"
+  },
+  {
+   "id": "#14721",
+   "start": "2026-07-19T00:44:07+00:00",
+   "end": "2026-07-21T10:07:11+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 458,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14741",
+   "start": "2026-07-21T10:07:24+00:00",
+   "end": "2026-07-21T10:45:27+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 458,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14702",
+   "start": "2026-07-13T05:43:52+00:00",
+   "end": "2026-07-21T12:46:11+00:00",
+   "paths": [
+    "changelog/14700.bugfix.rst",
+    "src/_pytest/doctest.py",
+    "testing/test_doctest.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 36,
+   "author": "vetrovk"
+  },
+  {
+   "id": "#14744",
+   "start": "2026-07-21T13:18:14+00:00",
+   "end": "2026-07-21T13:32:03+00:00",
+   "paths": [
+    "changelog/1139.bugfix.rst",
+    "src/_pytest/_code/source.py",
+    "testing/code/test_source.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 49,
+   "author": "Zac-HD"
+  },
+  {
+   "id": "#14745",
+   "start": "2026-07-21T13:22:53+00:00",
+   "end": "2026-07-21T13:42:09+00:00",
+   "paths": [
+    "testing/python/collect.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 25,
+   "author": "Zac-HD"
+  },
+  {
+   "id": "#14752",
+   "start": "2026-07-21T21:02:58+00:00",
+   "end": "2026-07-22T05:40:08+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/12624.improvement.rst",
+    "doc/en/how-to/plugins.rst",
+    "doc/en/how-to/writing_plugins.rst",
+    "doc/en/reference/reference.rst",
+    "src/_pytest/config/__init__.py",
+    "testing/test_config.py",
+    "testing/test_pluginmanager.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 130,
+   "author": "Zac-HD"
+  },
+  {
+   "id": "#14747",
+   "start": "2026-07-21T15:39:48+00:00",
+   "end": "2026-07-22T05:54:50+00:00",
+   "paths": [
+    "changelog/11933.bugfix.rst",
+    "src/_pytest/recwarn.py",
+    "testing/test_recwarn.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 28,
+   "author": "Zac-HD"
+  },
+  {
+   "id": "#14753",
+   "start": "2026-07-21T21:06:51+00:00",
+   "end": "2026-07-22T08:31:13+00:00",
+   "paths": [
+    "changelog/8593.breaking.rst",
+    "src/_pytest/python.py",
+    "testing/python/metafunc.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 25,
+   "author": "Zac-HD"
+  },
+  {
+   "id": "#14756",
+   "start": "2026-07-22T08:10:52+00:00",
+   "end": "2026-07-22T10:18:35+00:00",
+   "paths": [
+    "changelog/14743.feature.rst",
+    "src/_pytest/assertion/_compare_sequence.py",
+    "testing/test_assertion.py",
+    "testing/test_error_diffs.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 59,
+   "author": "lovetheguitar"
+  },
+  {
+   "id": "#14759",
+   "start": "2026-07-22T10:17:36+00:00",
+   "end": "2026-07-22T12:18:53+00:00",
+   "paths": [
+    "src/_pytest/hookspec.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 4,
+   "author": "Zac-HD"
+  },
+  {
+   "id": "#14661",
+   "start": "2026-06-29T10:28:28+00:00",
+   "end": "2026-07-22T12:46:21+00:00",
+   "paths": [
+    "changelog/12824.bugfix.rst",
+    "src/_pytest/config/argparsing.py",
+    "testing/test_parseopt.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 52,
+   "author": "w-Jessamine"
+  },
+  {
+   "id": "#14331",
+   "start": "2026-03-27T19:26:40+00:00",
+   "end": "2026-07-22T14:59:06+00:00",
+   "paths": [
+    "changelog/7940.bugfix.rst",
+    "src/_pytest/pathlib.py",
+    "testing/test_tmpdir.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 244,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14645",
+   "start": "2026-06-23T04:44:30+00:00",
+   "end": "2026-07-22T14:59:43+00:00",
+   "paths": [
+    "changelog/14635.bugfix.rst",
+    "src/_pytest/main.py",
+    "testing/test_conftest.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 134,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14760",
+   "start": "2026-07-22T10:21:46+00:00",
+   "end": "2026-07-22T20:32:10+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/10128.bugfix.rst",
+    "src/_pytest/config/__init__.py",
+    "src/_pytest/warnings.py",
+    "testing/plugins_integration/pytest.ini",
+    "testing/test_warnings.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 112,
+   "author": "tjkuson"
+  },
+  {
+   "id": "#14767",
+   "start": "2026-07-22T17:23:29+00:00",
+   "end": "2026-07-22T20:41:37+00:00",
+   "paths": [
+    "doc/en/reference/reference.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 2,
+   "author": "LaRoyBot"
+  },
+  {
+   "id": "#14730",
+   "start": "2026-07-19T15:02:54+00:00",
+   "end": "2026-07-23T09:36:37+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14724.improvement.rst",
+    "src/_pytest/terminal.py",
+    "testing/test_terminal.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 48,
+   "author": "alexchen-sys"
+  },
+  {
+   "id": "#14742",
+   "start": "2026-07-21T12:09:40+00:00",
+   "end": "2026-07-23T10:03:12+00:00",
+   "paths": [
+    "changelog/14742.deprecation.rst",
+    "doc/en/deprecations.rst",
+    "src/_pytest/deprecated.py",
+    "src/_pytest/fixtures.py",
+    "src/_pytest/python.py",
+    "testing/deprecated_test.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 65,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14768",
+   "start": "2026-07-23T05:23:10+00:00",
+   "end": "2026-07-23T10:21:06+00:00",
+   "paths": [
+    "CONTRIBUTING.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 48,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14725",
+   "start": "2026-07-19T08:25:15+00:00",
+   "end": "2026-07-23T10:39:26+00:00",
+   "paths": [
+    "doc/en/reference/reference.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 6,
+   "author": "Joosboy"
+  },
+  {
+   "id": "#14764",
+   "start": "2026-07-22T14:41:55+00:00",
+   "end": "2026-07-24T07:34:49+00:00",
+   "paths": [
+    "src/_pytest/deprecated.py",
+    "src/_pytest/fixtures.py",
+    "testing/deprecated_test.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 26,
+   "author": "The-Compiler"
+  },
+  {
+   "id": "#14694",
+   "start": "2026-07-11T20:47:06+00:00",
+   "end": "2026-07-24T13:32:49+00:00",
+   "paths": [
+    "changelog/14683.bugfix.rst",
+    "src/_pytest/fixtures.py",
+    "testing/test_conftest.py",
+    "testing/test_doctest.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 140,
+   "author": "breidenbach0"
+  },
+  {
+   "id": "#14751",
+   "start": "2026-07-21T18:59:24+00:00",
+   "end": "2026-07-24T15:37:16+00:00",
+   "paths": [
+    "changelog/14751.improvement.rst",
+    "doc/en/conf.py",
+    "src/_pytest/config/__init__.py",
+    "src/_pytest/config/argparsing.py",
+    "src/_pytest/helpconfig.py",
+    "testing/test_config.py",
+    "testing/test_helpconfig.py"
+   ],
+   "labels": [
+    "type: enhancement",
+    "type: refactoring",
+    "bot:chronographer:provided"
+   ],
+   "size": 420,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14748",
+   "start": "2026-07-21T17:25:15+00:00",
+   "end": "2026-07-25T15:25:48+00:00",
+   "paths": [
+    "changelog/12307.bugfix.rst",
+    "src/_pytest/assertion/rewrite.py",
+    "testing/test_assertrewrite.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 25,
+   "author": "Zac-HD"
+  },
+  {
+   "id": "#14785",
+   "start": "2026-07-27T03:03:07+00:00",
+   "end": "2026-07-27T13:40:41+00:00",
+   "paths": [
+    ".github/workflows/deploy.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14783",
+   "start": "2026-07-26T00:48:32+00:00",
+   "end": "2026-07-27T13:42:29+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 222,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14746",
+   "start": "2026-07-21T14:58:15+00:00",
+   "end": "2026-07-27T18:02:43+00:00",
+   "paths": [
+    "changelog/8914.bugfix.rst",
+    "src/_pytest/fixtures.py",
+    "testing/example_scripts/issue_519.py",
+    "testing/python/fixtures.py",
+    "testing/python/metafunc.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 292,
+   "author": "Zac-HD"
+  },
+  {
+   "id": "#14523",
+   "start": "2026-05-26T08:00:41+00:00",
+   "end": "2026-07-27T19:57:50+00:00",
+   "paths": [
+    "changelog/14523.improvement.rst",
+    "doc/en/example/reportingdemo.rst",
+    "doc/en/how-to/output.rst",
+    "src/_pytest/assertion/__init__.py",
+    "src/_pytest/assertion/_compare_any.py",
+    "src/_pytest/assertion/_compare_mapping.py",
+    "src/_pytest/assertion/_compare_sequence.py",
+    "src/_pytest/assertion/_typing.py",
+    "src/_pytest/assertion/compare_text.py",
+    "src/_pytest/assertion/truncate.py",
+    "src/_pytest/assertion/util.py",
+    "testing/python/approx.py",
+    "testing/test_assertion.py"
+   ],
+   "labels": [
+    "type: performance",
+    "type: refactoring",
+    "bot:chronographer:provided"
+   ],
+   "size": 754,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14787",
+   "start": "2026-07-27T13:42:44+00:00",
+   "end": "2026-07-27T20:55:44+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 222,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14586",
+   "start": "2026-06-13T13:49:53+00:00",
+   "end": "2026-07-27T21:25:05+00:00",
+   "paths": [
+    "changelog/14586.bugfix.rst",
+    "src/_pytest/logging.py",
+    "testing/logging/test_formatter.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 17,
+   "author": "syncrain"
+  },
+  {
+   "id": "#14598",
+   "start": "2026-06-14T13:10:44+00:00",
+   "end": "2026-07-27T21:28:13+00:00",
+   "paths": [
+    "changelog/12857.doc.rst",
+    "doc/en/how-to/writing_plugins.rst"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 8,
+   "author": "Bortlesboat"
+  },
+  {
+   "id": "#14784",
+   "start": "2026-07-27T03:03:04+00:00",
+   "end": "2026-07-27T22:21:16+00:00",
+   "paths": [
+    ".github/workflows/test.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14601",
+   "start": "2026-06-15T03:03:04+00:00",
+   "end": "2026-07-28T06:24:05+00:00",
+   "paths": [
+    ".github/workflows/test.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 4,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14804",
+   "start": "2026-07-30T13:07:43+00:00",
+   "end": "2026-07-30T17:52:32+00:00",
+   "paths": [
+    "CONTRIBUTING.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 2,
+   "author": "atiqur-rahman-pro"
+  },
+  {
+   "id": "#14806",
+   "start": "2026-07-30T17:52:45+00:00",
+   "end": "2026-07-30T18:14:16+00:00",
+   "paths": [
+    "CONTRIBUTING.rst"
+   ],
+   "labels": [],
+   "size": 2,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14692",
+   "start": "2026-07-09T18:24:41+00:00",
+   "end": "2026-07-31T07:56:04+00:00",
+   "paths": [
+    "changelog/14675.bugfix.rst",
+    "doc/en/reference/reference.rst",
+    "src/_pytest/assertion/__init__.py",
+    "src/_pytest/assertion/_typing.py",
+    "src/_pytest/assertion/truncate.py",
+    "testing/test_assertion.py"
+   ],
+   "labels": [
+    "type: enhancement",
+    "bot:chronographer:provided"
+   ],
+   "size": 120,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14791",
+   "start": "2026-07-28T06:04:11+00:00",
+   "end": "2026-08-01T20:24:26+00:00",
+   "paths": [
+    "changelog/14791.improvement.rst",
+    "doc/en/reference/reference.rst",
+    "src/_pytest/assertion/__init__.py",
+    "src/_pytest/assertion/util.py",
+    "src/_pytest/config/__init__.py",
+    "src/_pytest/junitxml.py",
+    "src/_pytest/mark/__init__.py",
+    "src/_pytest/mark/structures.py",
+    "src/_pytest/terminal.py",
+    "src/_pytest/tmpdir.py",
+    "testing/python/metafunc.py",
+    "testing/test_assertion.py",
+    "testing/test_config.py",
+    "testing/test_junitxml.py",
+    "testing/test_mark.py",
+    "testing/test_terminal.py",
+    "testing/test_tmpdir.py"
+   ],
+   "labels": [
+    "type: enhancement",
+    "bot:chronographer:provided"
+   ],
+   "size": 514,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14754",
+   "start": "2026-07-22T01:22:44+00:00",
+   "end": "2026-08-02T06:33:56+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14754.improvement.rst",
+    "src/_pytest/approx.py",
+    "testing/python/approx.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 10,
+   "author": "winklemad"
+  },
+  {
+   "id": "#14826",
+   "start": "2026-08-02T00:45:23+00:00",
+   "end": "2026-08-02T06:41:26+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 170,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14827",
+   "start": "2026-08-02T06:41:39+00:00",
+   "end": "2026-08-02T07:02:20+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 170,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14810",
+   "start": "2026-07-31T13:39:20+00:00",
+   "end": "2026-08-03T12:08:34+00:00",
+   "paths": [
+    "changelog/10721.doc.rst",
+    "doc/en/how-to/writing_plugins.rst"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 8,
+   "author": "atiqur-rahman-pro"
+  },
+  {
+   "id": "#14831",
+   "start": "2026-08-03T12:08:47+00:00",
+   "end": "2026-08-03T12:31:13+00:00",
+   "paths": [
+    "changelog/10721.doc.rst",
+    "doc/en/how-to/writing_plugins.rst"
+   ],
+   "labels": [],
+   "size": 8,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14788",
+   "start": "2026-07-27T21:10:18+00:00",
+   "end": "2026-08-03T13:30:48+00:00",
+   "paths": [
+    ".pre-commit-config.yaml",
+    "doc/en/example/.ruff.toml",
+    "pyproject.toml",
+    "src/_pytest/config/__init__.py",
+    "src/_pytest/fixtures.py",
+    "src/_pytest/hookspec.py",
+    "src/_pytest/mark/structures.py",
+    "src/_pytest/python.py",
+    "src/_pytest/reports.py",
+    "src/_pytest/runner.py",
+    "src/_pytest/terminal.py",
+    "testing/python/metafunc.py"
+   ],
+   "labels": [],
+   "size": 65,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14799",
+   "start": "2026-07-28T14:49:12+00:00",
+   "end": "2026-08-03T13:31:41+00:00",
+   "paths": [
+    "src/_pytest/_code/source.py",
+    "src/_pytest/python.py",
+    "src/_pytest/raises.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 84,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14832",
+   "start": "2026-08-03T21:33:30+00:00",
+   "end": "2026-08-03T22:30:08+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 4,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14776",
+   "start": "2026-07-24T12:32:44+00:00",
+   "end": "2026-08-04T19:54:30+00:00",
+   "paths": [
+    "changelog/12697.improvement.rst",
+    "src/_pytest/config/__init__.py",
+    "testing/deprecated_test.py",
+    "testing/plugins_integration/pytest.ini",
+    "testing/test_warnings.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 144,
+   "author": "tjkuson"
+  },
+  {
+   "id": "#14790",
+   "start": "2026-07-28T04:15:18+00:00",
+   "end": "2026-08-05T12:58:40+00:00",
+   "paths": [
+    "CONTRIBUTING.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 21,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14830",
+   "start": "2026-08-03T03:03:15+00:00",
+   "end": "2026-08-05T13:05:05+00:00",
+   "paths": [
+    ".github/workflows/stale.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14836",
+   "start": "2026-08-05T12:58:54+00:00",
+   "end": "2026-08-05T13:18:35+00:00",
+   "paths": [
+    "CONTRIBUTING.rst"
+   ],
+   "labels": [],
+   "size": 21,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14825",
+   "start": "2026-08-01T18:42:13+00:00",
+   "end": "2026-08-05T13:58:23+00:00",
+   "paths": [
+    "doc/en/changelog.rst"
+   ],
+   "labels": [
+    "skip news",
+    "bot:chronographer:provided"
+   ],
+   "size": 4,
+   "author": "raisulchowdhury"
+  },
+  {
+   "id": "#14807",
+   "start": "2026-07-31T05:14:48+00:00",
+   "end": "2026-08-06T12:47:33+00:00",
+   "paths": [
+    "changelog/11502.bugfix.rst",
+    "changelog/14705.bugfix.rst",
+    "changelog/14716.breaking.rst",
+    "src/_pytest/config/findpaths.py",
+    "testing/test_config.py",
+    "testing/test_doctest.py",
+    "testing/test_findpaths.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 529,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14842",
+   "start": "2026-08-09T00:24:35+00:00",
+   "end": "2026-08-09T08:32:34+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 236,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14846",
+   "start": "2026-08-09T08:32:47+00:00",
+   "end": "2026-08-09T08:58:59+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 236,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14849",
+   "start": "2026-08-10T03:03:21+00:00",
+   "end": "2026-08-10T05:50:01+00:00",
+   "paths": [
+    ".github/workflows/deploy.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14848",
+   "start": "2026-08-10T03:03:10+00:00",
+   "end": "2026-08-10T05:59:12+00:00",
+   "paths": [
+    ".github/workflows/deploy.yml",
+    ".github/workflows/test.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 4,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14851",
+   "start": "2026-08-10T21:33:19+00:00",
+   "end": "2026-08-11T13:50:48+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 2,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14781",
+   "start": "2026-07-25T05:50:03+00:00",
+   "end": "2026-08-11T19:12:30+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/8321.bugfix.rst",
+    "src/_pytest/_code/code.py",
+    "testing/code/test_excinfo.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 73,
+   "author": "SemTiOne"
+  },
+  {
+   "id": "#14687",
+   "start": "2026-07-07T14:26:56+00:00",
+   "end": "2026-08-12T19:26:32+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14687.improvement.rst",
+    "src/_pytest/capture.py"
+   ],
+   "labels": [
+    "type: performance",
+    "bot:chronographer:provided"
+   ],
+   "size": 8,
+   "author": "henryiii"
+  },
+  {
+   "id": "#14833",
+   "start": "2026-08-04T11:17:47+00:00",
+   "end": "2026-08-12T19:27:52+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/13354.improvement.rst",
+    "src/_pytest/nodes.py",
+    "testing/test_mark.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 29,
+   "author": "ace2016"
+  },
+  {
+   "id": "#14780",
+   "start": "2026-07-24T22:38:20+00:00",
+   "end": "2026-08-12T19:28:35+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/9436.improvement.rst",
+    "src/_pytest/skipping.py",
+    "testing/test_skipping.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 33,
+   "author": "ace2016"
+  },
+  {
+   "id": "#14845",
+   "start": "2026-08-09T06:45:04+00:00",
+   "end": "2026-08-12T20:38:35+00:00",
+   "paths": [
+    "changelog/14834.doc.rst",
+    "doc/en/how-to/plugins.rst"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 5,
+   "author": "Shriprasad-P"
+  },
+  {
+   "id": "#14875",
+   "start": "2026-08-13T00:54:45+00:00",
+   "end": "2026-08-16T11:14:09+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/6997.bugfix.rst",
+    "src/_pytest/terminal.py",
+    "testing/test_skipping.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 60,
+   "author": "royy92"
+  },
+  {
+   "id": "#14887",
+   "start": "2026-08-16T00:18:24+00:00",
+   "end": "2026-08-16T15:27:06+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 240,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14890",
+   "start": "2026-08-16T15:27:21+00:00",
+   "end": "2026-08-16T15:49:22+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 240,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14829",
+   "start": "2026-08-02T15:42:30+00:00",
+   "end": "2026-08-16T22:10:33+00:00",
+   "paths": [
+    "changelog/14828.bugfix.rst",
+    "src/_pytest/_code/code.py",
+    "testing/code/test_excinfo.py",
+    "testing/test_unittest.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 83,
+   "author": "SemTiOne"
+  },
+  {
+   "id": "#14894",
+   "start": "2026-08-17T03:02:53+00:00",
+   "end": "2026-08-17T05:53:53+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14893",
+   "start": "2026-08-17T03:02:48+00:00",
+   "end": "2026-08-17T05:54:20+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14895",
+   "start": "2026-08-17T12:57:35+00:00",
+   "end": "2026-08-17T17:07:26+00:00",
+   "paths": [
+    "pyproject.toml"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 66,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14898",
+   "start": "2026-08-17T21:57:29+00:00",
+   "end": "2026-08-18T04:50:50+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 4,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14884",
+   "start": "2026-08-14T18:18:35+00:00",
+   "end": "2026-08-18T09:09:48+00:00",
+   "paths": [
+    "changelog/14884.bugfix.rst",
+    "src/_pytest/cacheprovider.py",
+    "testing/test_cacheprovider.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 107,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14865",
+   "start": "2026-08-12T12:03:31+00:00",
+   "end": "2026-08-18T11:27:47+00:00",
+   "paths": [
+    "changelog/14864.bugfix.rst",
+    "src/_pytest/pathlib.py",
+    "testing/test_pathlib.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 44,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14903",
+   "start": "2026-08-18T15:46:08+00:00",
+   "end": "2026-08-18T18:44:15+00:00",
+   "paths": [
+    "changelog/10745.improvement.1.rst",
+    "changelog/10745.improvement.2.rst",
+    "src/_pytest/_code/code.py",
+    "src/_pytest/_code/source.py",
+    "testing/code/test_excinfo.py",
+    "testing/code/test_source.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 103,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14901",
+   "start": "2026-08-18T11:28:00+00:00",
+   "end": "2026-08-18T20:08:07+00:00",
+   "paths": [
+    "changelog/14864.bugfix.rst",
+    "src/_pytest/pathlib.py",
+    "testing/test_pathlib.py"
+   ],
+   "labels": [],
+   "size": 44,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14907",
+   "start": "2026-08-19T08:43:55+00:00",
+   "end": "2026-08-19T09:10:07+00:00",
+   "paths": [
+    "src/_pytest/unittest.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 2,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14905",
+   "start": "2026-08-18T21:31:52+00:00",
+   "end": "2026-08-19T09:11:50+00:00",
+   "paths": [
+    "changelog/11418.improvement.rst",
+    "changelog/13292.bugfix.rst",
+    "src/_pytest/assertion/rewrite.py",
+    "testing/test_assertrewrite.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 180,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14897",
+   "start": "2026-08-17T17:16:15+00:00",
+   "end": "2026-08-19T11:45:23+00:00",
+   "paths": [
+    "pyproject.toml",
+    "src/_pytest/_code/code.py",
+    "src/_pytest/junitxml.py",
+    "src/_pytest/pathlib.py",
+    "src/_pytest/terminal.py",
+    "src/_pytest/threadexception.py",
+    "src/_pytest/unittest.py",
+    "src/_pytest/unraisableexception.py",
+    "testing/python/approx.py",
+    "testing/python/fixtures.py",
+    "testing/test_argcomplete.py",
+    "testing/test_config.py",
+    "testing/test_conftest.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 64,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14913",
+   "start": "2026-08-19T17:50:15+00:00",
+   "end": "2026-08-19T19:27:59+00:00",
+   "paths": [
+    "pyproject.toml",
+    "src/_pytest/_code/source.py",
+    "src/_pytest/approx.py",
+    "src/_pytest/assertion/rewrite.py",
+    "src/_pytest/config/__init__.py",
+    "src/_pytest/fixtures.py",
+    "src/_pytest/junitxml.py",
+    "testing/conftest.py",
+    "testing/test_assertion.py",
+    "testing/test_cacheprovider.py",
+    "testing/test_reports.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 32,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14774",
+   "start": "2026-07-24T08:22:20+00:00",
+   "end": "2026-08-20T10:34:44+00:00",
+   "paths": [
+    "changelog/14774.deprecation.rst",
+    "doc/en/deprecations.rst",
+    "src/_pytest/deprecated.py",
+    "src/_pytest/fixtures.py",
+    "testing/deprecated_test.py",
+    "testing/python/fixtures.py",
+    "testing/test_conftest.py",
+    "testing/test_legacypath.py",
+    "testing/test_pathlib.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 85,
+   "author": "The-Compiler"
+  },
+  {
+   "id": "#14813",
+   "start": "2026-07-31T19:01:24+00:00",
+   "end": "2026-08-20T19:20:52+00:00",
+   "paths": [
+    "changelog/14813.contrib.rst",
+    "testing/test_assertrewrite_coverage.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 1049,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14838",
+   "start": "2026-08-06T17:27:28+00:00",
+   "end": "2026-08-23T13:33:25+00:00",
+   "paths": [
+    "changelog/13369.improvement.rst",
+    "doc/en/how-to/writing_plugins.rst",
+    "src/_pytest/pytester.py",
+    "testing/test_pytester.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 29,
+   "author": "Bortlesboat"
+  },
+  {
+   "id": "#14930",
+   "start": "2026-08-24T03:02:43+00:00",
+   "end": "2026-08-24T04:08:50+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14929",
+   "start": "2026-08-24T03:02:39+00:00",
+   "end": "2026-08-24T04:09:23+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14811",
+   "start": "2026-07-31T14:44:14+00:00",
+   "end": "2026-08-25T06:56:31+00:00",
+   "paths": [
+    "changelog/14808.deprecation.rst",
+    "src/_pytest/config/__init__.py",
+    "src/_pytest/deprecated.py",
+    "testing/test_config.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 38,
+   "author": "EternalRights"
+  },
+  {
+   "id": "#14755",
+   "start": "2026-07-22T07:45:35+00:00",
+   "end": "2026-08-25T07:13:33+00:00",
+   "paths": [
+    "changelog/14755.deprecation.rst",
+    "doc/en/deprecations.rst",
+    "src/_pytest/deprecated.py",
+    "testing/deprecated_test.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 8,
+   "author": "seifertm"
+  },
+  {
+   "id": "#14649",
+   "start": "2026-06-24T08:47:15+00:00",
+   "end": "2026-08-25T07:13:55+00:00",
+   "paths": [
+    "changelog/14036.bugfix.rst",
+    "src/_pytest/_code/code.py",
+    "testing/code/test_excinfo.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 100,
+   "author": "EternalRights"
+  },
+  {
+   "id": "#14934",
+   "start": "2026-08-25T05:45:54+00:00",
+   "end": "2026-08-25T07:33:32+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/10210.bugfix.rst",
+    "src/_pytest/approx.py",
+    "testing/python/approx.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 51,
+   "author": "onk3sh"
+  },
+  {
+   "id": "#14932",
+   "start": "2026-08-24T21:30:07+00:00",
+   "end": "2026-08-25T07:38:07+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 2,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14921",
+   "start": "2026-08-22T05:53:06+00:00",
+   "end": "2026-08-26T09:25:47+00:00",
+   "paths": [
+    "changelog/14921.contrib.rst",
+    "scripts/diff-assert-rewrite.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 158,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14915",
+   "start": "2026-08-19T20:37:07+00:00",
+   "end": "2026-08-27T15:33:25+00:00",
+   "paths": [
+    "pyproject.toml",
+    "src/_pytest/assertion/rewrite.py",
+    "src/_pytest/logging.py",
+    "testing/python/approx.py",
+    "testing/python/fixtures.py",
+    "testing/test_assertrewrite.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 28,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#14933",
+   "start": "2026-08-24T21:55:20+00:00",
+   "end": "2026-08-27T19:55:51+00:00",
+   "paths": [
+    "AUTHORS",
+    "pyproject.toml"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 36,
+   "author": "even-even"
+  },
+  {
+   "id": "#14951",
+   "start": "2026-08-30T00:47:24+00:00",
+   "end": "2026-08-30T08:21:08+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 462,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14952",
+   "start": "2026-08-30T08:21:23+00:00",
+   "end": "2026-08-30T08:39:36+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 462,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14824",
+   "start": "2026-08-01T12:11:02+00:00",
+   "end": "2026-08-30T20:29:53+00:00",
+   "paths": [
+    "changelog/993.breaking.rst",
+    "doc/en/reference/exit-codes.rst",
+    "src/_pytest/config/__init__.py",
+    "testing/acceptance_test.py",
+    "testing/python/collect.py",
+    "testing/test_config.py",
+    "testing/test_pluginmanager.py",
+    "testing/test_session.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 301,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14955",
+   "start": "2026-08-31T03:02:34+00:00",
+   "end": "2026-08-31T05:37:04+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14957",
+   "start": "2026-08-31T21:48:29+00:00",
+   "end": "2026-09-01T04:23:24+00:00",
+   "paths": [
+    ".github/workflows/deploy.yml",
+    ".github/workflows/doc-check-links.yml",
+    ".github/workflows/prepare-release-pr.yml",
+    ".github/workflows/test.yml",
+    ".github/workflows/update-plugin-list.yml",
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 14,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14447",
+   "start": "2026-05-08T08:38:46+00:00",
+   "end": "2026-09-01T11:50:23+00:00",
+   "paths": [
+    "changelog/14445.bugfix.rst",
+    "src/_pytest/assertion/rewrite.py",
+    "testing/test_assertrewrite.py",
+    "testing/test_assertrewrite_coverage.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 588,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14967",
+   "start": "2026-09-03T13:51:19+00:00",
+   "end": "2026-09-05T18:28:39+00:00",
+   "paths": [
+    "doc/en/how-to/skipping.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 4,
+   "author": "faheel"
+  },
+  {
+   "id": "#14975",
+   "start": "2026-09-06T00:46:10+00:00",
+   "end": "2026-09-06T06:11:07+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 240,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14968",
+   "start": "2026-09-04T03:26:26+00:00",
+   "end": "2026-09-06T07:35:21+00:00",
+   "paths": [
+    "changelog/14635.bugfix.rst",
+    "src/_pytest/main.py",
+    "testing/test_conftest.py"
+   ],
+   "labels": [],
+   "size": 134,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14954",
+   "start": "2026-08-31T01:29:28+00:00",
+   "end": "2026-09-06T11:45:39+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14953.bugfix.rst",
+    "doc/en/reference/reference.rst",
+    "src/_pytest/main.py",
+    "src/_pytest/terminal.py",
+    "testing/test_warnings.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 33,
+   "author": "Dmao233"
+  },
+  {
+   "id": "#14977",
+   "start": "2026-09-06T08:43:52+00:00",
+   "end": "2026-09-06T11:49:03+00:00",
+   "paths": [
+    "doc/en/explanation/flaky.rst",
+    "doc/en/how-to/output.rst"
+   ],
+   "labels": [
+    "skip news",
+    "bot:chronographer:provided"
+   ],
+   "size": 6,
+   "author": "blackorange-mega"
+  },
+  {
+   "id": "#14758",
+   "start": "2026-07-22T09:10:52+00:00",
+   "end": "2026-09-06T13:17:54+00:00",
+   "paths": [
+    "changelog/14758.misc.rst",
+    "doc/en/conf.py",
+    "src/_pytest/cacheprovider.py",
+    "src/_pytest/compat.py",
+    "src/_pytest/config/__init__.py",
+    "src/_pytest/config/findpaths.py",
+    "src/_pytest/junitxml.py",
+    "src/_pytest/main.py",
+    "src/_pytest/nodeid.py",
+    "src/_pytest/nodes.py",
+    "src/_pytest/pytester.py",
+    "src/_pytest/python.py",
+    "src/_pytest/reports.py",
+    "src/_pytest/runner.py",
+    "src/_pytest/stepwise.py",
+    "src/_pytest/subtests.py",
+    "src/_pytest/terminal.py",
+    "testing/python/metafunc.py",
+    "testing/test_cacheprovider.py",
+    "testing/test_junitxml.py",
+    "testing/test_mark.py",
+    "testing/test_nodeid.py",
+    "testing/test_reports.py",
+    "testing/test_runner.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 734,
+   "author": "nicoddemus"
+  },
+  {
+   "id": "#14910",
+   "start": "2026-08-19T15:45:29+00:00",
+   "end": "2026-09-07T19:38:55+00:00",
+   "paths": [
+    "changelog/14909.bugfix.rst",
+    "src/_pytest/monkeypatch.py",
+    "testing/test_monkeypatch.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 61,
+   "author": "sharonyao1127"
+  },
+  {
+   "id": "#14969",
+   "start": "2026-09-04T10:10:28+00:00",
+   "end": "2026-09-07T19:44:32+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/10644.bugfix.rst",
+    "src/_pytest/monkeypatch.py",
+    "testing/test_monkeypatch.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 165,
+   "author": "Irahan2"
+  },
+  {
+   "id": "#14669",
+   "start": "2026-07-01T02:43:37+00:00",
+   "end": "2026-09-07T20:31:27+00:00",
+   "paths": [
+    "changelog/12658.doc.rst",
+    "doc/en/reference/reference.rst"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 9,
+   "author": "ishaanlabs-gg"
+  },
+  {
+   "id": "#14986",
+   "start": "2026-09-07T21:42:14+00:00",
+   "end": "2026-09-08T09:13:44+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 2,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#15004",
+   "start": "2026-09-13T00:45:52+00:00",
+   "end": "2026-09-13T05:31:39+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 184,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#15006",
+   "start": "2026-09-13T06:00:37+00:00",
+   "end": "2026-09-13T13:07:29+00:00",
+   "paths": [
+    "changelog/15005.bugfix.rst",
+    "changelog/15006.bugfix.1.rst",
+    "changelog/15006.bugfix.2.rst",
+    "changelog/15006.bugfix.rst",
+    "changelog/15006.improvement.rst",
+    "doc/en/reference/reference.rst",
+    "src/_pytest/approx.py",
+    "src/_pytest/warning_types.py",
+    "src/pytest/__init__.py",
+    "testing/python/approx.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 454,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14978",
+   "start": "2026-09-06T08:58:06+00:00",
+   "end": "2026-09-13T15:03:40+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14619.bugfix.rst",
+    "src/_pytest/mark/structures.py",
+    "testing/test_mark.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 43,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15020",
+   "start": "2026-09-14T03:02:47+00:00",
+   "end": "2026-09-14T04:59:42+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#15019",
+   "start": "2026-09-14T03:02:44+00:00",
+   "end": "2026-09-14T05:00:16+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#15018",
+   "start": "2026-09-14T03:02:40+00:00",
+   "end": "2026-09-14T05:24:31+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#14984",
+   "start": "2026-09-07T18:28:15+00:00",
+   "end": "2026-09-14T08:24:52+00:00",
+   "paths": [
+    "changelog/14942.bugfix.rst",
+    "src/_pytest/fixtures.py",
+    "testing/deprecated_test.py",
+    "testing/python/fixtures.py",
+    "tox.ini"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 223,
+   "author": "bluetech"
+  },
+  {
+   "id": "#15023",
+   "start": "2026-09-14T10:26:36+00:00",
+   "end": "2026-09-14T16:37:46+00:00",
+   "paths": [
+    ".git_archival.txt",
+    ".gitattributes",
+    "MANIFEST.in",
+    "changelog/11680.packaging.rst",
+    "pyproject.toml"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 39,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15027",
+   "start": "2026-09-14T21:40:16+00:00",
+   "end": "2026-09-14T22:15:03+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 6,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#15025",
+   "start": "2026-09-14T16:38:00+00:00",
+   "end": "2026-09-15T07:54:21+00:00",
+   "paths": [
+    ".git_archival.txt",
+    ".gitattributes",
+    "MANIFEST.in",
+    "changelog/11680.packaging.rst",
+    "pyproject.toml"
+   ],
+   "labels": [],
+   "size": 39,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14976",
+   "start": "2026-09-06T06:11:21+00:00",
+   "end": "2026-09-15T09:44:51+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 240,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#14956",
+   "start": "2026-08-31T03:03:27+00:00",
+   "end": "2026-09-15T09:47:12+00:00",
+   "paths": [
+    ".github/workflows/test.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#15032",
+   "start": "2026-09-15T16:56:56+00:00",
+   "end": "2026-09-15T18:41:33+00:00",
+   "paths": [
+    "changelog/15032.bugfix.rst",
+    "src/_pytest/config/argparsing.py",
+    "src/_pytest/helpconfig.py",
+    "testing/test_helpconfig.py",
+    "testing/test_parseopt.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 221,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14989",
+   "start": "2026-09-08T06:07:00+00:00",
+   "end": "2026-09-16T05:50:51+00:00",
+   "paths": [
+    "changelog/14552.bugfix.rst",
+    "src/_pytest/assertion/rewrite.py",
+    "testing/test_assertrewrite.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 101,
+   "author": "15r10nk"
+  },
+  {
+   "id": "#14972",
+   "start": "2026-09-05T18:41:07+00:00",
+   "end": "2026-09-16T13:40:12+00:00",
+   "paths": [
+    "testing/test_assertrewrite.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 5,
+   "author": "bluetech"
+  },
+  {
+   "id": "#15053",
+   "start": "2026-09-17T11:46:59+00:00",
+   "end": "2026-09-17T12:33:37+00:00",
+   "paths": [
+    "changelog/15052.bugfix.rst",
+    "src/_pytest/compat.py",
+    "testing/python/fixtures.py",
+    "testing/python/show_fixtures_per_test.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 91,
+   "author": "bluetech"
+  },
+  {
+   "id": "#15057",
+   "start": "2026-09-17T13:30:58+00:00",
+   "end": "2026-09-17T15:54:25+00:00",
+   "paths": [
+    "src/_pytest/fixtures.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 5,
+   "author": "bluetech"
+  },
+  {
+   "id": "#15044",
+   "start": "2026-09-16T23:16:24+00:00",
+   "end": "2026-09-18T06:25:34+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/15043.bugfix.rst",
+    "src/_pytest/cacheprovider.py",
+    "testing/test_cacheprovider.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 33,
+   "author": "barveP"
+  },
+  {
+   "id": "#15070",
+   "start": "2026-09-21T03:03:04+00:00",
+   "end": "2026-09-21T08:53:02+00:00",
+   "paths": [
+    ".github/workflows/test.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 4,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#15011",
+   "start": "2026-09-13T08:12:26+00:00",
+   "end": "2026-09-21T10:34:05+00:00",
+   "paths": [
+    "changelog/4569.bugfix.rst",
+    "changelog/4569.doc.rst",
+    "changelog/4569.improvement.rst",
+    "doc/en/example/markers.rst",
+    "doc/en/example/simple.rst",
+    "doc/en/how-to/usage.rst",
+    "doc/en/reference/reference.rst",
+    "src/_pytest/fixtures.py",
+    "src/_pytest/mark/__init__.py",
+    "src/_pytest/nodes.py",
+    "src/_pytest/python.py",
+    "src/_pytest/reports.py",
+    "testing/test_collection.py",
+    "testing/test_mark.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 367,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15066",
+   "start": "2026-09-20T00:45:43+00:00",
+   "end": "2026-09-21T13:25:50+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 198,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#15033",
+   "start": "2026-09-16T05:53:37+00:00",
+   "end": "2026-09-23T07:29:42+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/9924.bugfix.rst",
+    "src/_pytest/doctest.py",
+    "testing/test_doctest.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 95,
+   "author": "barveP"
+  },
+  {
+   "id": "#15096",
+   "start": "2026-09-23T17:45:31+00:00",
+   "end": "2026-09-24T07:25:07+00:00",
+   "paths": [
+    "pyproject.toml"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 3,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15107",
+   "start": "2026-09-27T00:50:35+00:00",
+   "end": "2026-09-27T05:12:40+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 206,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#15111",
+   "start": "2026-09-28T03:02:55+00:00",
+   "end": "2026-09-28T04:58:57+00:00",
+   "paths": [
+    ".github/workflows/test.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 4,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#15110",
+   "start": "2026-09-28T03:02:37+00:00",
+   "end": "2026-09-28T04:59:26+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#15077",
+   "start": "2026-09-21T21:29:10+00:00",
+   "end": "2026-09-29T07:05:48+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 2,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#15126",
+   "start": "2026-10-04T01:18:57+00:00",
+   "end": "2026-10-04T05:01:10+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 366,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#14931",
+   "start": "2026-08-24T10:49:41+00:00",
+   "end": "2026-10-05T11:38:22+00:00",
+   "paths": [
+    "changelog/14912.bugfix.rst",
+    "src/_pytest/config/__init__.py",
+    "src/_pytest/deprecated.py",
+    "src/_pytest/fixtures.py",
+    "src/_pytest/monkeypatch.py",
+    "src/_pytest/pastebin.py",
+    "src/_pytest/python.py",
+    "testing/deprecated_test.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 122,
+   "author": "Devansh-awat"
+  },
+  {
+   "id": "#15131",
+   "start": "2026-10-05T03:02:38+00:00",
+   "end": "2026-10-05T12:42:20+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#15140",
+   "start": "2026-10-05T23:45:32+00:00",
+   "end": "2026-10-06T05:30:43+00:00",
+   "paths": [
+    ".pre-commit-config.yaml",
+    "src/_pytest/monkeypatch.py"
+   ],
+   "labels": [],
+   "size": 8,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#14670",
+   "start": "2026-07-02T00:23:40+00:00",
+   "end": "2026-10-06T12:44:32+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/14412.bugfix.rst",
+    "src/_pytest/terminal.py",
+    "testing/test_terminal.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 166,
+   "author": "marcelomarkus"
+  },
+  {
+   "id": "#15121",
+   "start": "2026-10-02T13:49:48+00:00",
+   "end": "2026-10-06T12:47:30+00:00",
+   "paths": [
+    "changelog/9614.doc.rst",
+    "src/_pytest/hookspec.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 5,
+   "author": "dheeraj-juvvadi"
+  },
+  {
+   "id": "#15058",
+   "start": "2026-09-17T22:53:26+00:00",
+   "end": "2026-10-06T19:32:32+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/6750.bugfix.rst",
+    "src/_pytest/compat.py",
+    "testing/python/fixtures.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 49,
+   "author": "mtcd001-tech"
+  },
+  {
+   "id": "#15151",
+   "start": "2026-10-07T17:28:52+00:00",
+   "end": "2026-10-08T12:46:40+00:00",
+   "paths": [
+    "testing/test_debugging.py",
+    "testing/test_terminal.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 7,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15149",
+   "start": "2026-10-07T16:37:02+00:00",
+   "end": "2026-10-08T16:26:45+00:00",
+   "paths": [
+    "changelog/12175.bugfix.rst",
+    "src/_pytest/_code/code.py",
+    "testing/code/test_excinfo.py",
+    "testing/test_subtests.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 91,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15150",
+   "start": "2026-10-07T17:05:10+00:00",
+   "end": "2026-10-08T16:44:28+00:00",
+   "paths": [
+    "changelog/12223.bugfix.rst",
+    "src/_pytest/junitxml.py",
+    "testing/test_junitxml.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 127,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14463",
+   "start": "2026-05-11T18:52:54+00:00",
+   "end": "2026-10-09T08:44:00+00:00",
+   "paths": [
+    "changelog/14463.improvement.rst",
+    "src/_pytest/assertion/_compare_mapping.py",
+    "testing/test_assertion.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 84,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15133",
+   "start": "2026-10-05T03:18:18+00:00",
+   "end": "2026-10-09T11:52:08+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/15132.bugfix.rst",
+    "src/_pytest/faulthandler.py",
+    "testing/test_faulthandler.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 22,
+   "author": "hfycium"
+  },
+  {
+   "id": "#15153",
+   "start": "2026-10-09T12:04:32+00:00",
+   "end": "2026-10-09T12:46:40+00:00",
+   "paths": [
+    "changelog/15153.improvement.rst",
+    "doc/en/reference/reference.rst",
+    "src/_pytest/config/__init__.py",
+    "src/_pytest/logging.py",
+    "src/_pytest/python.py",
+    "src/_pytest/tmpdir.py",
+    "testing/logging/test_reporting.py",
+    "testing/test_config.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 227,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15040",
+   "start": "2026-09-16T10:59:18+00:00",
+   "end": "2026-10-10T09:11:45+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/11783.bugfix.rst",
+    "src/_pytest/config/__init__.py",
+    "testing/test_config.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 159,
+   "author": "GangEunzzang"
+  },
+  {
+   "id": "#15034",
+   "start": "2026-09-16T07:06:23+00:00",
+   "end": "2026-10-10T09:12:21+00:00",
+   "paths": [
+    "changelog/14552.bugfix.rst",
+    "src/_pytest/assertion/rewrite.py",
+    "testing/test_assertrewrite.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 101,
+   "author": "15r10nk"
+  },
+  {
+   "id": "#15145",
+   "start": "2026-10-06T13:31:52+00:00",
+   "end": "2026-10-10T22:03:01+00:00",
+   "paths": [
+    "changelog/15145.bugfix.rst",
+    "src/_pytest/terminal.py",
+    "testing/test_terminal.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 46,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15159",
+   "start": "2026-10-11T00:50:10+00:00",
+   "end": "2026-10-11T06:25:38+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 356,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#15167",
+   "start": "2026-10-12T07:21:54+00:00",
+   "end": "2026-10-12T08:24:30+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#15170",
+   "start": "2026-10-12T22:20:18+00:00",
+   "end": "2026-10-13T03:51:42+00:00",
+   "paths": [
+    ".pre-commit-config.yaml",
+    "src/_pytest/assertion/rewrite.py",
+    "testing/test_assertrewrite.py"
+   ],
+   "labels": [],
+   "size": 12,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#15179",
+   "start": "2026-10-14T19:45:53+00:00",
+   "end": "2026-10-17T07:26:08+00:00",
+   "paths": [
+    "doc/en/example/parametrize.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 2,
+   "author": "scott-huberty"
+  },
+  {
+   "id": "#15192",
+   "start": "2026-10-16T04:46:23+00:00",
+   "end": "2026-10-17T08:12:23+00:00",
+   "paths": [
+    "changelog/15190.contrib.rst",
+    "doc/en/conf.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 2,
+   "author": "Lothnic"
+  },
+  {
+   "id": "#15128",
+   "start": "2026-10-04T18:02:48+00:00",
+   "end": "2026-10-17T16:09:20+00:00",
+   "paths": [
+    "changelog/9236.packaging.rst",
+    "pyproject.toml",
+    "testing/logging/test_fixture.py",
+    "uv.lock"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 50,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15212",
+   "start": "2026-10-19T03:02:55+00:00",
+   "end": "2026-10-19T05:42:45+00:00",
+   "paths": [
+    ".github/workflows/deploy.yml",
+    ".github/workflows/test.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 8,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#15211",
+   "start": "2026-10-19T03:02:32+00:00",
+   "end": "2026-10-19T05:43:14+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#15225",
+   "start": "2026-10-19T22:19:58+00:00",
+   "end": "2026-10-20T06:05:10+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 4,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#15223",
+   "start": "2026-10-19T19:30:21+00:00",
+   "end": "2026-10-21T06:46:59+00:00",
+   "paths": [
+    ".github/dependabot.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "skip news"
+   ],
+   "size": 8,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#15233",
+   "start": "2026-10-21T06:48:23+00:00",
+   "end": "2026-10-21T08:48:50+00:00",
+   "paths": [
+    ".github/workflows/deploy.yml",
+    ".github/workflows/doc-check-links.yml",
+    ".github/workflows/prepare-release-pr.yml",
+    ".github/workflows/test.yml",
+    ".github/workflows/update-plugin-list.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 18,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#15202",
+   "start": "2026-10-18T15:04:46+00:00",
+   "end": "2026-10-23T04:11:39+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/7323.deprecation.rst",
+    "doc/en/deprecations.rst",
+    "src/_pytest/deprecated.py",
+    "src/_pytest/terminal.py",
+    "testing/deprecated_test.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 34,
+   "author": "LuanaPBueno"
+  },
+  {
+   "id": "#15193",
+   "start": "2026-10-16T08:48:39+00:00",
+   "end": "2026-10-24T19:56:07+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/13431.improvement.rst",
+    "doc/en/conf.py",
+    "doc/en/reference/reference.rst",
+    "src/_pytest/mark/structures.py",
+    "src/pytest/__init__.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 69,
+   "author": "paneendrakumar0"
+  },
+  {
+   "id": "#15257",
+   "start": "2026-10-25T00:42:03+00:00",
+   "end": "2026-10-25T05:45:56+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 586,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#15246",
+   "start": "2026-10-22T14:45:52+00:00",
+   "end": "2026-10-25T12:48:26+00:00",
+   "paths": [
+    "scripts/update-plugin-list.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 1,
+   "author": "simukappu"
+  },
+  {
+   "id": "#15173",
+   "start": "2026-10-13T11:54:26+00:00",
+   "end": "2026-10-25T15:08:58+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/15172.bugfix.rst",
+    "src/_pytest/_io/pprint.py",
+    "testing/io/test_pprint.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 86,
+   "author": "HakeemTheEmperor"
+  },
+  {
+   "id": "#15227",
+   "start": "2026-10-20T06:37:45+00:00",
+   "end": "2026-10-25T17:26:46+00:00",
+   "paths": [
+    "changelog/13888.misc.rst",
+    "src/_pytest/fixtures.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 12,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15255",
+   "start": "2026-10-24T10:23:05+00:00",
+   "end": "2026-10-25T17:50:00+00:00",
+   "paths": [
+    "changelog/15254.improvement.rst",
+    "src/_pytest/tmpdir.py",
+    "testing/test_tmpdir.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 159,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15182",
+   "start": "2026-10-15T08:44:27+00:00",
+   "end": "2026-10-26T08:56:47+00:00",
+   "paths": [
+    "doc/en/getting-started.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 2,
+   "author": "1871698"
+  },
+  {
+   "id": "#15127",
+   "start": "2026-10-04T10:39:30+00:00",
+   "end": "2026-10-26T09:36:09+00:00",
+   "paths": [
+    "changelog/15127.doc.rst",
+    "doc/en/explanation/types.rst"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 22,
+   "author": "phalberg"
+  },
+  {
+   "id": "#15266",
+   "start": "2026-10-26T22:04:41+00:00",
+   "end": "2026-10-27T05:43:11+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 2,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#15245",
+   "start": "2026-10-22T14:16:56+00:00",
+   "end": "2026-10-27T08:23:03+00:00",
+   "paths": [
+    "changelog/15242.doc.rst",
+    "doc/en/explanation/goodpractices.rst",
+    "doc/en/getting-started.rst"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 119,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15271",
+   "start": "2026-10-27T19:30:17+00:00",
+   "end": "2026-10-27T21:31:53+00:00",
+   "paths": [
+    ".pre-commit-config.yaml",
+    "changelog/10128.bugfix.rst",
+    "changelog/10210.bugfix.rst",
+    "changelog/10644.bugfix.rst",
+    "changelog/10721.doc.rst",
+    "changelog/10745.improvement.1.rst",
+    "changelog/10745.improvement.2.rst",
+    "changelog/1139.bugfix.rst",
+    "changelog/11418.improvement.rst",
+    "changelog/11502.bugfix.rst",
+    "changelog/11680.packaging.rst",
+    "changelog/11783.bugfix.rst",
+    "changelog/11933.bugfix.rst",
+    "changelog/12175.bugfix.rst",
+    "changelog/12223.bugfix.rst",
+    "changelog/12307.bugfix.rst",
+    "changelog/12624.improvement.rst",
+    "changelog/12658.doc.rst",
+    "changelog/12697.improvement.rst",
+    "changelog/12824.bugfix.rst",
+    "changelog/12857.doc.rst",
+    "changelog/12860.improvement.rst",
+    "changelog/13292.bugfix.rst",
+    "changelog/13354.improvement.rst",
+    "changelog/13369.improvement.rst",
+    "changelog/13431.improvement.rst",
+    "changelog/13564.improvement.rst",
+    "changelog/13888.misc.rst",
+    "changelog/14036.bugfix.rst",
+    "changelog/14157.doc.rst",
+    "changelog/14164.improvement.rst",
+    "changelog/14189.bugfix.rst",
+    "changelog/14412.bugfix.rst",
+    "changelog/14445.bugfix.rst",
+    "changelog/14463.improvement.rst",
+    "changelog/14523.improvement.rst",
+    "changelog/14552.bugfix.rst",
+    "changelog/14586.bugfix.rst",
+    "changelog/14619.bugfix.rst",
+    "changelog/14635.bugfix.rst",
+    "changelog/14637.bugfix.rst",
+    "changelog/14638.bugfix.rst",
+    "changelog/14675.bugfix.rst",
+    "changelog/14683.bugfix.rst",
+    "changelog/14687.improvement.rst",
+    "changelog/14700.bugfix.rst",
+    "changelog/14705.bugfix.rst",
+    "changelog/14716.breaking.rst",
+    "changelog/14724.improvement.rst",
+    "changelog/14742.deprecation.rst",
+    "changelog/14743.feature.rst",
+    "changelog/14751.improvement.rst",
+    "changelog/14754.improvement.rst",
+    "changelog/14755.deprecation.rst",
+    "changelog/14758.misc.rst",
+    "changelog/14774.deprecation.rst",
+    "changelog/14791.improvement.rst",
+    "changelog/14808.deprecation.rst",
+    "changelog/14813.contrib.rst",
+    "changelog/14828.bugfix.rst",
+    "changelog/14834.doc.rst",
+    "changelog/14864.bugfix.rst",
+    "changelog/14884.bugfix.rst",
+    "changelog/14909.bugfix.rst",
+    "changelog/14912.bugfix.rst",
+    "changelog/14921.contrib.rst",
+    "changelog/14942.bugfix.rst",
+    "changelog/14953.bugfix.rst",
+    "changelog/15005.bugfix.rst",
+    "changelog/15006.bugfix.1.rst",
+    "changelog/15006.bugfix.2.rst",
+    "changelog/15006.bugfix.rst",
+    "changelog/15006.improvement.rst",
+    "changelog/15032.bugfix.rst",
+    "changelog/15043.bugfix.rst",
+    "changelog/15052.bugfix.rst",
+    "changelog/15127.doc.rst",
+    "changelog/15132.bugfix.rst",
+    "changelog/15145.bugfix.rst",
+    "changelog/15153.improvement.rst",
+    "changelog/15172.bugfix.rst",
+    "changelog/15190.contrib.rst",
+    "changelog/15242.doc.rst",
+    "changelog/15254.improvement.rst",
+    "changelog/2781.feature.rst",
+    "changelog/4569.bugfix.rst",
+    "changelog/4569.doc.rst",
+    "changelog/4569.improvement.rst",
+    "changelog/6750.bugfix.rst",
+    "changelog/6881.feature.rst",
+    "changelog/6997.bugfix.rst",
+    "changelog/7323.deprecation.rst",
+    "changelog/7940.bugfix.rst",
+    "changelog/8321.bugfix.rst",
+    "changelog/8593.breaking.rst",
+    "changelog/8914.bugfix.rst",
+    "changelog/9236.packaging.rst",
+    "changelog/9436.improvement.rst",
+    "changelog/9614.doc.rst",
+    "changelog/9924.bugfix.rst"
+   ],
+   "labels": [],
+   "size": 856,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#15272",
+   "start": "2026-10-27T21:35:42+00:00",
+   "end": "2026-10-30T09:24:29+00:00",
+   "paths": [
+    ".pre-commit-config.yaml",
+    "changelog/10128.bugfix.rst",
+    "changelog/10210.bugfix.rst",
+    "changelog/10644.bugfix.rst",
+    "changelog/10721.doc.rst",
+    "changelog/10745.improvement.1.rst",
+    "changelog/10745.improvement.2.rst",
+    "changelog/1139.bugfix.rst",
+    "changelog/11418.improvement.rst",
+    "changelog/11502.bugfix.rst",
+    "changelog/11680.packaging.rst",
+    "changelog/11783.bugfix.rst",
+    "changelog/11933.bugfix.rst",
+    "changelog/12175.bugfix.rst",
+    "changelog/12223.bugfix.rst",
+    "changelog/12307.bugfix.rst",
+    "changelog/12624.improvement.rst",
+    "changelog/12658.doc.rst",
+    "changelog/12697.improvement.rst",
+    "changelog/12824.bugfix.rst",
+    "changelog/12857.doc.rst",
+    "changelog/12860.improvement.rst",
+    "changelog/13292.bugfix.rst",
+    "changelog/13354.improvement.rst",
+    "changelog/13369.improvement.rst",
+    "changelog/13431.improvement.rst",
+    "changelog/13564.improvement.rst",
+    "changelog/13888.misc.rst",
+    "changelog/14036.bugfix.rst",
+    "changelog/14157.doc.rst",
+    "changelog/14164.improvement.rst",
+    "changelog/14189.bugfix.rst",
+    "changelog/14412.bugfix.rst",
+    "changelog/14445.bugfix.rst",
+    "changelog/14463.improvement.rst",
+    "changelog/14523.improvement.rst",
+    "changelog/14552.bugfix.rst",
+    "changelog/14586.bugfix.rst",
+    "changelog/14619.bugfix.rst",
+    "changelog/14635.bugfix.rst",
+    "changelog/14637.bugfix.rst",
+    "changelog/14638.bugfix.rst",
+    "changelog/14675.bugfix.rst",
+    "changelog/14683.bugfix.rst",
+    "changelog/14687.improvement.rst",
+    "changelog/14700.bugfix.rst",
+    "changelog/14705.bugfix.rst",
+    "changelog/14716.breaking.rst",
+    "changelog/14724.improvement.rst",
+    "changelog/14742.deprecation.rst",
+    "changelog/14743.feature.rst",
+    "changelog/14751.improvement.rst",
+    "changelog/14754.improvement.rst",
+    "changelog/14755.deprecation.rst",
+    "changelog/14758.misc.rst",
+    "changelog/14774.deprecation.rst",
+    "changelog/14791.improvement.rst",
+    "changelog/14808.deprecation.rst",
+    "changelog/14813.contrib.rst",
+    "changelog/14828.bugfix.rst",
+    "changelog/14834.doc.rst",
+    "changelog/14864.bugfix.rst",
+    "changelog/14884.bugfix.rst",
+    "changelog/14909.bugfix.rst",
+    "changelog/14912.bugfix.rst",
+    "changelog/14921.contrib.rst",
+    "changelog/14942.bugfix.rst",
+    "changelog/14953.bugfix.rst",
+    "changelog/15005.bugfix.rst",
+    "changelog/15006.bugfix.1.rst",
+    "changelog/15006.bugfix.2.rst",
+    "changelog/15006.bugfix.rst",
+    "changelog/15006.improvement.rst",
+    "changelog/15032.bugfix.rst",
+    "changelog/15043.bugfix.rst",
+    "changelog/15052.bugfix.rst",
+    "changelog/15127.doc.rst",
+    "changelog/15132.bugfix.rst",
+    "changelog/15145.bugfix.rst",
+    "changelog/15153.improvement.rst",
+    "changelog/15172.bugfix.rst",
+    "changelog/15190.contrib.rst",
+    "changelog/15242.doc.rst",
+    "changelog/15254.improvement.rst",
+    "changelog/2781.feature.rst",
+    "changelog/4569.bugfix.rst",
+    "changelog/4569.doc.rst",
+    "changelog/4569.improvement.rst",
+    "changelog/6750.bugfix.rst",
+    "changelog/6881.feature.rst",
+    "changelog/6997.bugfix.rst",
+    "changelog/7323.deprecation.rst",
+    "changelog/7940.bugfix.rst",
+    "changelog/8321.bugfix.rst",
+    "changelog/8593.breaking.rst",
+    "changelog/8914.bugfix.rst",
+    "changelog/9236.packaging.rst",
+    "changelog/9436.improvement.rst",
+    "changelog/9614.doc.rst",
+    "changelog/9924.bugfix.rst"
+   ],
+   "labels": [],
+   "size": 856,
+   "author": "bluetech"
+  },
+  {
+   "id": "#15285",
+   "start": "2026-10-28T16:23:44+00:00",
+   "end": "2026-10-30T09:28:51+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/15284.bugfix.rst",
+    "src/_pytest/approx.py",
+    "testing/python/approx.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided",
+    "backport 9.2.x"
+   ],
+   "size": 42,
+   "author": "gerlero"
+  },
+  {
+   "id": "#15301",
+   "start": "2026-10-30T09:29:08+00:00",
+   "end": "2026-10-30T09:43:50+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/15284.bugfix.rst",
+    "src/_pytest/approx.py",
+    "testing/python/approx.py"
+   ],
+   "labels": [],
+   "size": 42,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#15298",
+   "start": "2026-10-29T19:01:00+00:00",
+   "end": "2026-10-30T10:38:56+00:00",
+   "paths": [
+    "changelog/15201.bugfix.rst",
+    "src/_pytest/runner.py",
+    "src/_pytest/subtests.py",
+    "src/_pytest/timing.py",
+    "src/_pytest/unittest.py",
+    "testing/test_runner.py",
+    "testing/test_subtests.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 168,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15319",
+   "start": "2026-11-01T18:41:07+00:00",
+   "end": "2026-11-01T19:11:29+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 2,
+   "author": "seifertm"
+  },
+  {
+   "id": "#15320",
+   "start": "2026-11-01T19:15:19+00:00",
+   "end": "2026-11-02T06:01:37+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#15309",
+   "start": "2026-10-31T03:02:58+00:00",
+   "end": "2026-11-02T16:41:27+00:00",
+   "paths": [
+    ".github/workflows/deploy.yml",
+    ".github/workflows/test.yml"
+   ],
+   "labels": [
+    "type: infrastructure",
+    "dependencies",
+    "github_actions",
+    "backport 9.2.x"
+   ],
+   "size": 8,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#15327",
+   "start": "2026-11-02T22:55:29+00:00",
+   "end": "2026-11-02T23:43:41+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 4,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#15296",
+   "start": "2026-10-29T16:22:09+00:00",
+   "end": "2026-11-04T08:34:42+00:00",
+   "paths": [
+    "changelog/15290.bugfix.rst",
+    "changelog/15290.deprecation.rst",
+    "doc/en/deprecations.rst",
+    "src/_pytest/config/__init__.py",
+    "src/_pytest/deprecated.py",
+    "src/_pytest/tmpdir.py",
+    "testing/test_config.py",
+    "testing/test_tmpdir.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided",
+    "backport 9.2.x"
+   ],
+   "size": 124,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15348",
+   "start": "2026-11-07T03:02:49+00:00",
+   "end": "2026-11-07T06:03:28+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 4,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#15349",
+   "start": "2026-11-08T00:27:43+00:00",
+   "end": "2026-11-08T07:16:29+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [
+    "backport 9.2.x"
+   ],
+   "size": 674,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#15352",
+   "start": "2026-11-08T07:16:44+00:00",
+   "end": "2026-11-08T07:46:53+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 674,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#15252",
+   "start": "2026-10-23T14:45:04+00:00",
+   "end": "2026-11-09T20:42:17+00:00",
+   "paths": [
+    "changelog/12582.improvement.rst",
+    "src/_pytest/skipping.py",
+    "testing/test_junitxml.py",
+    "testing/test_skipping.py",
+    "testing/test_terminal.py",
+    "testing/test_warnings.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 118,
+   "author": "LuanaPBueno"
+  },
+  {
+   "id": "#15362",
+   "start": "2026-11-09T21:50:39+00:00",
+   "end": "2026-11-09T22:44:53+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 4,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#15361",
+   "start": "2026-11-09T06:56:54+00:00",
+   "end": "2026-11-10T06:03:29+00:00",
+   "paths": [
+    "changelog/15361.bugfix.rst",
+    "src/_pytest/nodes.py",
+    "testing/test_nodes.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 14,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15374",
+   "start": "2026-11-11T11:39:09+00:00",
+   "end": "2026-11-11T12:00:36+00:00",
+   "paths": [
+    "changelog/15370.bugfix.rst",
+    "src/_pytest/mark/structures.py",
+    "src/_pytest/python.py",
+    "testing/python/metafunc.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided",
+    "backport 9.2.x"
+   ],
+   "size": 33,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15375",
+   "start": "2026-11-11T12:00:53+00:00",
+   "end": "2026-11-11T12:20:26+00:00",
+   "paths": [
+    "changelog/15370.bugfix.rst",
+    "src/_pytest/mark/structures.py",
+    "src/_pytest/python.py",
+    "testing/python/metafunc.py"
+   ],
+   "labels": [],
+   "size": 33,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#15342",
+   "start": "2026-11-05T12:14:48+00:00",
+   "end": "2026-11-15T14:11:53+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/15337.bugfix.rst",
+    "src/_pytest/nodeid.py",
+    "testing/test_nodeid.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided",
+    "backport 9.2.x"
+   ],
+   "size": 30,
+   "author": "Aathi-27"
+  },
+  {
+   "id": "#15399",
+   "start": "2026-11-15T14:12:08+00:00",
+   "end": "2026-11-15T14:37:43+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/15337.bugfix.rst",
+    "src/_pytest/nodeid.py",
+    "testing/test_nodeid.py"
+   ],
+   "labels": [],
+   "size": 30,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#15408",
+   "start": "2026-11-16T21:53:48+00:00",
+   "end": "2026-11-17T02:57:04+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 2,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#15367",
+   "start": "2026-11-10T07:53:04+00:00",
+   "end": "2026-11-18T17:14:26+00:00",
+   "paths": [
+    "src/_pytest/skipping.py",
+    "testing/test_skipping.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 51,
+   "author": "neutrinoceros"
+  },
+  {
+   "id": "#14630",
+   "start": "2026-06-20T09:53:06+00:00",
+   "end": "2026-11-19T07:07:23+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/10406.bugfix.rst",
+    "changelog/14329.bugfix.rst",
+    "changelog/14630.improvement.rst",
+    "doc/en/how-to/capture-warnings.rst",
+    "src/_pytest/compat.py",
+    "src/_pytest/fixtures.py",
+    "src/_pytest/mark/structures.py",
+    "src/_pytest/nodes.py",
+    "src/_pytest/python.py",
+    "src/_pytest/warnings.py",
+    "testing/test_mark.py",
+    "testing/test_skipping.py",
+    "testing/test_warnings.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 760,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15409",
+   "start": "2026-11-17T08:23:58+00:00",
+   "end": "2026-11-19T07:19:42+00:00",
+   "paths": [
+    "changelog/15406.bugfix.rst",
+    "src/_pytest/terminal.py",
+    "testing/test_terminal.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 62,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#14963",
+   "start": "2026-09-02T19:50:05+00:00",
+   "end": "2026-11-19T07:20:50+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/7623.bugfix.rst",
+    "src/_pytest/pytester.py",
+    "testing/test_pytester.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 43,
+   "author": "antnewman"
+  },
+  {
+   "id": "#15224",
+   "start": "2026-10-19T20:33:22+00:00",
+   "end": "2026-11-19T07:21:31+00:00",
+   "paths": [
+    "changelog/4871.improvement.rst",
+    "src/_pytest/fixtures.py",
+    "testing/python/fixtures.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 75,
+   "author": "rafael-g-v"
+  },
+  {
+   "id": "#15039",
+   "start": "2026-09-16T10:05:19+00:00",
+   "end": "2026-11-19T07:23:04+00:00",
+   "paths": [
+    "changelog/2353.bugfix.rst",
+    "src/_pytest/config/__init__.py",
+    "testing/test_assertrewrite.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 42,
+   "author": "SemTiOne"
+  },
+  {
+   "id": "#15008",
+   "start": "2026-09-13T07:32:51+00:00",
+   "end": "2026-11-19T07:23:34+00:00",
+   "paths": [
+    "AUTHORS",
+    "doc/en/how-to/capture-stdout-stderr.rst"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 11,
+   "author": "Hugohong258"
+  },
+  {
+   "id": "#15421",
+   "start": "2026-11-21T03:03:01+00:00",
+   "end": "2026-11-21T11:29:09+00:00",
+   "paths": [
+    "testing/plugins_integration/requirements.txt"
+   ],
+   "labels": [
+    "dependencies",
+    "python"
+   ],
+   "size": 8,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#15428",
+   "start": "2026-11-22T00:26:58+00:00",
+   "end": "2026-11-22T08:04:24+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [
+    "backport 9.2.x"
+   ],
+   "size": 642,
+   "author": "app/github-actions"
+  },
+  {
+   "id": "#15429",
+   "start": "2026-11-22T08:04:41+00:00",
+   "end": "2026-11-22T10:03:45+00:00",
+   "paths": [
+    "doc/en/reference/plugin_list.rst"
+   ],
+   "labels": [],
+   "size": 642,
+   "author": "app/patchback"
+  },
+  {
+   "id": "#15441",
+   "start": "2026-11-23T22:23:28+00:00",
+   "end": "2026-11-24T06:14:52+00:00",
+   "paths": [
+    ".pre-commit-config.yaml"
+   ],
+   "labels": [],
+   "size": 4,
+   "author": "app/pre-commit-ci"
+  },
+  {
+   "id": "#15439",
+   "start": "2026-11-23T16:34:56+00:00",
+   "end": "2026-11-24T17:52:44+00:00",
+   "paths": [
+    "src/_pytest/fixtures.py",
+    "testing/python/fixtures.py"
+   ],
+   "labels": [
+    "skip news"
+   ],
+   "size": 36,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15411",
+   "start": "2026-11-17T11:48:45+00:00",
+   "end": "2026-11-25T07:45:59+00:00",
+   "paths": [
+    "changelog/15410.bugfix.rst",
+    "doc/en/reference/customize.rst",
+    "doc/en/reference/reference.rst",
+    "src/_pytest/_io/terminalwriter.py",
+    "testing/test_terminal.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 59,
+   "author": "RonnyPfannschmidt"
+  },
+  {
+   "id": "#15446",
+   "start": "2026-11-24T09:57:20+00:00",
+   "end": "2026-11-27T01:05:55+00:00",
+   "paths": [
+    "CONTRIBUTING.rst",
+    "changelog/15446.doc.rst"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 11,
+   "author": "diazona"
+  },
+  {
+   "id": "#15458",
+   "start": "2026-11-25T15:22:36+00:00",
+   "end": "2026-11-27T13:40:00+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/15435.bugfix.rst",
+    "src/_pytest/pathlib.py",
+    "testing/test_pathlib.py",
+    "testing/test_tmpdir.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 272,
+   "author": "JMerrill-Fairness"
+  },
+  {
+   "id": "#15174",
+   "start": "2026-10-13T19:13:46+00:00",
+   "end": "2026-11-27T13:40:27+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/15174.bugfix.rst",
+    "src/_pytest/pathlib.py",
+    "testing/test_tmpdir.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 20,
+   "author": "zyv"
+  },
+  {
+   "id": "#15416",
+   "start": "2026-11-19T09:22:37+00:00",
+   "end": "2026-11-27T17:35:34+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/15416.bugfix.rst",
+    "src/_pytest/pathlib.py",
+    "testing/test_tmpdir.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 19,
+   "author": "Jamarlli"
+  },
+  {
+   "id": "#15468",
+   "start": "2026-11-27T08:51:05+00:00",
+   "end": "2026-11-27T17:44:06+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/15468.bugfix.rst",
+    "src/_pytest/logging.py",
+    "testing/logging/test_reporting.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 38,
+   "author": "wiski-i"
+  },
+  {
+   "id": "#15368",
+   "start": "2026-11-10T09:10:11+00:00",
+   "end": "2026-11-27T20:56:58+00:00",
+   "paths": [
+    ".pre-commit-config.yaml",
+    "pyproject.toml",
+    "src/_pytest/timing.py"
+   ],
+   "labels": [
+    "dependencies",
+    "skip news"
+   ],
+   "size": 12,
+   "author": "Pierre-Sassoulas"
+  },
+  {
+   "id": "#15238",
+   "start": "2026-10-21T18:26:16+00:00",
+   "end": "2026-11-28T08:15:45+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/15237.bugfix.rst",
+    "src/_pytest/logging.py",
+    "testing/logging/test_fixture.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 48,
+   "author": "Spikhalskiy"
+  },
+  {
+   "id": "#15386",
+   "start": "2026-11-14T03:02:45+00:00",
+   "end": "2026-11-28T13:13:21+00:00",
+   "paths": [
+    ".github/workflows/update-plugin-list.yml"
+   ],
+   "labels": [
+    "dependencies",
+    "github_actions"
+   ],
+   "size": 2,
+   "author": "app/dependabot"
+  },
+  {
+   "id": "#15482",
+   "start": "2026-11-28T10:15:41+00:00",
+   "end": "2026-11-28T16:44:54+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/13296.bugfix.rst",
+    "src/_pytest/config/__init__.py",
+    "testing/test_conftest.py",
+    "testing/test_pluginmanager.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 43,
+   "author": "Harp404"
+  },
+  {
+   "id": "#15433",
+   "start": "2026-11-22T22:03:27+00:00",
+   "end": "2026-11-28T19:31:31+00:00",
+   "paths": [
+    "AUTHORS",
+    "changelog/15432.feature.rst",
+    "doc/en/how-to/monkeypatch.rst",
+    "src/_pytest/monkeypatch.py",
+    "testing/test_collection.py",
+    "testing/test_monkeypatch.py",
+    "testing/test_pluginmanager.py"
+   ],
+   "labels": [
+    "bot:chronographer:provided"
+   ],
+   "size": 99,
+   "author": "Dio77799"
+  }
+ ]
+}

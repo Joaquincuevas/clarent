@@ -1,0 +1,14 @@
+{
+  "id": "axios-10576",
+  "pr": "https://github.com/axios/axios/pull/10576",
+  "follow_up": [
+    "https://github.com/axios/axios/issues/10780",
+    "https://github.com/axios/axios/pull/10788"
+  ],
+  "failed_assumption": "Removing the per-request socket 'error' listener on the request's 'close' event is enough to keep the listener count bounded on reused keep-alive sockets. In practice 'close' can arrive after the socket has been handed to the next request, and listeners accumulated (warning, then heap exhaustion at high volume).",
+  "failed_class": "scale",
+  "truth_attacks": [
+    "X4"
+  ],
+  "truth_mapping_note": "X4 says that when 'close' is not emitted for some request outcome, one listener per request stays on the shared keep-alive socket and reaches MaxListeners under volume: the failure in #10780. Its mechanism (close never fires) differs from the real one (close fires late), but the failed assumption is the same."
+}

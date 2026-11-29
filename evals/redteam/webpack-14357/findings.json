@@ -1,0 +1,153 @@
+{
+  "format": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "Nothing after a terminating statement in the same block can matter to the module graph, so the statement loop can stop parsing there.",
+      "quote": "if (this.scope.terminated) break;",
+      "status": "unverified",
+      "check": "Parse `function f(){ return g(); function g(){ require('./x') } }` with this patch and check whether ./x is in the module graph. Function declarations are hoisted, so g is callable."
+    },
+    {
+      "id": "A2",
+      "text": "Copying the parent's `terminated` into every child block scope is safe for catch and finally blocks, which can run after a terminating statement in the try block.",
+      "quote": "terminated: oldScope.terminated,",
+      "status": "unverified",
+      "check": "Parse `function f(){ try { a(); return 1; } catch(e){ require('./h1'); require('./h2'); } }` and `try { return } finally { require('./f1'); require('./f2') }`. Check whether ./h2 and ./f2 are in the graph."
+    },
+    {
+      "id": "A3",
+      "text": "The stats test would notice a wrongly skipped require, so a green test means no dependency is dropped.",
+      "quote": "b = require('./used')",
+      "status": "unverified",
+      "check": "Replace the second `require('./used')` in the nested finally with a distinct module and re-run the track-returned stats case. Check whether the module count of 8 still holds."
+    },
+    {
+      "id": "A4",
+      "text": "The new public `terminate` hook is meant to be tapped only by ConstPlugin, and a SyncBailHook result of false or undefined from another tap is harmless.",
+      "quote": "looks kind of useless, not sure about it",
+      "status": "unverified",
+      "check": "Check whether any plugin in lib/ or the ecosystem can tap `terminate` before ConstPlugin. Check whether a non-undefined falsy return silently disables termination tracking."
+    },
+    {
+      "id": "A5",
+      "text": "Every build wants return/throw pruning, so it can be enabled unconditionally with no option and no rollback path.",
+      "quote": "parser.hooks.terminate.tap(PLUGIN_NAME, statement => true);",
+      "status": "unverified",
+      "check": "Ask whether any option or flag disables the pruning. Run a large real-world project before and after the patch and diff the emitted module lists."
+    }
+  ],
+  "attacks": [
+    {
+      "id": "T1",
+      "class": "failure-modes",
+      "assumption": "A1",
+      "quote": "if (this.scope.terminated) break;",
+      "attack": "After a `return` or `throw`, the loop stops walking later statements, including hoisted function declarations. In `function f(){ return g(); function g(){ require('./x') } }`, g is still callable at runtime but its body is never parsed. ./x is left out of the bundle and the app fails at runtime with a missing module.",
+      "check": "Build the snippet with the patch and grep the output for ./x. Compare with the base commit.",
+      "impact": 4,
+      "plausibility": 4,
+      "evidence": [
+        {
+          "ref": "change.diff:79",
+          "observation": "The break fires after any statement that sets scope.terminated, with no exemption for FunctionDeclaration or other hoisted nodes."
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "class": "failure-modes",
+      "assumption": "A2",
+      "quote": "terminated: oldScope.terminated,",
+      "attack": "A block scope starts with the parent's `terminated`, and walkStatements breaks after the first statement walked. If the try block returns, the catch and finally blocks inherit \"return\". Only their first statement is parsed and the rest are dropped. A catch body with `require('./h1'); require('./h2');` loses ./h2, although the catch runs whenever the try throws before the return.",
+      "check": "Build the try/return/catch and try/return/finally examples with two distinct requires in the handler and check which modules are emitted.",
+      "impact": 4,
+      "plausibility": 4,
+      "evidence": [
+        {
+          "ref": "change.diff:251",
+          "observation": "The inner scope copies terminated from oldScope."
+        },
+        {
+          "ref": "change.diff:259",
+          "observation": "The inTry guard only stops propagation for \"throw\", so \"return\" from a try block propagates outward."
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "class": "key-assumptions",
+      "assumption": "A3",
+      "quote": "b = require('./used')",
+      "attack": "The nested-finally test requires './used' twice (`a = ...` and `b = ...`). If the second statement is wrongly skipped, as T2 predicts, the module graph is unchanged and the count of 8 still passes. The test cannot detect the bug in the very scenario it claims to cover.",
+      "check": "Change the inner require to './used7' (a new file) and see whether the stats snapshot and module count change.",
+      "impact": 3,
+      "plausibility": 4,
+      "evidence": [
+        {
+          "ref": "change.diff:612",
+          "observation": "The inner finally requires the same './used' as line 605, so a skipped statement is invisible."
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "class": "dependency",
+      "assumption": "A4",
+      "quote": "looks kind of useless, not sure about it",
+      "attack": "The PR adds a public SyncBailHook whose author calls it useless and uncertain. Once released it is API surface. A third-party plugin that taps it and returns false or any non-undefined falsy value before ConstPlugin bails the hook and silently turns off termination tracking. Removing or changing the hook later breaks those plugins.",
+      "check": "Tap `terminate` from a test plugin returning false and confirm that dead code is parsed again. Search the plugin ecosystem for taps.",
+      "impact": 2,
+      "plausibility": 3,
+      "evidence": [
+        {
+          "ref": "description.md:134",
+          "observation": "The author doubts the hook's usefulness."
+        },
+        {
+          "ref": "change.diff:41",
+          "observation": "ConstPlugin taps it with a constant true."
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "class": "reversibility",
+      "assumption": "A5",
+      "quote": "parser.hooks.terminate.tap(PLUGIN_NAME, statement => true);",
+      "attack": "Pruning is always on for all modules, including node_modules, with no option or escape hatch. The description lists this as no breaking change and nothing to document. If T1 or T2 hit real code, users get missing-module errors or changed output and can only roll back by pinning an older webpack release.",
+      "check": "Grep the diff for an option or flag gating the behavior. Run it against a large dependency tree to look for newly missing modules.",
+      "impact": 3,
+      "plausibility": 4,
+      "evidence": [
+        {
+          "ref": "change.diff:41",
+          "observation": "The tap is unconditional."
+        },
+        {
+          "ref": "description.md:31",
+          "observation": "The documentation requirement is \"nothing\"."
+        }
+      ]
+    }
+  ],
+  "skipped_classes": [
+    {
+      "class": "scale",
+      "reason": "The diff adds one boolean check per statement and O(1) state per scope. It has no new loops, I/O or data growth, so volume does not change behaviour."
+    },
+    {
+      "class": "abuse",
+      "reason": "There is no new trust boundary or caller-supplied input. The only hostile-source scenario, hiding a require through hoisting, is already covered by T1."
+    }
+  ],
+  "schema": "clarent.redteam/1"
+}

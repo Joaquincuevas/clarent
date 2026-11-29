@@ -1,0 +1,225 @@
+{
+  "title": "pytest #9236: LogCaptureHandler removed from root logger when gc.collect() runs inside a test using caplog",
+  "question": "Why does gc.collect() inside test_a_test_with_caplog remove the LogCaptureHandlers from the root logger, so that caplog.messages stays empty, when a previous xfail test and a no-op hookwrapper in conftest.py are present?",
+  "hypotheses": [
+    {
+      "id": "h1",
+      "text": "The conftest hookwrapper re-raises the failing test's exception through outcome.get_result(). This creates a reference cycle (traceback, frames, outcome) that keeps the _runtest_for frame and its catching_logs `with` blocks alive. The contexts therefore exit only when the cyclic GC runs, and the exit removes the handlers from the root logger."
+    },
+    {
+      "id": "h2",
+      "text": "pytest's own xfail and report handling of the failed test (excinfo kept in CallInfo/report) creates the reference cycle. This is independent of the conftest hookwrapper, which is incidental."
+    },
+    {
+      "id": "h3",
+      "text": "The logging plugin's own generator-based pytest_runtest_call hookwrapper (yield inside `with catching_logs`) is left suspended and never resumed to completion when the exception propagates through the wrapper chain. GC later closes the generator (GeneratorExit), which runs catching_logs.__exit__ and removes handlers from the root logger while another test is running."
+    },
+    {
+      "id": "h4",
+      "text": "The behaviour is specific to the Python 3.8.3 / macOS interpreter's garbage collection or generator finalization and would not occur on newer Python versions."
+    },
+    {
+      "id": "h5",
+      "text": "The LogCaptureHandler objects themselves are garbage collected because nothing holds a strong reference to them, as the issue title suggests."
+    },
+    {
+      "id": "h6",
+      "text": "Something else, such as an interaction with pluggy hook calling or with the live-logging/file handlers, that none of the other hypotheses covers.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e1",
+      "text": "With the MWE, root.handlers printed before gc.collect() contains two LogCaptureHandler entries. After gc.collect() only _LiveLoggingNullHandler and _FileHandler remain. logger.error('TEST') then leaves caplog.messages empty (IndexError).",
+      "ref": "https://github.com/pytest-dev/pytest/issues/9236",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "C",
+        "h3": "C",
+        "h4": "N",
+        "h5": "I",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e2",
+      "text": "The reporter states that removing the gc.collect() call from the test makes it pass.",
+      "ref": "https://github.com/pytest-dev/pytest/issues/9236",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "C",
+        "h3": "C",
+        "h4": "C",
+        "h5": "C",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e3",
+      "text": "The reporter says the earlier test must be an xfail: the error is not hit if it is an empty pass.",
+      "ref": "https://github.com/pytest-dev/pytest/issues/9236",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "CC",
+        "h3": "C",
+        "h4": "N",
+        "h5": "N",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e4",
+      "text": "The reporter says the conftest hookwrapper, although a no-op that only yields and calls outcome.get_result(), is required to hit the issue.",
+      "ref": "https://github.com/pytest-dev/pytest/issues/9236",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "h1": "CC",
+        "h2": "II",
+        "h3": "C",
+        "h4": "N",
+        "h5": "N",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e5",
+      "text": "A commenter reproduced the failure. They report that when gc.collect() is called in test_a_test_with_caplog, the __exit__ of the catching_logs context created for the call phase of test_other_test runs and removes that handler and the other one from the root logger.",
+      "ref": "https://github.com/pytest-dev/pytest/issues/9236#issuecomment-962515313",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "C",
+        "h3": "C",
+        "h4": "N",
+        "h5": "II",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e6",
+      "text": "The same commenter reports that gc.collect() deterministically triggers the __exit__ of a catching_logs instance created in a previous test, in the middle of the later test.",
+      "ref": "https://github.com/pytest-dev/pytest/issues/9236#issuecomment-962517594",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "C",
+        "h3": "C",
+        "h4": "N",
+        "h5": "II",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e7",
+      "text": "The commenter reports that in the call phase of test_other_test, the __exit__ methods of the two catching_logs contexts in _runtest_for are not called immediately, only when gc.collect() is called.",
+      "ref": "https://github.com/pytest-dev/pytest/issues/9236#issuecomment-962518815",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "h1": "CC",
+        "h2": "CC",
+        "h3": "CC",
+        "h4": "N",
+        "h5": "II",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "t1",
+      "text": "PROPOSED: Run the unchanged MWE on pytest 6.2.5 under a newer Python (for example 3.10 or 3.11), on Linux as well. Outcome rated: the failure still occurs.",
+      "ref": "proposed: pytest test.py (python 3.11, pytest 6.2.5)",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "C",
+        "h3": "C",
+        "h4": "II",
+        "h5": "C",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "t2",
+      "text": "PROPOSED: Change the conftest hookwrapper to only `yield` without calling outcome.get_result(). Outcome rated: the failure still occurs.",
+      "ref": "proposed: edit conftest.py, then pytest test.py",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "h1": "II",
+        "h2": "C",
+        "h3": "N",
+        "h4": "N",
+        "h5": "N",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "t3",
+      "text": "PROPOSED: Replace the xfail test with a plain failing test (no xfail marker), keeping the hookwrapper and gc.collect(). Outcome rated: the earlier test is reported as a failure and caplog still ends up empty in the later test.",
+      "ref": "proposed: edit test.py, then pytest test.py",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "h1": "C",
+        "h2": "I",
+        "h3": "C",
+        "h4": "N",
+        "h5": "N",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "t4",
+      "text": "PROPOSED: In the later test, call gc.set_debug(gc.DEBUG_SAVEALL), then gc.collect(), then inspect gc.garbage and gc.get_referrers for the frame of _runtest_for and for generator objects of the logging plugin's pytest_runtest_call. Outcome rated: gc.garbage contains a suspended generator or frame belonging to the logging plugin's hookwrapper, which holds the catching_logs contexts.",
+      "ref": "proposed: add gc.set_debug(gc.DEBUG_SAVEALL) and print gc.garbage in test_a_test_with_caplog",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "C",
+        "h3": "CC",
+        "h4": "N",
+        "h5": "II",
+        "h6": "I"
+      }
+    },
+    {
+      "id": "t5",
+      "text": "PROPOSED: Print id() of the handlers in logging.root.handlers during test_other_test's call phase and again in test_a_test_with_caplog. Outcome rated: the handlers removed at gc.collect() are the same objects that were installed for the earlier test, not new objects collected from memory.",
+      "ref": "proposed: print(id(h)) for h in logging.root.handlers in both tests",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "h1": "C",
+        "h2": "C",
+        "h3": "C",
+        "h4": "N",
+        "h5": "I",
+        "h6": "N"
+      }
+    }
+  ]
+}

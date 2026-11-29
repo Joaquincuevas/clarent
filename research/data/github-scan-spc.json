@@ -1,0 +1,626 @@
+{
+ "scanned_at": "2026-11-28",
+ "results": {
+  "control chart": {
+   "total_count": 3055,
+   "items": [
+    {
+     "repo": "purocean/yn",
+     "stars": 6781,
+     "pushed": "2026-11-15",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "A highly extensible Markdown editor featuring version control, AI Copilot, document annotations, mind maps, document encryption, executable code snipp"
+    },
+    {
+     "repo": "microsoft/InteractiveDataDisplay.WPF",
+     "stars": 1012,
+     "pushed": "2024-03-17",
+     "archived": true,
+     "lang": "C#",
+     "desc": "Interactive Data Display for WPF is a set of controls for adding interactive visualization of dynamic data to your application. It allows to create li"
+    },
+    {
+     "repo": "daggerhashimoto/openclaw-nerve",
+     "stars": 872,
+     "pushed": "2026-11-28",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Real-time web cockpit for OpenClaw: voice conversations, agent automated kanban board, workspace/file control, sub-agent sessions, inline charts, and "
+    },
+    {
+     "repo": "fenix-hub/godot-engine.easy-charts",
+     "stars": 789,
+     "pushed": "2026-10-10",
+     "archived": false,
+     "lang": "GDScript",
+     "desc": "A Godot Engine addon for plotting general purpose charts. A collection of Control, 2D and 3D Nodes to plot every chart possible."
+    },
+    {
+     "repo": "projectsveltos/addon-controller",
+     "stars": 599,
+     "pushed": "2026-11-28",
+     "archived": false,
+     "lang": "Go",
+     "desc": "Sveltos Kubernetes add-on controller programmatically deploys add-ons and applications in tens of clusters. Support for ClusterAPI powered clusters, H"
+    },
+    {
+     "repo": "Keytoyze/Mug-Diffusion",
+     "stars": 323,
+     "pushed": "2023-11-23",
+     "archived": false,
+     "lang": "Python",
+     "desc": "High-quality and controllable charting AI for rhythm games, modifed from stable diffusion"
+    },
+    {
+     "repo": "sayantann11/all-classification-templetes-for-ML",
+     "stars": 304,
+     "pushed": "2024-05-15",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Classification - Machine Learning This is ‘Classification’ tutorial which is a part of the Machine Learning course offered by Simplilearn. We will lea"
+    },
+    {
+     "repo": "oneo-me/onevra",
+     "stars": 299,
+     "pushed": "2026-11-25",
+     "archived": false,
+     "lang": "Go",
+     "desc": " Native desktop UI components for Go, built on MyGo. Themed controls, window shells, Lucide icons, plus chat, Markdown, code highlighting, charts and "
+    }
+   ]
+  },
+  "spc": {
+   "total_count": 14438,
+   "items": [
+    {
+     "repo": "traveller59/spconv",
+     "stars": 2304,
+     "pushed": "2024-12-15",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Spatial Sparse Convolution Library"
+    },
+    {
+     "repo": "susam/spcss",
+     "stars": 969,
+     "pushed": "2024-01-08",
+     "archived": false,
+     "lang": "CSS",
+     "desc": "A simple, minimal, classless stylesheet for simple HTML pages"
+    },
+    {
+     "repo": "SPARK-inc/SPCRJointDynamics",
+     "stars": 634,
+     "pushed": "2023-10-19",
+     "archived": false,
+     "lang": "C#",
+     "desc": "布風骨物理エンジン"
+    },
+    {
+     "repo": "vhelin/wla-dx",
+     "stars": 613,
+     "pushed": "2026-11-25",
+     "archived": false,
+     "lang": "C",
+     "desc": "WLA DX - Yet Another ANSI C GB-Z80/Z80/Z80N/eZ80/6502/65C02/65CE02/65816/68000/6800/6801/6809/8008/8080/HUC6280/SPC-700/SuperFX/Cx4/SH-2/CP1610 Multi "
+    },
+    {
+     "repo": "mmontag/chip-player-js",
+     "stars": 508,
+     "pushed": "2026-11-17",
+     "archived": false,
+     "lang": "C",
+     "desc": "Web-based music player for a variety of video game and chiptune music formats."
+    },
+    {
+     "repo": "petewarden/spchcat",
+     "stars": 486,
+     "pushed": "2022-07-01",
+     "archived": false,
+     "lang": "C",
+     "desc": "Speech recognition tool to convert audio to text transcripts, for Linux and Raspberry Pi."
+    },
+    {
+     "repo": "SPARK-inc/SPCRJointDynamicsUE4",
+     "stars": 478,
+     "pushed": "2025-03-04",
+     "archived": false,
+     "lang": "C++",
+     "desc": "布風骨物理エンジン"
+    },
+    {
+     "repo": "yxgeee/SpCL",
+     "stars": 332,
+     "pushed": "2021-01-22",
+     "archived": false,
+     "lang": "Python",
+     "desc": "[NeurIPS-2020] Self-paced Contrastive Learning with Hybrid Memory for Domain Adaptive Object Re-ID."
+    }
+   ]
+  },
+  "xmr chart": {
+   "total_count": 32,
+   "items": [
+    {
+     "repo": "KensoBI/spc-chart",
+     "stars": 13,
+     "pushed": "2026-08-23",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "A Grafana panel plugin for monitoring process stability over time. Supports Xbar-R, Xbar-S, and XmR charts with automatic calculation of control limit"
+    },
+    {
+     "repo": "JeremyColon/spc_plotly",
+     "stars": 13,
+     "pushed": "2024-05-02",
+     "archived": false,
+     "lang": "HTML",
+     "desc": "XmR Charts according to Statistical Process Control using Plotly library."
+    },
+    {
+     "repo": "Zanidean/xmrr",
+     "stars": 7,
+     "pushed": "2026-09-11",
+     "archived": false,
+     "lang": "HTML",
+     "desc": "Generate XMR Control Chart Data from Time-Series Data"
+    },
+    {
+     "repo": "OnurByte/OmaMonero",
+     "stars": 7,
+     "pushed": "2026-11-28",
+     "archived": false,
+     "lang": "QML",
+     "desc": "Native Omarchy Quickshell Monero companion for XMR/USD charts, node health and privacy status, receive QR codes, and optional watch-only wallet, XMRig"
+    },
+    {
+     "repo": "cnicholas/processbehavior",
+     "stars": 6,
+     "pushed": "2026-11-23",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Process behavior charts (control charts / SPC) for Python — XmR, Xbar-S, histograms, capability, Taguchi loss. Implements Bishop's Variance Analysis S"
+    },
+    {
+     "repo": "Ecommerce-Enablers-Pte-Ltd/xmrit-hub",
+     "stars": 2,
+     "pushed": "2025-12-31",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Open source mono-repo for XmR Charts to run your business/metric reviews"
+    },
+    {
+     "repo": "Hagtronics/statistics-scripts",
+     "stars": 1,
+     "pushed": "2025-09-09",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Scripts for making XmR Charts in Octave and Python"
+    },
+    {
+     "repo": "skouzini/xmr_streamlit_app",
+     "stars": 1,
+     "pushed": "2026-08-30",
+     "archived": false,
+     "lang": "Python",
+     "desc": "This is a Streamlit app that will be used to generate an interactive XmR chart based on user-provided data provided to it. Claude Code is assisting wi"
+    }
+   ]
+  },
+  "shewhart": {
+   "total_count": 102,
+   "items": [
+    {
+     "repo": "huft-jonathan/pyshewhart",
+     "stars": 34,
+     "pushed": "2026-07-20",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Python module for creating Shewhart statistical process control charts"
+    },
+    {
+     "repo": "tecosodreaboutdigital/harness-medir",
+     "stars": 8,
+     "pushed": "2026-10-06",
+     "archived": false,
+     "lang": "HTML",
+     "desc": "Harness e o ciclo MEDIR: engenharia de harness para agentes de IA, na linhagem de Shewhart, Deming e do Sistema Toyota de Produção."
+    },
+    {
+     "repo": "Easy121/CUSUMControlChart",
+     "stars": 7,
+     "pushed": "2022-11-23",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Shewhart Control Chart and CUSUM (CUmulative SUM) Control Chart"
+    },
+    {
+     "repo": "cnicholas/processbehavior",
+     "stars": 6,
+     "pushed": "2026-11-23",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Process behavior charts (control charts / SPC) for Python — XmR, Xbar-S, histograms, capability, Taguchi loss. Implements Bishop's Variance Analysis S"
+    },
+    {
+     "repo": "BlackGrizzly/control-charts",
+     "stars": 4,
+     "pushed": "2018-11-12",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "Контрольные карты Шухарта | Shewhart control charts"
+    },
+    {
+     "repo": "anhoej/qicharts",
+     "stars": 4,
+     "pushed": "2025-04-03",
+     "archived": false,
+     "lang": "R",
+     "desc": "R package: The qicharts package contains functions for plotting run charts and Shewhart control charts for measure and count data."
+    },
+    {
+     "repo": "bertanucar/shewhart",
+     "stars": 3,
+     "pushed": "2026-06-17",
+     "archived": false,
+     "lang": "Python",
+     "desc": "The statistical process control library for Python. Validated against published reference data."
+    },
+    {
+     "repo": "bertanucar/shewhart-mcp",
+     "stars": 3,
+     "pushed": "2026-06-12",
+     "archived": false,
+     "lang": "Python",
+     "desc": "MCP server for shewhart: statistical process control tools for AI agents"
+    }
+   ]
+  },
+  "western electric": {
+   "total_count": 84,
+   "items": [
+    {
+     "repo": "hharte/1dcoinctrl",
+     "stars": 75,
+     "pushed": "2024-04-07",
+     "archived": false,
+     "lang": "HTML",
+     "desc": "Western Electric 1D/2D Payphone Controller for Asterisk"
+    },
+    {
+     "repo": "DESL-EPFL/Level-3-EV-charging-dataset",
+     "stars": 20,
+     "pushed": "2025-06-23",
+     "archived": false,
+     "lang": null,
+     "desc": "The data refer to a level 3 electric vehicle (EV) charging station located in south western Switzerland. The data has been measured from April 12th 20"
+    },
+    {
+     "repo": "marksidell/switchboard-game",
+     "stars": 7,
+     "pushed": "2026-11-28",
+     "archived": false,
+     "lang": "Python",
+     "desc": "A game built around a real Western Electric 551 switchboard"
+    },
+    {
+     "repo": "DailyDana/process-capability-analyzer",
+     "stars": 5,
+     "pushed": "2026-11-20",
+     "archived": false,
+     "lang": "Python",
+     "desc": "SPC, process capability and Gage R&R for manufacturing: X-bar/R, X-bar/S and I-MR charts with Western Electric and Nelson rules, Cp/Cpk vs Pp/Ppk kept"
+    },
+    {
+     "repo": "mhqiu/drought-electricity-WUS",
+     "stars": 4,
+     "pushed": "2023-06-16",
+     "archived": false,
+     "lang": "R",
+     "desc": "Replication materials for Qiu et al. (2023) 'Drought impacts on the electricity system, emissions, and air quality in the western US'"
+    },
+    {
+     "repo": "bman511/WE_Rules",
+     "stars": 3,
+     "pushed": "2020-05-17",
+     "archived": false,
+     "lang": "Jupyter Notebook",
+     "desc": "Western Electric Rules calculated using Python"
+    },
+    {
+     "repo": "davecb/WesternElectric",
+     "stars": 2,
+     "pushed": "2022-09-18",
+     "archived": false,
+     "lang": "Go",
+     "desc": "The Western Electric rules, in Go"
+    },
+    {
+     "repo": "hharte/we-ws-relay-cards",
+     "stars": 2,
+     "pushed": "2024-05-19",
+     "archived": false,
+     "lang": null,
+     "desc": "3D-Printable actuating cards for Western Electric wire-spring relays."
+    }
+   ]
+  },
+  "ci duration": {
+   "total_count": 356,
+   "items": [
+    {
+     "repo": "hasan-hm1/circular_menu",
+     "stars": 106,
+     "pushed": "2024-11-13",
+     "archived": false,
+     "lang": "C++",
+     "desc": "A simple animated circular menu for Flutter, Adjustable radius, colors, alignment, animation curve and animation duration."
+    },
+    {
+     "repo": "vohidjon123/google",
+     "stars": 47,
+     "pushed": "2022-04-13",
+     "archived": false,
+     "lang": null,
+     "desc": "(function(sttc){/*     Copyright The Closure Library Authors.   SPDX-License-Identifier: Apache-2.0  */  var n;function aa(a){var b=0;return function("
+    },
+    {
+     "repo": "drissi1990/googletagservices",
+     "stars": 17,
+     "pushed": "2019-08-17",
+     "archived": false,
+     "lang": null,
+     "desc": "(function(){var l;function aa(a){var b=0;return function(){return b<a.length?{done:!1,value:a[b++]}:{done:!0}}}function ba(a){var b=\"undefined\"!=typeo"
+    },
+    {
+     "repo": "Rogerio111/Rogerio",
+     "stars": 16,
+     "pushed": "2015-08-27",
+     "archived": false,
+     "lang": null,
+     "desc": "<!DOCTYPE html> <html> <head> <meta charset=\"utf-8\"> <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"> <meta name=\"description\" content=\"Eat cells"
+    },
+    {
+     "repo": "renatoosousa/NewYorkCityTaxiTripDuration",
+     "stars": 12,
+     "pushed": "2018-06-17",
+     "archived": false,
+     "lang": "Python",
+     "desc": "New York City Taxi Trip Duration"
+    },
+    {
+     "repo": "HewlettPackard/Jenkins-stats",
+     "stars": 12,
+     "pushed": "2021-03-19",
+     "archived": true,
+     "lang": "Python",
+     "desc": "Tool for gathering job data from the Jenkins CI system (https://jenkins-ci.org/) and generating summary stat reports and graphs. These reports cover m"
+    },
+    {
+     "repo": "ziko55453/KomputerSer",
+     "stars": 10,
+     "pushed": "2015-05-19",
+     "archived": false,
+     "lang": null,
+     "desc": "!DOCTYPE html> <html>     <head>                 <title>v Komputer servisi</title>     <meta charset=\"utf-8\">     <!--[if lt IE 9]>     <meta http-equ"
+    },
+    {
+     "repo": "PostHog/posthog-github-action",
+     "stars": 8,
+     "pushed": "2026-11-23",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "Capture CI/CD metrics in PostHog - workflow duration, success rates, and performance trends"
+    }
+   ]
+  },
+  "ci metrics": {
+   "total_count": 2322,
+   "items": [
+    {
+     "repo": "phpmetrics/PhpMetrics",
+     "stars": 2618,
+     "pushed": "2026-08-21",
+     "archived": false,
+     "lang": "PHP",
+     "desc": "Beautiful and understandable static analysis tool for PHP"
+    },
+    {
+     "repo": "ordo-one/benchmark",
+     "stars": 488,
+     "pushed": "2026-11-27",
+     "archived": false,
+     "lang": "Swift",
+     "desc": "Swift benchmark runner with many performance metrics and great CI support"
+    },
+    {
+     "repo": "donbarbos/telegram-bot-template",
+     "stars": 479,
+     "pushed": "2026-08-27",
+     "archived": false,
+     "lang": "Python",
+     "desc": "🤖 Template for telegram bot using postgres, pgbouncer, redis, docker, amplitude, prometheus, grafana, CI with admin panel"
+    },
+    {
+     "repo": "yopeso/Taylor",
+     "stars": 308,
+     "pushed": "2019-06-11",
+     "archived": false,
+     "lang": "Swift",
+     "desc": "Measure Swift code metrics and get reports in Xcode, Jenkins and other CI platforms."
+    },
+    {
+     "repo": "Sfedfcv/redesigned-pancake",
+     "stars": 284,
+     "pushed": "2021-05-16",
+     "archived": false,
+     "lang": null,
+     "desc": "Skip to content github / docs Code Issues 80 Pull requests 35 Discussions Actions Projects 2 Security Insights Merge branch 'main' into 1862-Add-Travi"
+    },
+    {
+     "repo": "OndCo/Ond-ESG-Intelligence-Platform",
+     "stars": 279,
+     "pushed": "2025-11-07",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Ond ESG Intelligence Platform is a cloud-native solution that ingests ESG data, processes it with Azure Data Factory & Databricks, and applies AI/ML m"
+    },
+    {
+     "repo": "Hack23/cia",
+     "stars": 242,
+     "pushed": "2026-11-06",
+     "archived": true,
+     "lang": "Java",
+     "desc": "Citizen Intelligence Agency. Open-source intelligence platform analyzing Swedish political activities using AI and data visualization. Tracks politici"
+    },
+    {
+     "repo": "kata-containers/tests",
+     "stars": 143,
+     "pushed": "2024-06-28",
+     "archived": true,
+     "lang": "Shell",
+     "desc": "Kata Containers tests, CI, and metrics"
+    }
+   ]
+  },
+  "flaky rate": {
+   "total_count": 59,
+   "items": [
+    {
+     "repo": "AkihiroSuda/ntimes",
+     "stars": 11,
+     "pushed": "2020-12-16",
+     "archived": true,
+     "lang": "Go",
+     "desc": ":watch: time(1) with average time, flaky rate, .. [Deprecated in favor of hyperfine]"
+    },
+    {
+     "repo": "ondraulehla/agent-flight-recorder",
+     "stars": 1,
+     "pushed": "2026-07-28",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Flight recorder for AI agents: run tasks N times in isolated E2B sandboxes, record full traces, measure pass rate, flakiness and cost, and diff trajec"
+    },
+    {
+     "repo": "diaaBzreh/Crypto-NFT-Plaftorm-Wallet-tracking-system",
+     "stars": 1,
+     "pushed": "2026-01-15",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "A full-stack crypto market tracker & portfolio graduation project with NFT + wallet tracking. Features top coins list, search, detailed coin pages (ab"
+    },
+    {
+     "repo": "bundlecairn-tools/flaky-test-rate-report",
+     "stars": 0,
+     "pushed": "2026-10-07",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Rank tests by supplied failure and run counts."
+    },
+    {
+     "repo": "arun0009/flakymock",
+     "stars": 0,
+     "pushed": "2026-06-07",
+     "archived": false,
+     "lang": "Go",
+     "desc": "HTTP mock server for resilience testing — retries, circuit breakers, latency, rate limits"
+    },
+    {
+     "repo": "vigilanty0x/flaky-test-tracker",
+     "stars": 0,
+     "pushed": "2026-08-16",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Measure unstable tests with reproducible pass-rate evidence."
+    },
+    {
+     "repo": "F0Rextasy/flakyhunt",
+     "stars": 0,
+     "pushed": "2026-09-24",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Flaky test detector for JUnit/pytest run histories: per-test failure-rate verdicts. Stdlib, offline."
+    },
+    {
+     "repo": "CloudCorpRecords/flakyguard",
+     "stars": 0,
+     "pushed": "2026-11-02",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Flaky-test evidence tracker: per-test pass/fail history, flakiness rates, and a quarantine list."
+    }
+   ]
+  },
+  "build time regression": {
+   "total_count": 477,
+   "items": [
+    {
+     "repo": "sayantann11/all-classification-templetes-for-ML",
+     "stars": 304,
+     "pushed": "2024-05-15",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Classification - Machine Learning This is ‘Classification’ tutorial which is a part of the Machine Learning course offered by Simplilearn. We will lea"
+    },
+    {
+     "repo": "shreyasharma04/HealthChatbot",
+     "stars": 129,
+     "pushed": "2022-02-21",
+     "archived": false,
+     "lang": "Python",
+     "desc": "🤖 HealthCare ChatBot Major -1 (4th year - 7th semester)  Health Care Chat-Bot is a Healthcare Domain Chatbot to simulate the predictions of a General "
+    },
+    {
+     "repo": "Aryia-Behroziuan/neurons",
+     "stars": 99,
+     "pushed": "2023-11-15",
+     "archived": false,
+     "lang": null,
+     "desc": "An ANN is a model based on a collection of connected units or nodes called \"artificial neurons\", which loosely model the neurons in a biological brain"
+    },
+    {
+     "repo": "RituYadav92/Building-Height-Estimation_SEN12_IGARSS23",
+     "stars": 39,
+     "pushed": "2024-01-11",
+     "archived": false,
+     "lang": "Python",
+     "desc": "A CNN Regression Model to Estimate Buildings Height Maps Using Sentinel-1 SAR and Sentinel-2 MSI Time Series (IGARSS 2023)"
+    },
+    {
+     "repo": "rasmodev/Time-Series-Forecasting---ML-Regression-Project",
+     "stars": 21,
+     "pushed": "2023-12-04",
+     "archived": false,
+     "lang": "Jupyter Notebook",
+     "desc": "This project focuses on time series forecasting to predict store sales for Corporation Favorita, a large Ecuadorian-based grocery retailer. The goal i"
+    },
+    {
+     "repo": "dia2018/What-is-the-Difference-Between-AI-and-Machine-Learning",
+     "stars": 20,
+     "pushed": "2019-04-19",
+     "archived": false,
+     "lang": null,
+     "desc": "Artificial Intelligence and Machine Learning have empowered our lives to a large extent. The number of advancements made in this space has revolutioni"
+    },
+    {
+     "repo": "Mamtapriya/Linear-Regression-of-data-driven-battery",
+     "stars": 12,
+     "pushed": "2022-02-08",
+     "archived": false,
+     "lang": "Jupyter Notebook",
+     "desc": "Machine-learning approach In this work, author has developed data-driven models that accurately predict the cycle life of commercial  lithium iron pho"
+    },
+    {
+     "repo": "Lhagawajaw/11-36-00-PM-Build-ready-to-start-11-36-02-PM-build-image-version-72a309a113b53ef075815b1299536178",
+     "stars": 10,
+     "pushed": "2024-05-16",
+     "archived": false,
+     "lang": null,
+     "desc": "11:36:00 PM: Build ready to start 11:36:02 PM: build-image version: 72a309a113b53ef075815b129953617827965e48 (focal) 11:36:02 PM: build-image tag: v4."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,147 @@
+{
+  "format": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "Moving an already-queued item to the front is the semantically correct replacement for the old appendleft-with-duplicates behavior, and the resulting test order is equivalent where it matters (fewest high-scope setups/teardowns).",
+      "quote": "if an item already exists in the deque, the correct thing to do is to move it to the front",
+      "status": "unverified",
+      "check": "Run the full pytest suite plus a before/after comparison of the collected order (--collect-only -q) on several parametrized suites with module/class/package/session scoped params and diff the results."
+    },
+    {
+      "id": "A2",
+      "text": "The author's own understanding of the algorithm is sufficient to change its core data structure without a spec or an order-asserting test.",
+      "quote": "I don't claim to understand how the `reorder_items` algorithm works",
+      "status": "unverified",
+      "check": "Does any existing or new test assert the exact resulting order for a case where an item is re-queued under several argkeys? grep testing/python/fixtures.py for reorder assertions."
+    },
+    {
+      "id": "A3",
+      "text": "Items in the same group are few enough that the per-slice list comprehension over every item sharing a key stays cheap.",
+      "quote": "i for i in scoped_items_by_argkey[slicing_argkey] if i in items",
+      "status": "unverified",
+      "check": "Benchmark reorder_items with e.g. 50k items sharing one session-scoped param and with many distinct keys; compare against the pre-change code."
+    },
+    {
+      "id": "A4",
+      "text": "The regression test would detect a return of the slowdown.",
+      "quote": "result.assert_outcomes(passed=3)",
+      "status": "unverified",
+      "check": "Revert only the fix and run the new test: does it fail quickly, hang, or still pass? Is there a timeout or a bounded-size assertion?"
+    },
+    {
+      "id": "A5",
+      "text": "Nothing outside this file imports the renamed or removed helpers (get_parametrized_fixture_keys, fix_cache_order).",
+      "quote": "get_parametrized_fixture_keys(",
+      "status": "unverified",
+      "check": "grep the repo and popular plugins (pytest-xdist, pytest-django, pytest-order, pytest-randomly) for get_parametrized_fixture_keys and fix_cache_order."
+    },
+    {
+      "id": "A6",
+      "text": "typing.OrderedDict can be imported and used at runtime (including as defaultdict factory and in subscripted annotations) on every Python version pytest supports, and dict insertion order is guaranteed.",
+      "quote": "from typing import OrderedDict",
+      "status": "unverified",
+      "check": "Check the minimum Python in pyproject.toml/tox.ini and run the suite on that interpreter; confirm typing.OrderedDict exists and is instantiable there."
+    },
+    {
+      "id": "A7",
+      "text": "Skipping ignore.add when slicing_argkey is None leaves the loop behavior unchanged for the no-argkey-only case and cannot cause an infinite loop.",
+      "quote": "if slicing_argkey is not None:",
+      "status": "unverified",
+      "check": "Test with items that have no argkeys at the scope plus a mix of keyed items; confirm the outer while terminates and every item ends in items_done exactly once."
+    }
+  ],
+  "attacks": [
+    {
+      "class": "key-assumptions",
+      "assumption": "A1",
+      "quote": "other_scoped_items_by_argkey[argkey].move_to_end(",
+      "attack": "The old code did appendleft and let duplicates accumulate; the new code moves the item to the front of every argkey queue across all HIGH_SCOPES. When an item shares several argkeys, the last move wins, so the relative order of items inside other keys' queues can differ from before. The visible effect is a different test execution order, and possibly more session/module fixture setups and teardowns for some parametrization patterns, with no test pinning it.",
+      "check": "Generate suites with 2-3 overlapping parametrized fixtures at module and session scope; record the order and the number of fixture setups with the old and the new code, and diff them.",
+      "impact": 4,
+      "plausibility": 3
+    },
+    {
+      "class": "key-assumptions",
+      "assumption": "A2",
+      "quote": "I don't claim to understand how the `reorder_items` algorithm works",
+      "attack": "The author states they don't understand the algorithm yet rewrote its queue semantics. The only added test uses three identical items and asserts nothing about order, so a subtle ordering regression (items from one param group split apart, causing extra teardown/setup of expensive module or session fixtures) would pass CI and ship.",
+      "check": "Mutate the new code (e.g. last=True in move_to_end) and run the test suite; if everything still passes, order is untested.",
+      "impact": 4,
+      "plausibility": 4
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A7",
+      "quote": "if slicing_argkey is not None:",
+      "attack": "slicing_argkey is now guarded, whereas the old code called ignore.add(slicing_argkey) unconditionally (so None was added). Together with the new items_done.update(...) replacing the per-item loop, any path where items are neither in no_argkey_items nor matched leaves them dropped from items_done, silently omitting tests from the run rather than failing loudly.",
+      "check": "Property test: for random parametrized item sets, assert set(reorder_items(items)) == set(items) and len equal, at all HIGH_SCOPES.",
+      "impact": 5,
+      "plausibility": 2
+    },
+    {
+      "class": "scale",
+      "assumption": "A3",
+      "quote": "i for i in scoped_items_by_argkey[slicing_argkey] if i in items",
+      "attack": "For each slicing step the list comprehension walks every item registered for that argkey, then the new loop does move_to_end for every argkey of every matching item across all scopes. For N items sharing one session-scoped param this remains O(N) per slice and can still be O(N^2) overall; the fix removes the exponential duplicate growth but not the underlying quadratic work, so very large suites (50k+ items) may still slow collection.",
+      "check": "Time reorder_items for N = 1k, 10k, 50k items sharing one key and with k=1..10 params each; fit the growth curve.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "scale",
+      "assumption": "A4",
+      "quote": "[range(len(params))] * 3",
+      "attack": "The regression test generates only 3 items, so it measures the number of parameters (26) rather than item count. If the slowdown returns it may take minutes or run out of memory instead of failing, with no timeout; conversely it does not cover growth in item count, so a different quadratic pattern would be undetected.",
+      "check": "Revert the fix and run the test with a stopwatch; add pytest-timeout or an assertion on queue sizes and see whether it fails cleanly.",
+      "impact": 3,
+      "plausibility": 4
+    },
+    {
+      "class": "abuse",
+      "assumption": "A3",
+      "quote": "keeps adding the same item to the deque",
+      "attack": "Parametrization comes from test files, including third-party or generated suites. A crafted or merely unlucky parametrization (many high-scope params, as in the issue's pattern) could still drive reorder_items to excessive CPU or memory in CI, i.e. a collection-time denial of service. The fix is validated against exactly one pattern.",
+      "check": "Fuzz parametrization shapes (varying number of params, scopes, and values per param) and record collection time and peak memory against a fixed budget.",
+      "impact": 3,
+      "plausibility": 2
+    },
+    {
+      "class": "dependency",
+      "assumption": "A5",
+      "quote": "get_parametrized_fixture_keys(",
+      "attack": "The helper get_parametrized_fixture_keys is renamed to get_parametrized_fixture_argkeys and fix_cache_order is deleted outright. Plugins that reorder tests or reuse these internals (they are importable from _pytest.fixtures) will raise ImportError/AttributeError on upgrade, and the changelog only mentions a bugfix.",
+      "check": "grep GitHub/PyPI plugin sources for the old names; run the test suites of pytest-xdist and pytest-randomly against this branch.",
+      "impact": 3,
+      "plausibility": 2
+    },
+    {
+      "class": "dependency",
+      "assumption": "A6",
+      "quote": "from typing import OrderedDict",
+      "attack": "typing.OrderedDict is a deprecated alias that behaves differently across Python versions, and the code relies on it at runtime in defaultdict(OrderedDict) and in subscripted annotations. On the oldest supported interpreter, or if the alias is removed in a future release, import or instantiation could fail at pytest startup.",
+      "check": "Run python -c 'from typing import OrderedDict; OrderedDict()' on the minimum supported Python and check the CI matrix includes it.",
+      "impact": 4,
+      "plausibility": 1
+    },
+    {
+      "class": "reversibility",
+      "assumption": "A1",
+      "quote": "OrderedSet = Dict[_V, None]",
+      "attack": "The PR mixes a cleanup commit (renames, moved comments, type alias changes) with the functional fix in one diff. If the ordering change turns out wrong, reverting the fix means reverting the renames and signature changes too, and users who already adapted to the new execution order cannot be rolled back silently.",
+      "check": "Check whether the two commits can be reverted independently (git revert of the second commit alone) and run the suite afterwards.",
+      "impact": 2,
+      "plausibility": 3
+    }
+  ],
+  "skipped_classes": [],
+  "schema": "clarent.redteam/1"
+}

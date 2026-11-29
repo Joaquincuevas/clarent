@@ -1,0 +1,120 @@
+{
+  "schema": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "The 'close' event is always emitted on the request, so the per-request socket error listener is always removed and never accumulates on a reused keep-alive socket.",
+      "quote": "req.once('close', removeSocketErrorListener);",
+      "status": "unverified",
+      "check": "With a real http.Agent({keepAlive:true}) and real server, run 1000 requests, including aborted, timed-out and unconsumed-response ones, then print socket.listenerCount('error') on the reused socket."
+    },
+    {
+      "id": "A2",
+      "text": "After the first socket error the listener is removed, and something else (Node's own http client or agent listener) still handles any later 'error' on the same socket before 'close'. Otherwise a second error is an unhandled 'error' event.",
+      "quote": "if (!req.destroyed) {",
+      "status": "unverified",
+      "check": "Using a real socket, emit two errors back to back (e.g. socket.emit('error', e1); socket.emit('error', e2)) after the 'socket' event and see whether the process throws an uncaught exception."
+    },
+    {
+      "id": "A3",
+      "text": "The tests exercise real Node http sockets and request objects, so they prove the leak is fixed and the rejection works in production.",
+      "quote": "Confirms socket error listeners are removed after each keep-alive request",
+      "status": "contradicted",
+      "check": "Add an integration test with a real server, http.Agent({keepAlive:true}) and real socket destruction, and compare listener counts.",
+      "evidence": [
+        {
+          "ref": "change.diff:45",
+          "observation": "The socket under test is a plain EventEmitter, not a net.Socket."
+        },
+        {
+          "ref": "change.diff:49",
+          "observation": "The request is a hand-written MockRequest returned by a fake transport, so no real Node http request or agent is exercised."
+        }
+      ]
+    },
+    {
+      "id": "A4",
+      "text": "The request object returned by the transport always has a 'destroyed' property and a destroy(err) method that emits 'error' and 'close'. This is true for the mocks, but unproven for follow-redirects wrappers or custom transports.",
+      "quote": "req.destroy(err);",
+      "status": "unverified",
+      "check": "Run the new socket path with maxRedirects > 0 (follow-redirects wrapper) and with a custom transport lacking 'destroyed', and check that the error still rejects."
+    },
+    {
+      "id": "A5",
+      "text": "Rejecting on socket errors is safe for callers, including non-idempotent requests that were already partly written, and does not produce duplicate rejections alongside the existing timeout and abort paths.",
+      "quote": "so requests reject.",
+      "status": "unverified",
+      "check": "Grep lib/adapters/http.js for other req.on('error') / abort / timeout handlers and test a socket error arriving after a timeout or abort to confirm a single settle."
+    }
+  ],
+  "attacks": [
+    {
+      "class": "key-assumptions",
+      "assumption": "A3",
+      "quote": "Direct behavioral validation passed locally",
+      "attack": "The validation claim rests on mock transports and EventEmitter sockets. If Node's http client already attaches its own socket 'error' listener and routes the error to req on real sockets, the fix is redundant there and the tests would still pass. If it behaves differently from the mock, the tests pass while the real leak or hang persists. The merged change is therefore not demonstrated against the real condition behind the issue.",
+      "check": "Reproduce issue #10558 with a real server that resets the socket mid-request on a keep-alive Agent, before and after the patch, on the supported Node versions.",
+      "impact": 4,
+      "plausibility": 3
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A2",
+      "quote": "if (!req.destroyed) {",
+      "attack": "The handler removes itself on the first error, then destroys the request. If a second error (e.g. EPIPE then ECONNRESET) is emitted on the socket before 'close', and no other listener exists, Node throws an unhandled 'error' event and can crash the process. The change meant to prevent unhandled socket errors then reintroduces them for follow-up errors.",
+      "check": "Emit two consecutive errors on a socket with only this listener attached and observe whether an uncaught exception is thrown.",
+      "impact": 4,
+      "plausibility": 2
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A5",
+      "quote": "setTimeoutAsync(200).then(() => {",
+      "attack": "The regression test relies on a 200 ms race and on setImmediate ordering. On a loaded CI runner the race can lose and report 'socket error did not reject the request', so the test flakes. The listener-cleanup test also relies on setTimeoutAsync(0) to let 'close' run, which depends on timer ordering.",
+      "check": "Run the two new tests 200 times under CPU stress (e.g. parallel jobs) and count failures.",
+      "impact": 2,
+      "plausibility": 3
+    },
+    {
+      "class": "scale",
+      "assumption": "A1",
+      "quote": "req.once('close', removeSocketErrorListener);",
+      "attack": "If 'close' is not emitted for some request outcome (response never consumed, hung or aborted requests on a pooled socket), one listener per request stays on the shared keep-alive socket. Under high request volume this reaches the MaxListeners limit (10) and logs warnings, or leaks memory through the closures that capture req and socket.",
+      "check": "Load test 10k sequential and concurrent requests over a small keepAlive Agent, including aborted and timed-out ones, and track listenerCount('error') and heap usage.",
+      "impact": 3,
+      "plausibility": 2
+    },
+    {
+      "class": "dependency",
+      "assumption": "A4",
+      "quote": "req.destroy(err);",
+      "attack": "The adapter now depends on the 'socket' event, req.destroyed and destroy(err) semantics. With the follow-redirects wrapper used when maxRedirects is not 0, or with a custom transport, the wrapper may not expose 'destroyed' or the same destroy behaviour. The handler would then throw inside a socket event callback or fail to reject. The tests only cover maxRedirects: 0.",
+      "check": "Run the socket-error scenario with the default maxRedirects (follow-redirects) and with a transport lacking 'destroyed'.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "reversibility",
+      "assumption": "A5",
+      "quote": "so requests reject.",
+      "attack": "Socket errors that previously left the request hanging or erroring outside the promise chain now reject. Callers with retry logic can re-send a POST whose body was partly written (the test itself uses POST with EPIPE), duplicating side effects. There is no flag to opt out, and reverting after release restores the hanging behaviour.",
+      "check": "Review downstream retry code (e.g. axios-retry) for non-idempotent methods, and test a POST that receives EPIPE after the body is partly written.",
+      "impact": 3,
+      "plausibility": 3
+    }
+  ],
+  "skipped_classes": [
+    {
+      "class": "abuse",
+      "reason": "The change adds no new attacker-controlled input or privilege. The error object comes from Node's own socket, not from user data, and the diff exposes no new surface to craft."
+    }
+  ]
+}

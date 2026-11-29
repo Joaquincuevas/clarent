@@ -1,0 +1,93 @@
+{
+  "schema": "clarent.aar/1",
+  "event": {
+    "id": "E",
+    "title": "Versión 2.4 de un servicio de búsqueda (EJEMPLO SINTÉTICO)",
+    "kind": "release"
+  },
+  "expectations": [
+    {
+      "id": "X1",
+      "text": "p95 bajo 300 ms",
+      "source": "ADR-7",
+      "metric": {
+        "name": "p95",
+        "op": "<",
+        "value": 300
+      }
+    },
+    {
+      "id": "X2",
+      "text": "tasa de error de a lo más 1%",
+      "source": "ADR-7",
+      "metric": {
+        "name": "err",
+        "op": "<=",
+        "value": 1.0
+      }
+    }
+  ],
+  "observations": [
+    {
+      "id": "O1",
+      "text": "p95 410 ms",
+      "metric": "p95",
+      "value": 410,
+      "source": {
+        "kind": "manual",
+        "ref": "grafana"
+      }
+    },
+    {
+      "id": "O2",
+      "text": "tasa de error 0,5%",
+      "metric": "err",
+      "value": 0.5,
+      "source": {
+        "kind": "manual",
+        "ref": "grafana"
+      }
+    }
+  ],
+  "differences": [
+    {
+      "id": "D1",
+      "expectation": "X1",
+      "observations": [
+        "O1"
+      ],
+      "text": "p95 sobre el presupuesto",
+      "cause": {
+        "category": "plan",
+        "text": "sin caché en la búsqueda",
+        "evidence": [
+          "grafana"
+        ]
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "kind": "improve",
+      "differences": [
+        "D1"
+      ],
+      "text": "agregar caché",
+      "owner": "search team",
+      "due": "2026-04-01",
+      "verification": "p95 < 300 en la prueba de carga"
+    },
+    {
+      "id": "A2",
+      "kind": "sustain",
+      "differences": [],
+      "text": "rollback por flag",
+      "owner": "sre",
+      "due": "2026-04-01",
+      "verification": "simulacro de rollback"
+    }
+  ],
+  "people": [],
+  "timeline": []
+}

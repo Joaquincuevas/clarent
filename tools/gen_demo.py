@@ -22,6 +22,11 @@ DEMOS = {
     "triz-analyze.md": (["triz-matrix", "analyze", "methods/triz-matrix/examples/search-api.json"], 0),
     "redteam-check.md": (["redteam", "check", "methods/redteam/examples/design-doc/findings.json"], 0),
     "redteam-pr.md": (["redteam", "check", "methods/redteam/examples/pr/findings.json"], 0),
+    "spc-pytest.md": (["spc", "chart", "--gh-json", "methods/spc/examples/gh-pytest-main-runs.json", "--window", "5"], 0),
+    "intent-lint.txt": (["intent", "lint", "methods/intent/examples/httpx-migration.md"], 0),
+    "rcf-forecast.md": (["rcf", "forecast", "methods/rcf/examples/history.synthetic.json", "--path", "src/parser/x.py",
+                         "--inside", "1"], 0),
+    "aar-axios.md": (["aar", "report", "evals/aar/axios-10576/aar.json"], 0),
     "redteam-rejected.md": (["redteam", "check", "methods/redteam/examples/design-doc/findings.rejected.json"], 1),
 }
 

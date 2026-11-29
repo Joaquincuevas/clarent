@@ -1,0 +1,5 @@
+{
+  "id": "axios-10576",
+  "what": "After Action Review of the axios 1.15.1 keep-alive listener leak, reconstructed by Clarent from the public PR, issue, comments and release dates (every observation cites its URL). It is not the axios team's own review; action I2 is a suggestion of this reconstruction.",
+  "sources": ["https://github.com/axios/axios/pull/10576", "https://github.com/axios/axios/issues/10780", "https://github.com/axios/axios/pull/10788", "https://github.com/axios/axios/pull/10800"]
+}

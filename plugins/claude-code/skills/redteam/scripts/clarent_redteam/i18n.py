@@ -33,6 +33,7 @@ M: dict[str, dict[str, str]] = {
         "init_no_quote": "target {path} has no line of at least {n} characters to use as a placeholder quote",
         # --- parse warnings
         "w_skip_no_reason": "class {name!r} is listed in skipped_classes without a reason: it counts as not covered",
+        "w_auto_id": "{where}: no id, numbered {id}; give each attack an id so it can be referred to",
         # --- rejection reasons (engine)
         "r_quote_missing": "no 'quote': a finding must be anchored to a literal passage of the target",
         "r_quote_short": "the quote has {n} characters; at least {min} are required to anchor a finding",
@@ -121,6 +122,7 @@ M: dict[str, dict[str, str]] = {
         "template_created": "plantilla creada: {path} (edítala y luego ejecuta: validate / check)",
         "init_no_quote": "el objetivo {path} no tiene una línea de al menos {n} caracteres para usar como cita de ejemplo",
         "w_skip_no_reason": "la clase {name!r} está en skipped_classes sin motivo: cuenta como no cubierta",
+        "w_auto_id": "{where}: sin id, se numeró {id}; da un id a cada ataque para poder referirse a él",
         "r_quote_missing": "falta 'quote': un hallazgo debe anclarse a un pasaje literal del objetivo",
         "r_quote_short": "la cita tiene {n} caracteres; se exigen al menos {min} para anclar un hallazgo",
         "r_quote_not_found": "la cita no aparece en el objetivo (se compara literalmente, ignorando solo espacios en blanco)",

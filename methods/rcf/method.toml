@@ -1,0 +1,33 @@
+id = "rcf"
+name = "Reference Class Forecasting"
+version = "0.1.0"
+family = "decision"
+status = "beta"               # spec | beta | stable | reference
+summary = "Answer 'how long will this take?' with the distribution of similar finished work in this repository (outside view first), refuse with fewer than 10 cases, and log forecasts to measure calibration."
+
+[python]
+module = "clarent_rcf"
+
+[surfaces]
+cli = true
+skill = true
+agent = false
+hook = false
+mcp = false
+action = false
+
+# verification: read = opened and read | exists = confirmed to exist | blocked = exists, server blocks scripts | unverified = from memory
+[[sources]]
+title = "Flyvbjerg, From Nobel Prize to Project Management: Getting Risks Right, Project Management Journal 37(3):5-15 (2006). Crossref record matched; the article was not opened"
+url = "https://doi.org/10.1177/875697280603700302"
+verification = "exists"
+
+[[sources]]
+title = "Kahneman & Tversky, Intuitive prediction: biases and corrective procedures, TIMS Studies in Management Science 12:313-327 (1979)"
+citation = "Matching citation in secondary sources (research/catalog.md X06); no Crossref record; not opened"
+verification = "exists"
+
+[novelty]
+checked_on = "2026-11-28"
+status = "exists-but-weak"    # none | exists-but-weak | exists-but-abandoned | well-covered
+evidence = "research/data/github-scan-rcf.json: prompt-level reference-class skills (sethmblack/skill-reference-class-forecasting, 0 stars) and git effort estimators (kimmobrunfeldt/git-hours, 816 stars, hours from commit gaps, not forecasts); none found builds a reference class from a repo's own PRs, refuses small classes and scores calibration"

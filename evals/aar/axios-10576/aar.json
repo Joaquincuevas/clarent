@@ -1,0 +1,398 @@
+{
+  "schema": "clarent.aar/1",
+  "event": {
+    "id": "axios-10576",
+    "title": "axios 1.15.1: keep-alive socket listener leak (reconstructed from public sources by Clarent, not axios's own review)",
+    "kind": "release",
+    "window": {
+      "from": "2026-04-08",
+      "to": "2026-04-24"
+    }
+  },
+  "expectations": [
+    {
+      "id": "X1",
+      "text": "Socket error listeners are removed after each keep-alive request (listener count stays constant)",
+      "source": "https://github.com/axios/axios/pull/10576",
+      "metric": {
+        "name": "listeners_after_5000_requests",
+        "op": "<=",
+        "value": 2
+      }
+    },
+    {
+      "id": "X2",
+      "text": "A socket-only error rejects the request instead of escaping the promise chain",
+      "source": "https://github.com/axios/axios/pull/10576"
+    }
+  ],
+  "observations": [
+    {
+      "id": "O1",
+      "text": "5001 socket error listeners after 5000 sequential POSTs through a keep-alive agent on 1.15.1",
+      "metric": "listeners_after_5000_requests",
+      "value": 5001,
+      "at": "2026-04-21T17:17:08Z",
+      "source": {
+        "kind": "manual",
+        "ref": "https://github.com/axios/axios/issues/10780#issuecomment-4290477736"
+      }
+    },
+    {
+      "id": "O2",
+      "text": "The PR's listener test drives a mocked EventEmitter socket, not a real https.Agent under concurrency",
+      "at": "2026-04-08T20:03:30Z",
+      "source": {
+        "kind": "manual",
+        "ref": "https://github.com/axios/axios/pull/10576/files"
+      }
+    },
+    {
+      "id": "O3",
+      "text": "One request following 11 redirects still exceeds the listener limit on 1.15.2",
+      "at": "2026-04-23T22:47:44Z",
+      "source": {
+        "kind": "manual",
+        "ref": "https://github.com/axios/axios/issues/10780#issuecomment-4308809869"
+      }
+    },
+    {
+      "id": "O4",
+      "text": "Fixed release 22.8 hours after the report, with three users confirming the fix",
+      "at": "2026-04-22T12:58:52Z",
+      "source": {
+        "kind": "manual",
+        "ref": "https://github.com/axios/axios/issues/10780#issuecomment-4296393559"
+      }
+    },
+    {
+      "id": "inc-1",
+      "at": "2026-04-08T20:03:30Z",
+      "text": "PR #10576 merged: per-request socket error listener, removed on request close",
+      "source": {
+        "kind": "incident",
+        "ref": "https://github.com/axios/axios/pull/10576"
+      }
+    },
+    {
+      "id": "inc-started_at",
+      "at": "2026-04-19T17:06:30Z",
+      "text": "incident axios-10780 started",
+      "source": {
+        "kind": "incident",
+        "ref": "axios-10780"
+      }
+    },
+    {
+      "id": "inc-2",
+      "at": "2026-04-19T17:06:30Z",
+      "text": "v1.15.1 released with the change",
+      "source": {
+        "kind": "incident",
+        "ref": "https://github.com/axios/axios/releases/tag/v1.15.1"
+      }
+    },
+    {
+      "id": "inc-detected_at",
+      "at": "2026-04-20T19:02:38Z",
+      "text": "incident axios-10780 detected",
+      "source": {
+        "kind": "incident",
+        "ref": "axios-10780"
+      }
+    },
+    {
+      "id": "inc-3",
+      "at": "2026-04-20T19:02:38Z",
+      "text": "Issue #10780 opened with a reproduction and a root-cause hypothesis",
+      "source": {
+        "kind": "incident",
+        "ref": "https://github.com/axios/axios/issues/10780"
+      }
+    },
+    {
+      "id": "inc-4",
+      "at": "2026-04-21T08:53:13Z",
+      "text": "Second report: V8 out-of-memory after ~3,000-15,000 sequential requests",
+      "source": {
+        "kind": "incident",
+        "ref": "https://github.com/axios/axios/issues/10780#issuecomment-4287191436"
+      }
+    },
+    {
+      "id": "inc-5",
+      "at": "2026-04-21T17:17:08Z",
+      "text": "Maintainer measures 5001 listeners after 5000 sequential POSTs before the fix, 2 after",
+      "source": {
+        "kind": "incident",
+        "ref": "https://github.com/axios/axios/issues/10780#issuecomment-4290477736"
+      }
+    },
+    {
+      "id": "inc-mitigated_at",
+      "at": "2026-04-21T17:25:49Z",
+      "text": "incident axios-10780 mitigated",
+      "source": {
+        "kind": "incident",
+        "ref": "axios-10780"
+      }
+    },
+    {
+      "id": "inc-6",
+      "at": "2026-04-21T17:25:49Z",
+      "text": "PR #10788 merged (fix)",
+      "source": {
+        "kind": "incident",
+        "ref": "https://github.com/axios/axios/pull/10788"
+      }
+    },
+    {
+      "id": "inc-resolved_at",
+      "at": "2026-04-21T17:51:16Z",
+      "text": "incident axios-10780 resolved",
+      "source": {
+        "kind": "incident",
+        "ref": "axios-10780"
+      }
+    },
+    {
+      "id": "inc-7",
+      "at": "2026-04-21T17:51:16Z",
+      "text": "v1.15.2 released",
+      "source": {
+        "kind": "incident",
+        "ref": "https://github.com/axios/axios/releases/tag/v1.15.2"
+      }
+    },
+    {
+      "id": "inc-8",
+      "at": "2026-04-23T22:47:44Z",
+      "text": "Same warning still reported for one request that follows 11 or more redirects",
+      "source": {
+        "kind": "incident",
+        "ref": "https://github.com/axios/axios/issues/10780#issuecomment-4308809869"
+      }
+    },
+    {
+      "id": "inc-9",
+      "at": "2026-04-24T13:47:54Z",
+      "text": "PR #10800 opened for the redirect case",
+      "source": {
+        "kind": "incident",
+        "ref": "https://github.com/axios/axios/pull/10800"
+      }
+    }
+  ],
+  "differences": [
+    {
+      "id": "D1",
+      "expectation": "X1",
+      "observations": [
+        "O1",
+        "O2"
+      ],
+      "text": "Listeners accumulated on reused keep-alive sockets instead of staying constant.",
+      "cause": {
+        "category": "plan",
+        "text": "Cleanup was tied to the request's close event, which can arrive after the agent has handed the socket to the next request; the test could not see this because it used a mocked socket without an agent.",
+        "evidence": [
+          "https://github.com/axios/axios/issues/10780",
+          "https://github.com/axios/axios/pull/10576/files"
+        ]
+      }
+    },
+    {
+      "id": "D2",
+      "expectation": null,
+      "observations": [
+        "O3"
+      ],
+      "text": "A second path (redirect chains) adds a close listener per hop on the same outer request.",
+      "cause": {
+        "category": "plan",
+        "text": "follow-redirects reuses one outer request across hops, and each hop fires a socket event.",
+        "evidence": [
+          "https://github.com/axios/axios/issues/10780#issuecomment-4308809869"
+        ]
+      }
+    },
+    {
+      "id": "D3",
+      "expectation": null,
+      "observations": [
+        "O4"
+      ],
+      "text": "Report to fixed release in under a day.",
+      "no_action": "a strength, kept by S1",
+      "cause": {
+        "category": "execution",
+        "text": "The report already contained a minimal reproduction, the suspected commit and a version range, so no time went to reproducing it.",
+        "evidence": [
+          "https://github.com/axios/axios/issues/10780"
+        ]
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "I1",
+      "kind": "improve",
+      "differences": [
+        "D1"
+      ],
+      "text": "Track the socket's current request and clear the listener on ownership change",
+      "owner": "axios maintainers",
+      "due": "2026-04-21",
+      "verification": "15 concurrent HTTPS requests, maxSockets 1: 2 listeners, no warning (issue comment 4290477736)",
+      "done": true,
+      "verified": true
+    },
+    {
+      "id": "I2",
+      "kind": "improve",
+      "differences": [
+        "D1"
+      ],
+      "text": "Test listener counts against a real keep-alive agent under concurrency, not a mocked socket",
+      "owner": "suggested by this reconstruction; no owner at axios",
+      "due": "2026-05-31",
+      "verification": "a test that fails on 1.15.1 and passes on 1.15.2"
+    },
+    {
+      "id": "I3",
+      "kind": "improve",
+      "differences": [
+        "D2"
+      ],
+      "text": "Remove the per-hop listener for redirect chains",
+      "owner": "axios maintainers",
+      "due": "2026-05-01",
+      "verification": "11 redirects without MaxListenersExceededWarning (PR #10800) — merged 2026-04-24; the redirect reporter had not confirmed in the thread when it was read (2026-11-28)",
+      "done": true
+    },
+    {
+      "id": "S1",
+      "kind": "sustain",
+      "differences": [
+        "D3"
+      ],
+      "text": "A reproduction in the issue body and a same-day patch release",
+      "owner": "axios maintainers",
+      "due": "2026-12-31",
+      "verification": "time from report to fixed release under 24 h on the next regression"
+    }
+  ],
+  "people": [],
+  "timeline": [
+    {
+      "at": "2026-04-08T20:03:30Z",
+      "text": "The PR's listener test drives a mocked EventEmitter socket, not a real https.Agent under concurrency",
+      "ref": "https://github.com/axios/axios/pull/10576/files",
+      "kind": "manual"
+    },
+    {
+      "at": "2026-04-08T20:03:30Z",
+      "text": "PR #10576 merged: per-request socket error listener, removed on request close",
+      "ref": "https://github.com/axios/axios/pull/10576",
+      "kind": "incident"
+    },
+    {
+      "at": "2026-04-19T17:06:30Z",
+      "text": "incident axios-10780 started",
+      "ref": "axios-10780",
+      "kind": "incident"
+    },
+    {
+      "at": "2026-04-19T17:06:30Z",
+      "text": "v1.15.1 released with the change",
+      "ref": "https://github.com/axios/axios/releases/tag/v1.15.1",
+      "kind": "incident"
+    },
+    {
+      "at": "2026-04-20T19:02:38Z",
+      "text": "incident axios-10780 detected",
+      "ref": "axios-10780",
+      "kind": "incident"
+    },
+    {
+      "at": "2026-04-20T19:02:38Z",
+      "text": "Issue #10780 opened with a reproduction and a root-cause hypothesis",
+      "ref": "https://github.com/axios/axios/issues/10780",
+      "kind": "incident"
+    },
+    {
+      "at": "2026-04-21T08:53:13Z",
+      "text": "Second report: V8 out-of-memory after ~3,000-15,000 sequential requests",
+      "ref": "https://github.com/axios/axios/issues/10780#issuecomment-4287191436",
+      "kind": "incident"
+    },
+    {
+      "at": "2026-04-21T17:17:08Z",
+      "text": "5001 socket error listeners after 5000 sequential POSTs through a keep-alive agent on 1.15.1",
+      "ref": "https://github.com/axios/axios/issues/10780#issuecomment-4290477736",
+      "kind": "manual"
+    },
+    {
+      "at": "2026-04-21T17:17:08Z",
+      "text": "Maintainer measures 5001 listeners after 5000 sequential POSTs before the fix, 2 after",
+      "ref": "https://github.com/axios/axios/issues/10780#issuecomment-4290477736",
+      "kind": "incident"
+    },
+    {
+      "at": "2026-04-21T17:25:49Z",
+      "text": "incident axios-10780 mitigated",
+      "ref": "axios-10780",
+      "kind": "incident"
+    },
+    {
+      "at": "2026-04-21T17:25:49Z",
+      "text": "PR #10788 merged (fix)",
+      "ref": "https://github.com/axios/axios/pull/10788",
+      "kind": "incident"
+    },
+    {
+      "at": "2026-04-21T17:51:16Z",
+      "text": "incident axios-10780 resolved",
+      "ref": "axios-10780",
+      "kind": "incident"
+    },
+    {
+      "at": "2026-04-21T17:51:16Z",
+      "text": "v1.15.2 released",
+      "ref": "https://github.com/axios/axios/releases/tag/v1.15.2",
+      "kind": "incident"
+    },
+    {
+      "at": "2026-04-22T12:58:52Z",
+      "text": "Fixed release 22.8 hours after the report, with three users confirming the fix",
+      "ref": "https://github.com/axios/axios/issues/10780#issuecomment-4296393559",
+      "kind": "manual"
+    },
+    {
+      "at": "2026-04-23T22:47:44Z",
+      "text": "One request following 11 redirects still exceeds the listener limit on 1.15.2",
+      "ref": "https://github.com/axios/axios/issues/10780#issuecomment-4308809869",
+      "kind": "manual"
+    },
+    {
+      "at": "2026-04-23T22:47:44Z",
+      "text": "Same warning still reported for one request that follows 11 or more redirects",
+      "ref": "https://github.com/axios/axios/issues/10780#issuecomment-4308809869",
+      "kind": "incident"
+    },
+    {
+      "at": "2026-04-24T13:47:54Z",
+      "text": "PR #10800 opened for the redirect case",
+      "ref": "https://github.com/axios/axios/pull/10800",
+      "kind": "incident"
+    }
+  ],
+  "incident": {
+    "id": "axios-10780",
+    "severity": "SEV-2 (assigned by Clarent for this reconstruction; axios assigned none)",
+    "started_at": "2026-04-19T17:06:30Z",
+    "detected_at": "2026-04-20T19:02:38Z",
+    "mitigated_at": "2026-04-21T17:25:49Z",
+    "resolved_at": "2026-04-21T17:51:16Z"
+  }
+}

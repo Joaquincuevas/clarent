@@ -1,0 +1,36 @@
+{
+  "schema": "clarent.redteam/1",
+  "title": "Red team of the MCP server added in this PR (src/clarent/mcp_server.py)",
+  "root": "../..",
+  "target": {"kind": "design", "files": ["src/clarent/mcp_server.py"]},
+  "assumptions": [
+    {"id": "P1", "text": "Any directory the client sends is a safe place to run a method from.",
+     "quote": "workdir = Path(cwd or os.getcwd())", "status": "unverified",
+     "check": "Call the intent tool with cwd pointing at a repository you did not write and an intent.md whose verification runs a command; see whether anything warns before it runs."},
+    {"id": "P2", "text": "Ten minutes is enough for every method call.",
+     "quote": "TIMEOUT = 600", "status": "unverified",
+     "check": "Time intent verify with a slow test suite as verification, and spc falsealarm with --series 100000."},
+    {"id": "P3", "text": "Building the tool list is cheap enough to do at every server start.",
+     "quote": "help_text = run_method(m.id, [\"--help\"])[\"stdout\"].strip()", "status": "verified",
+     "evidence": [{"ref": "src/clarent/mcp_server.py:46", "observation": "One subprocess per method at startup, seven today; measured under a second in tests/test_mcp.py."}]}
+  ],
+  "attacks": [
+    {"id": "X1", "class": "abuse", "assumption": "P1", "quote": "workdir = Path(cwd or os.getcwd())",
+     "attack": "A prompt-injected agent can call intent verify on a contract it wrote itself, and verify runs every verification command with the shell: the MCP tool becomes a way to run arbitrary commands under a name that sounds like a check.",
+     "impact": 4, "plausibility": 2,
+     "check": "Ask a client to call intent with args [\"verify\", \"x/intent.md\"] where the contract's verification is `touch /tmp/pwned`; confirm it runs, then decide whether the tool needs a confirmation hint."},
+    {"id": "X2", "class": "failure-modes", "assumption": "P2", "quote": "capture_output=True, text=True, encoding=\"utf-8\", timeout=TIMEOUT)",
+     "attack": "A verification command that takes longer than 600 s is reported as exit 124 with no output at all, so the client cannot tell a slow suite from a hang and may retry it.",
+     "impact": 2, "plausibility": 3,
+     "check": "Run intent verify through the tool with `sleep 700` as verification and read what comes back."},
+    {"id": "X3", "class": "scale", "assumption": "P3", "quote": "help_text = run_method(m.id, [\"--help\"])[\"stdout\"].strip()",
+     "attack": "Startup cost grows with one interpreter launch per method; with the ten planned methods on a slow machine or a cold Windows runner, clients with short startup timeouts may give up before the tool list arrives.",
+     "impact": 2, "plausibility": 2,
+     "check": "Time `clarent mcp` until list_tools answers on the Windows CI runner."}
+  ],
+  "skipped_classes": [
+    {"class": "dependency", "reason": "The only dependency is the mcp extra, pinned to >=2,<3 in pyproject.toml; outside this file."},
+    {"class": "reversibility", "reason": "Read-only server with no state; removing it is uninstalling the extra."},
+    {"class": "key-assumptions", "reason": "Covered by P1 to P3 through the other classes."}
+  ]
+}

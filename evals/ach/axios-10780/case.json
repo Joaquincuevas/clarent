@@ -1,0 +1,24 @@
+{
+  "id": "axios-10780",
+  "issue": "https://github.com/axios/axios/issues/10780",
+  "repo": "axios/axios",
+  "number": 10780,
+  "cutoff": "2026-04-20T19:37:32Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/axios/axios/issues/10780",
+  "truth": "The per-request socket 'error' listener added in #10576 is removed only on the request's 'close' event, which can fire after the keep-alive agent has reassigned the socket, so listeners accumulate on pooled sockets.",
+  "kind": "Control case: the reporter already stated the root cause in the issue body.",
+  "fix": [
+    "https://github.com/axios/axios/pull/10788"
+  ],
+  "truth_hypothesis": [
+    "H1",
+    "H2"
+  ],
+  "truth_mapping_note": "H1 is the reporter's close-lag race, the mechanism the fix addressed. H2 (listener never removed on reused sockets) is also accepted: the maintainer later measured 5001 listeners after 5000 sequential requests (comment 4290477736), so the leak was not only transient.",
+  "thread": {
+    "comments_before_cutoff": 0,
+    "comments_to_cause": 0,
+    "hours_to_cause": 0.0
+  }
+}

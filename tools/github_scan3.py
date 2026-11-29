@@ -1,6 +1,6 @@
 """Tercera pasada: consultas CORTAS (1-2 palabras, ver la corrección TRIZ de novelty.md).
 
-Uso: python tools/github_scan3.py OUT.json [a3-hazop|redteam]      (por defecto: a3-hazop)
+Uso: python tools/github_scan3.py OUT.json [a3-hazop|redteam|spc|intent|rcf|aar]      (por defecto: a3-hazop)
      p. ej. research/data/github-scan-a3-hazop.json, research/data/github-scan-redteam.json
 Requiere `gh` autenticado. No envía nada salvo las cadenas de búsqueda.
 """
@@ -21,6 +21,14 @@ QSETS = {
         "devil's advocate", "devils advocate skill", "key assumptions", "assumptions check",
         "premortem", "pre-mortem skill", "ufmcs", "red team handbook", "pr review adversarial",
     ],
+    "spc": ["control chart", "spc", "xmr chart", "shewhart", "western electric", "ci duration", "ci metrics",
+            "flaky rate", "build time regression"],
+    "intent": ["commanders intent", "commander intent", "mission command", "subagent contract", "agent scope",
+               "allowed paths", "subagent guard", "intent drift"],
+    "rcf": ["reference class", "reference class forecasting", "estimate git", "pr cycle time", "forecast git",
+            "estimation history", "lead time forecast"],
+    "aar": ["after action review", "after-action review", "aar", "postmortem", "post-mortem tool",
+            "incident review", "retrospective git", "blameless postmortem"],
 }
 
 

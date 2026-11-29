@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,6 +21,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
+      - name: Optional MCP extra (so tests/test_mcp.py runs the stdio test too)
+        run: python -m pip install "mcp>=2,<3"
       - name: Unit tests (core + every method)
         run: python tools/test_all.py
       - name: Method health (manifest, card, skill, sources)
@@ -32,3 +35,5 @@ jobs:
         run: python tools/gen_demo.py --check
       - name: README.md and README.es.md have the same sections
         run: python tools/check_readmes.py
+      - name: Eval results are up to date
+        run: python evals/run.py --check

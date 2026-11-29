@@ -1,0 +1,224 @@
+{
+  "title": "Exponential serialization slowdown in pydantic>=2.11 after assigning a str to an enum field in a field_validator",
+  "question": "Why does model serialization go from 0.044 s to 183 s for deeply nested, discriminated-union payloads once a field_validator assigns a plain string to an enum-typed field, when coercing it to the enum avoids the slowdown?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "Assigning a raw str to an enum-typed attribute (no validate_assignment) leaves a value of the wrong type. The serializer treats it as an unexpected value and takes a slow fallback path at each nesting level, so the cost compounds."
+    },
+    {
+      "id": "H2",
+      "text": "A model with @model_serializer(mode='wrap') elsewhere in the hierarchy changes how nested models are serialized (e.g. forces inference or fallback). Combined with the type mismatch, this causes repeated re-serialization."
+    },
+    {
+      "id": "H3",
+      "text": "A regression in union / tagged-union serialization in 2.11+: when a member's field has an unexpected type, the serializer retries other union members (up to 17) at every level, giving multiplicative cost across 8 levels of nesting."
+    },
+    {
+      "id": "H4",
+      "text": "The field_validator itself (e.g. info.data access or the validation logic) is slow, and the slowdown is in validation or construction rather than serialization."
+    },
+    {
+      "id": "H5",
+      "text": "The size and shape of the schema and payload (5-level inheritance, depth 8, 17-member unions, 17k JSON lines) is intrinsically slow, independent of the str/enum mismatch."
+    },
+    {
+      "id": "H6",
+      "text": "The cost is building and emitting serialization warnings (PydanticSerializationUnexpectedValue messages) for the mismatched value at every union attempt, not the serialization itself."
+    },
+    {
+      "id": "H7",
+      "catch_all": true,
+      "text": "Something else, e.g. an interaction between StrEnum handling, __future__ annotations or forward-reference schema building, or the FastAPI response path."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "status": "observed",
+      "text": "The reporter says adding an ordinary field_validator that assigns a str to an enum field raised serialization time of a 17k-line entity from 0.044 s to 183.207 s.",
+      "ref": "https://github.com/pydantic/pydantic/issues/12800",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "I",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "status": "observed",
+      "text": "The reporter says that coercing the value with FooType(context_settings['foo']) in the same validator brings the time back to 0.041 s.",
+      "ref": "https://github.com/pydantic/pydantic/issues/12800",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "II",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "status": "observed",
+      "text": "The reporter states that the slowdown happens only if some other model overrides @model_serializer(mode='wrap'). This is a claim in the issue text, and the reporter calls it strange.",
+      "ref": "https://github.com/pydantic/pydantic/issues/12800",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "CC",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "status": "observed",
+      "text": "The issue title attributes the regression to pydantic>=2.11.0b1. The visible body does not show the version-by-version timings.",
+      "ref": "https://github.com/pydantic/pydantic/issues/12800",
+      "credibility": "low",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "CC",
+        "H4": "I",
+        "H5": "I",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "status": "observed",
+      "text": "The reporter describes the setup as 5-level model inheritance, nesting up to 8 levels, a discriminated union of 17 entities, and a payload of 17k JSON lines.",
+      "ref": "https://github.com/pydantic/pydantic/issues/12800",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "CC",
+        "H4": "N",
+        "H5": "C",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "status": "observed",
+      "text": "The reporter states that the MRE, run as pasted with pydantic==2.12.5, takes 5 s as its 'base' serialization time, and that many variables affect it.",
+      "ref": "https://github.com/pydantic/pydantic/issues/12800",
+      "credibility": "medium",
+      "relevance": "low",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "C",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "P1",
+      "status": "proposed",
+      "text": "Run the MRE with the str assignment on pydantic 2.10.x and on 2.11.0b1 / 2.12.5. Expected outcome to rate: fast on 2.10.x and slow on 2.11+.",
+      "ref": null,
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "CC",
+        "H4": "I",
+        "H5": "I",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "P2",
+      "status": "proposed",
+      "text": "Keep the str assignment but remove the @model_serializer(mode='wrap') from the other model in the MRE and time dump. Expected outcome to rate: the slowdown disappears.",
+      "ref": null,
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "II",
+        "H2": "CC",
+        "H3": "C",
+        "H4": "I",
+        "H5": "I",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "P3",
+      "status": "proposed",
+      "text": "Time model_dump / TypeAdapter.dump_python with warnings=False versus warnings=True on the slow case. Expected outcome to rate: time drops sharply with warnings=False.",
+      "ref": null,
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "II",
+        "H5": "II",
+        "H6": "CC",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "P4",
+      "status": "proposed",
+      "text": "Vary nesting depth from 1 to 8 with the 17-member discriminated union and the str assignment, and plot time against depth. Expected outcome to rate: time grows exponentially with depth, while the enum-coerced variant stays flat.",
+      "ref": null,
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "CC",
+        "H4": "II",
+        "H5": "I",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "P5",
+      "status": "proposed",
+      "text": "Time only validation / construction (model_validate with the validator) separately from dump. Expected outcome to rate: validation is fast and only dump is slow.",
+      "ref": null,
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "I",
+        "H6": "C",
+        "H7": "N"
+      }
+    }
+  ]
+}

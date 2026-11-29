@@ -1,0 +1,258 @@
+{
+  "title": "Spurious cyclic-reference / recursion_loop errors on deeply nested acyclic data (pydantic #9545)",
+  "question": "Why does pydantic report a cyclic reference (validation: recursion_loop; serialization: 'Circular reference detected') for deeply nested input that contains no actual cycle?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "A fixed depth cap in the pydantic-core recursion guard is hit by deep nesting and is reported as a cyclic reference. Failure depends on nesting depth (about 256 for validation, about 128 for serialization), not on content."
+    },
+    {
+      "id": "H2",
+      "text": "The recursion guard tracks visited objects by identity (id/address). Reused ids of temporary or interned objects produce false 'already visiting' hits, so failures depend on allocation patterns rather than depth."
+    },
+    {
+      "id": "H3",
+      "text": "A native stack-safety limit (stack headroom check) in the Rust code is mapped to the same cyclic-reference error. The failing depth would vary with platform, build and thread stack size."
+    },
+    {
+      "id": "H4",
+      "text": "Total input size or node count, not depth, triggers the error (for example a counter that accumulates across a large document)."
+    },
+    {
+      "id": "H5",
+      "text": "The failure is specific to schema shape (discriminated unions, forward-ref/definition references, or Optional self-reference) and not to depth in general."
+    },
+    {
+      "id": "H6",
+      "text": "Something else, such as a Python-level or json-parsing effect, a version-specific regression, or an interaction not listed above.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "Reporter says Model.model_validate(json.loads(...)) yields spurious cyclic-reference detections (pydantic 2.7.2, pydantic-core 2.18.3, Python 3.12.3).",
+      "ref": "https://github.com/pydantic/pydantic/issues/9545",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "text": "Reporter reproduces on 2.8.2 / core 2.20.1 with a roughly 3.2 MB x.json: 39 validation errors whose location paths are extremely long, repeating Tactic.details / Sequence.elements chains.",
+      "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-2283201455",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "C",
+        "H4": "C",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "text": "Reporter states the model is a simple ADT and the data is freshly deserialized from JSON, so it cannot contain cyclic references.",
+      "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-3448484999",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "I",
+        "H3": "C",
+        "H4": "C",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "text": "A commenter with similar use cases (AST dumps) reports that only the larger inputs trigger the bug.",
+      "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-3449005179",
+      "status": "observed",
+      "credibility": "low",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "C",
+        "H4": "CC",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "text": "A commenter posts a minimal repro: a single self-referencing model A with Optional[A], no unions or discriminators. They report it fails starting at nesting depth 256.",
+      "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-3453366822",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "C",
+        "H4": "I",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "text": "The same commenter reports a discriminated-union model (EventSequence/EventTactic) whose model_dump() hangs at depth 128 (reported on that comment's version).",
+      "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-3453366822",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "N",
+        "H4": "I",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E7",
+      "text": "A maintainer says they could not reproduce on v2.8.2 and asks whether it still occurs. The reporter replies that it does on 2.8.2.",
+      "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-2263837862",
+      "status": "observed",
+      "credibility": "low",
+      "relevance": "low",
+      "ratings": {
+        "H1": "N",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E8",
+      "text": "A commenter reports the depth-256 Optional[A] repro still raises 'Recursion error - cyclic reference detected [type=recursion_loop]' on pydantic 2.14.1 / pydantic-core 2.50.1.",
+      "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-6241789522",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "I",
+        "H3": "C",
+        "H4": "I",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E9",
+      "text": "The same commenter reports the depth-128 discriminated-union model_dump() no longer hangs on 2.14.1. It fails fast with 'ValueError: Circular reference detected (depth exceeded)'.",
+      "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-6241789522",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "I",
+        "H4": "I",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E10",
+      "text": "A commenter reports the bug persists on Python 3.13.7 + pydantic 2.11.9.",
+      "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-3348587909",
+      "status": "observed",
+      "credibility": "low",
+      "relevance": "low",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "C",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "text": "PROPOSED: Sweep depth n (250-260, then 512, 1000) for the Optional[A] repro and record the exact threshold. Repeat in threads with different threading.stack_size values and on another OS/arch. Predicted outcome: the same sharp threshold regardless of stack size and platform.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "II",
+        "H4": "II",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "text": "PROPOSED: Validate a wide, shallow acyclic input (for example a list of 1,000,000 small models, or a tree of depth 10 with millions of nodes). Predicted outcome: validates without error.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "text": "PROPOSED: Run the depth-256 chain with the Optional[A] schema, then with the discriminated-union EventTactic/Event schema, then with a plain list-nesting schema, and compare thresholds. Predicted outcome: all schemas fail at a comparable depth, independent of union or discriminator use.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "text": "PROPOSED: Run the depth-255 and depth-256 validations 1,000 times each in one process, varying gc and allocation pressure. Predicted outcome: results are fully deterministic (255 always passes, 256 always fails).",
+      "status": "proposed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "II",
+        "H3": "C",
+        "H4": "C",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "text": "PROPOSED: Read pydantic-core's recursion guard (src/recursion_guard.rs and its callers) and check for an explicit depth counter with a constant limit that produces the recursion_loop / 'depth exceeded' errors. Predicted outcome: an explicit constant depth limit exists and matches the observed thresholds.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "II",
+        "H4": "II",
+        "H5": "N",
+        "H6": "N"
+      }
+    }
+  ]
+}

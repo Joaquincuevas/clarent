@@ -1,0 +1,226 @@
+{
+  "title": "asyncio.Server.wait_closed() hangs in 3.12.0a7 after the handler returns without closing the writer",
+  "question": "Why does `await server.wait_closed()` never return on CPython 3.12.0a7 when one client was accepted and its handler returned without closing the writer, although the same code returns on 3.6 through 3.11?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "Intentional 3.12 behavior change: Server.wait_closed() now waits until all accepted connections are closed, so the unclosed writer keeps it pending."
+    },
+    {
+      "id": "H2",
+      "text": "Pure user-code bug: leaking the StreamWriter hangs wait_closed() on any Python version, and the older versions only appeared to work."
+    },
+    {
+      "id": "H3",
+      "text": "Regression in Server connection accounting (e.g. _attach/_detach or waiter wake-up): wait_closed() fails to wake even when no connection is left open."
+    },
+    {
+      "id": "H4",
+      "text": "The hang is specific to Unix-domain servers (start_unix_server) and does not occur for TCP servers."
+    },
+    {
+      "id": "H5",
+      "text": "Transient defect or packaging quirk of the 3.12.0a7 alpha build (Fedora 37 package) that is not present in later 3.12 builds."
+    },
+    {
+      "id": "H6",
+      "text": "Something else not listed above.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "On Python 3.11.3 the reproducer prints 'finished waiting on server to close', so wait_closed() returns.",
+      "ref": "https://github.com/python/cpython/issues/104344",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "II",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "text": "On Python 3.12.0a7 the same reproducer prints output up to 'issued close()' and then hangs; the final print never appears.",
+      "ref": "https://github.com/python/cpython/issues/104344",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "text": "After ^C the traceback shows the task suspended at base_events.py line 384 in wait_closed(), on `await waiter`.",
+      "ref": "https://github.com/python/cpython/issues/104344",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "text": "The reporter says the code works on 3.6, 3.7, 3.8, 3.9, 3.10 and 3.11 but fails on the 3.12 alpha package (Fedora 37, Linux 6.2.12).",
+      "ref": "https://github.com/python/cpython/issues/104344",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "II",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "text": "In the reproducer, the _incoming handler sets an event and returns without closing or otherwise using the writer.",
+      "ref": "https://github.com/python/cpython/issues/104344",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "text": "A commenter reports that closing the writer in _incoming fixes the problem for them.",
+      "ref": "https://github.com/python/cpython/issues/104344#issuecomment-1541897759",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E7",
+      "text": "The reporter states that on 3.6 through 3.11 one can accept a single peer, stop the server, and keep communicating with that peer without closing the writer.",
+      "ref": "https://github.com/python/cpython/issues/104344#issuecomment-1542271038",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "II",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E8",
+      "text": "A commenter notes the docs do not say Server.wait_closed() waits for all writers; the reporter's modified reproducer (holding the writer, then writing after wait_closed) is posted without a reported result.",
+      "ref": "https://github.com/python/cpython/issues/104344#issuecomment-1542330366",
+      "status": "observed",
+      "credibility": "low",
+      "relevance": "low",
+      "ratings": {
+        "H1": "I",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P1",
+      "text": "PROPOSED: On 3.12.0a7, add `writer.close()` in _incoming and rerun the reproducer. Outcome rated: wait_closed() returns.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "II",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P2",
+      "text": "PROPOSED: On 3.12.0a7, run the same handler (writer left open) with asyncio.start_server on TCP localhost instead of a Unix socket. Outcome rated: it also hangs.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P3",
+      "text": "PROPOSED: Run the unchanged reproducer on a newer 3.12 build (later alpha, beta or release) and on 3.11. Outcome rated: still hangs on the newer 3.12 build.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P4",
+      "text": "PROPOSED: On 3.12.0a7, start the server, never connect a client, call close() then await wait_closed(). Outcome rated: returns immediately.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "II",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P5",
+      "text": "PROPOSED: Diff Server.wait_closed/_attach/_detach in Lib/asyncio/base_events.py between 3.11 and 3.12a7 (git log -L or bisect). Outcome rated: wait_closed() now also depends on the count of active connections reaching zero.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "II",
+        "H3": "C",
+        "H4": "I",
+        "H5": "N",
+        "H6": "N"
+      }
+    }
+  ]
+}

@@ -72,7 +72,7 @@ class ParseTests(unittest.TestCase):
             parse(d)
 
     def test_uncited_observed_evidence_warns_and_strict_fails(self):
-        d = base(); d["evidence"][0]["ref"] = ""
+        d = base(); d["evidence"][0]["ref"] = ""; d["evidence"][0]["status"] = "observed"
         self.assertTrue(any("without 'ref'" in w for w in parse(d).warnings))
         with self.assertRaises(ACHError):
             parse(d, strict=True)
@@ -151,6 +151,45 @@ class ScoreTests(unittest.TestCase):
         without = engine.score(parse(base()))
         self.assertEqual([(s.id, s.inconsistency) for s in with_t.scores],
                          [(s.id, s.inconsistency) for s in without.scores])
+
+
+class ContestedTests(unittest.TestCase):
+    def _one_heavy_item(self):
+        d = base()  # E1: high x high (weight 9), A rated II -> inconsistency 18 from a single item
+        return engine.score(parse(d))
+
+    def test_single_item_over_threshold_is_contested_not_refuted(self):
+        a = {s.id: s for s in self._one_heavy_item().scores}["A"]
+        self.assertFalse(a.refuted)
+        self.assertTrue(a.contested)
+
+    def test_contested_is_warned_and_still_a_contender(self):
+        res = self._one_heavy_item()
+        self.assertTrue(any("A passes the refutation threshold on a single item (E1)" in w for w in res.warnings))
+
+    def test_two_items_refute(self):
+        d = base()
+        d["evidence"].append({"id": "E2", "text": "e2", "ref": "y", "ratings": {"A": "I", "B": "N", "O": "N"}})
+        a = {s.id: s for s in engine.score(parse(d)).scores}["A"]
+        self.assertTrue(a.refuted)
+        self.assertFalse(a.contested)
+
+    def test_min_items_is_configurable(self):
+        d = base()
+        d["refute_min_items"] = 1
+        self.assertTrue({s.id: s for s in engine.score(parse(d)).scores}["A"].refuted)
+
+
+class StatusDefaultTests(unittest.TestCase):
+    def test_no_status_and_no_ref_is_proposed(self):
+        d = base()
+        d["evidence"].append({"id": "T9", "text": "t", "ratings": {"A": "CC", "B": "II", "O": "N"}})
+        an = parse(d)
+        self.assertEqual([e.id for e in an.proposed], ["T9"])
+        self.assertTrue(any("T9: no 'status' and no 'ref'" in w for w in an.warnings))
+
+    def test_no_status_with_ref_stays_observed(self):
+        self.assertEqual([e.id for e in parse(base()).observed], ["E1"])
 
 
 class NextTestTests(unittest.TestCase):

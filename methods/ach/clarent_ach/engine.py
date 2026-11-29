@@ -6,8 +6,10 @@ Principles taken from Heuer, *Psychology of Intelligence Analysis* (CIA/CSI, 199
   2. Evidence that treats every hypothesis the same does not discriminate.
   3. Sensitivity is tested: does the conclusion change if a key item is wrong?
   4. The result is a ranking, NOT a probability.
-The numeric weights (I=1, II=2, weight = credibility x relevance, refutation threshold)
-are Clarent's own parametrization; they do not come from Heuer.
+The numeric weights (I=1, II=2, weight = credibility x relevance, refutation threshold, and the rule
+that refuting needs at least `refute_min_items` contradicting items) are Clarent's own parametrization;
+they do not come from Heuer. The last rule was added after the eval in evals/ (v0.2): a single heavy item
+rated against the true cause was enough to "refute" it in 3 of 10 real bugs.
 """
 from __future__ import annotations
 
@@ -30,6 +32,7 @@ class HypothesisScore:
     rank: int
     refuted: bool
     catch_all: bool
+    contested: bool                    # over the threshold, but on a single item: kept alive and flagged
     contradicted_by: tuple[str, ...]   # evidence ids rated I/II, heaviest first
     supported_by: int                  # how many items are C/CC (informational, NOT scored)
 
@@ -55,6 +58,7 @@ class NextTest:
     id: str
     text: str
     contenders_spread: int
+    leaders_spread: int          # spread among the current leaders (0 = it cannot break the tie at the top)
     priority: float
     separates: tuple[str, ...]   # hypotheses the test predicts as "consistent" (C/CC)
     against: tuple[str, ...]     # hypotheses the test predicts as "inconsistent" (I/II)
@@ -109,8 +113,9 @@ def score(an: Analysis) -> Result:
                 text=h.text,
                 inconsistency=totals[h.id],
                 rank=rank_of[totals[h.id]],
-                refuted=totals[h.id] >= an.refute_threshold,
+                refuted=totals[h.id] >= an.refute_threshold and len(contra) >= an.refute_min_items,
                 catch_all=h.catch_all,
+                contested=totals[h.id] >= an.refute_threshold and len(contra) < an.refute_min_items,
                 contradicted_by=tuple(e.id for e in contra),
                 supported_by=sum(1 for e in an.observed if e.value(h.id) > 0),
             )
@@ -150,6 +155,9 @@ def score(an: Analysis) -> Result:
     fragile = any(s.changes_leader for s in sens) and verdict != "no-discrimination"
 
     warnings = list(an.warnings)
+    for s in scores:
+        if s.contested and not s.catch_all:
+            warnings.append(t("w_contested", id=s.id, eid=s.contradicted_by[0]))
     for h in an.hypotheses:
         if h.catch_all and totals[h.id] <= distinct[0]:
             warnings.append(t("w_catch_all_alive", id=h.id))
@@ -161,6 +169,9 @@ def score(an: Analysis) -> Result:
     if all(s.refuted for s in scores if not s.catch_all):
         warnings.append(t("w_all_refuted"))
 
+    tests = next_tests(an, scores, leaders)
+    if len(leaders) > 1 and not any(x.leaders_spread for x in tests):
+        warnings.append(t("w_no_leader_test", ids=", ".join(leaders), a=leaders[0], b=leaders[1]))
     return Result(
         verdict=verdict,
         fragile=fragile,
@@ -169,7 +180,7 @@ def score(an: Analysis) -> Result:
         scores=tuple(scores),
         diagnostics=tuple(diags),
         sensitivity=tuple(sens),
-        next_tests=next_tests(an, scores),
+        next_tests=tests,
         warnings=tuple(warnings),
     )
 
@@ -180,11 +191,14 @@ def _contenders(scores: list[HypothesisScore]) -> list[str]:
     return live if len(live) >= 2 else [s.id for s in spec]
 
 
-def next_tests(an: Analysis, scores: list[HypothesisScore]) -> tuple[NextTest, ...]:
+def next_tests(an: Analysis, scores: list[HypothesisScore], leaders: tuple[str, ...] = ()) -> tuple[NextTest, ...]:
     """Rank proposed tests by how well they separate the hypotheses still alive.
 
     spread = max(rating) - min(rating) among contenders (the test is informative
     whether the outcome is 'yes' or 'no'). priority = spread * weight / cost.
+    Since v0.2 a test that separates the current *leaders* ranks first (sorted by leaders_spread, then
+    priority): when several hypotheses tie at the top, a test that only separates the trailing ones does not
+    change the conclusion (evals/RESULTS.md).
     """
     contenders = _contenders(scores)
     out = []
@@ -193,17 +207,19 @@ def next_tests(an: Analysis, scores: list[HypothesisScore]) -> tuple[NextTest, .
         spread = max(vals.values()) - min(vals.values())
         if spread == 0:
             continue
+        lead = [e.value(h) for h in leaders] if len(leaders) > 1 else []
         out.append(
             NextTest(
                 id=e.id,
                 text=e.text,
                 contenders_spread=spread,
+                leaders_spread=(max(lead) - min(lead)) if lead else 0,
                 priority=round(spread * e.weight / COST_VALUE[e.cost], 3),
                 separates=tuple(h for h, v in vals.items() if v > 0),
                 against=tuple(h for h, v in vals.items() if v < 0),
             )
         )
-    out.sort(key=lambda x: (-x.priority, x.id))
+    out.sort(key=lambda x: (-x.leaders_spread, -x.priority, x.id))
     return tuple(out)
 
 

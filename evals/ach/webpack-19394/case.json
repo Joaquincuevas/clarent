@@ -1,0 +1,24 @@
+{
+  "id": "webpack-19394",
+  "issue": "https://github.com/webpack/webpack/issues/19394",
+  "repo": "webpack/webpack",
+  "number": 19394,
+  "cutoff": "2025-04-07T18:27:34Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/webpack/webpack/issues/19394#issuecomment-2784364602",
+  "truth": "The new 'dead control flow' analysis in webpack's JavaScript parser (added in 5.99.0 by PR #14357) treats reachable code as dead and drops declarations, so identifiers are undefined at runtime.",
+  "kind": "Regression from a new optimisation in the bundler's parser.",
+  "fix": [
+    "https://github.com/webpack/webpack/pull/19398",
+    "https://github.com/webpack/webpack/pull/19403"
+  ],
+  "truth_hypothesis": [
+    "H2"
+  ],
+  "truth_mapping_note": "H2: a new 5.99.0 optimisation removes a declaration while a reference remains; the real one was dead-control-flow pruning in the parser.",
+  "thread": {
+    "comments_before_cutoff": 5,
+    "comments_to_cause": 14,
+    "hours_to_cause": 1.2
+  }
+}

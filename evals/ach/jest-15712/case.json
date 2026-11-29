@@ -1,0 +1,23 @@
+{
+  "id": "jest-15712",
+  "issue": "https://github.com/jestjs/jest/issues/15712",
+  "repo": "jestjs/jest",
+  "number": 15712,
+  "cutoff": "2025-07-01T10:09:34Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/jestjs/jest/issues/15712#issuecomment-3023152221",
+  "truth": "unrs-resolver (used by jest-resolve in Jest 30) does not resolve the runner name 'jest-runner-../../../' (built from a relative runner path) the way Node's require does, so the wrong module is loaded.",
+  "kind": "Behaviour difference in a new third-party resolver.",
+  "fix": [
+    "https://github.com/unrs/unrs-resolver/pull/171"
+  ],
+  "truth_hypothesis": [
+    "H2"
+  ],
+  "truth_mapping_note": "H2: unrs-resolver resolves the generated runner name differently from Node; the fix landed in unrs-resolver.",
+  "thread": {
+    "comments_before_cutoff": 6,
+    "comments_to_cause": 7,
+    "hours_to_cause": 14.5
+  }
+}

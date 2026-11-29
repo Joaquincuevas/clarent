@@ -1,0 +1,1 @@
+ok: the contract is complete (0 warning(s))

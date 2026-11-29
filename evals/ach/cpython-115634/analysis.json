@@ -1,0 +1,289 @@
+{
+  "title": "ProcessPoolExecutor hangs when max_tasks_per_child>1 and a worker restart is needed",
+  "question": "Why does ProcessPoolExecutor(1, max_tasks_per_child=2) hang on the third queued task instead of running it on a replacement worker, on Python 3.11/3.12 Linux?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "After a worker exits at its task limit, the executor manager thread does not start a replacement (process-count or idle-worker accounting skips the respawn), so pending work items are never served."
+    },
+    {
+      "id": "H2",
+      "text": "A replacement worker is spawned, but it hangs or dies silently during spawn bootstrap (for example while re-importing the main module). The manager does not notice, so queued items are never consumed."
+    },
+    {
+      "id": "H3",
+      "text": "The manager thread deadlocks or loses a wakeup when handling the exiting worker's sentinel, so it stops processing the queue whether or not a replacement was started."
+    },
+    {
+      "id": "H4",
+      "text": "The hang is specific to the reporter's environment (WSL2, Ubuntu packaging, or a pre-release build) and is not a general CPython bug."
+    },
+    {
+      "id": "H5",
+      "text": "The hang is user error: the script lacks an `if __name__ == '__main__'` guard, which the spawn start method requires."
+    },
+    {
+      "id": "H6",
+      "text": "Something else, not covered by H1-H5.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "Reporter's script (1 worker, max_tasks_per_child=2, 10 submitted tasks) hangs on fresh Python 3.11 and 3.12 on Linux, including GitHub CI. Ctrl-C shows the main thread in Future.result() and then in shutdown() joining the manager thread.",
+      "ref": "https://github.com/python/cpython/issues/115634",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "text": "Reporter says max_tasks_per_child=1 never hangs and uses a new process per task. Reporter also says there is no hang when max_tasks_per_child is high enough that no restart occurs, and that larger pools only help if no restart is required.",
+      "ref": "https://github.com/python/cpython/issues/115634",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "I",
+        "H2": "I",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "text": "Reporter says interleaving submissions with result checks, and adding timeouts to result(), does not help.",
+      "ref": "https://github.com/python/cpython/issues/115634",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "low",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "text": "On WSL2 with 3.12/3.11/main, the same script printed a traceback through popen_spawn_posix (spawn start method) ending in a RuntimeError about starting a process before bootstrapping finished, followed by BrokenProcessPool. It did not hang.",
+      "ref": "https://github.com/python/cpython/issues/115634#issuecomment-1951425366",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "CC",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "text": "Reporter's output on a self-built 3.11.8 with `python -c` printed the same pid twice (139562) and then hung. This is consistent with the first worker running exactly 2 tasks and then nothing running.",
+      "ref": "https://github.com/python/cpython/issues/115634#issuecomment-1951448221",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "text": "Reporter's colleague gets BrokenProcessPool, not a hang, on bare-metal Linux 3.11.7/3.11.8/3.12.2 and the Docker python 3.12.2 image. Another commenter could not reproduce the hang on WSL2 Ubuntu 20.04.",
+      "ref": "https://github.com/python/cpython/issues/115634#issuecomment-1951448221",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E7",
+      "text": "In Docker (python:3.11.8, 3.12.2, 3.13.0a4), running broken.py as a script gives BrokenProcessPool. Running the same code via `python3 -c` prints '4' twice and then hangs until timeout kills it. Python 3.10 fails with a TypeError because the keyword argument does not exist there.",
+      "ref": "https://github.com/python/cpython/issues/115634#issuecomment-1951465315",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "I",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E8",
+      "text": "With an `if __name__ == '__main__'` guard, hanging occurs for both script and inlined forms. A minimal variant using `exe.submit(print, i)` for 10 tasks also reproduces, and a second commenter confirmed it.",
+      "ref": "https://github.com/python/cpython/issues/115634#issuecomment-1951472102",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E9",
+      "text": "Confirmation that with the `__name__` guard both the script and inline forms hang.",
+      "ref": "https://github.com/python/cpython/issues/115634#issuecomment-1951473368",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E10",
+      "text": "The original WSL2 Ubuntu Python was 3.11.0rc1 (pre-release). The hang was still reproduced on release builds (3.11.8, 3.12.2) and on the 3.11.7/3.12.1 deadsnakes builds.",
+      "ref": "https://github.com/python/cpython/issues/115634#issuecomment-1951448221",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "I",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E11",
+      "text": "Docker (via podman emulation) python:3.11.8 running the unguarded script gave BrokenProcessPool, so the unguarded-script failure mode occurs outside WSL2.",
+      "ref": "https://github.com/python/cpython/issues/115634#issuecomment-1951452458",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "I",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "text": "PROPOSED: Run the guarded repro with multiprocessing.log_to_stderr(logging.DEBUG), and when it hangs run `ps --ppid <main pid>`. Outcome rated: no live pool worker child exists after the first worker exits.",
+      "ref": "proposed: guarded repro + log_to_stderr(DEBUG) + ps at hang",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "II",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "text": "PROPOSED: Run the guarded repro with 2 and 3 submitted tasks (max_tasks_per_child=2, 1 worker). Outcome rated: 2 tasks complete, 3 tasks hang on the third result, so the first restart is the failure point.",
+      "ref": "proposed: guarded repro with submit counts 2 and 3",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "text": "PROPOSED: Run the guarded repro with an explicit mp_context=multiprocessing.get_context('forkserver'). Outcome rated: it still hangs, so the problem is not specific to the spawn bootstrap path.",
+      "ref": "proposed: ProcessPoolExecutor(1, max_tasks_per_child=2, mp_context=get_context('forkserver'))",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "I",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "text": "PROPOSED: Run the guarded repro on native bare-metal Linux and on macOS (spawn default), outside WSL2 and Docker. Outcome rated: it still hangs.",
+      "ref": "proposed: guarded repro on bare-metal Linux and macOS",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "text": "PROPOSED: At the hang, dump thread stacks with py-spy or faulthandler.dump_traceback_later. Outcome rated: the manager thread is idle in connection.wait with items still pending, not blocked on a lock.",
+      "ref": "proposed: py-spy dump --pid <main pid> at hang",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "II",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+id = "aar"
+name = "After Action Review"
+version = "0.1.0"
+family = "military"
+status = "beta"               # spec | beta | stable | reference
+summary = "Review a release, migration, incident or sprint with the four AAR questions: computed verdicts for measurable expectations, a timeline from git, CI and incidents, and no cause or action left without evidence, owner or check."
+
+[python]
+module = "clarent_aar"
+
+[surfaces]
+cli = true
+skill = true
+agent = false
+hook = false
+mcp = false
+action = false
+
+# verification: read = opened and read | exists = confirmed to exist | blocked = exists, server blocks scripts | unverified = from memory
+[[sources]]
+title = "TC 25-20, A Leader's Guide to After-Action Reviews (Department of the Army, 30 Sep 1993): chapter 1 (definition, 'An AAR is not a critique'), Figure 1-2 AAR Format, Figure 4-1 Sequence for Conducting AARs"
+url = "http://www.victoryprinciples.com/wp-content/uploads/2009/07/tc-25-20-ldrs-guide-aars.pdf"
+verification = "read"
+
+[[sources]]
+title = "Morrison & Meliza, Foundations of the After Action Review Process (ARI, 1999)"
+citation = "Cited in research/catalog.md; only its existence was confirmed; not opened"
+verification = "exists"
+
+[novelty]
+checked_on = "2026-11-28"
+status = "exists-but-weak"    # none | exists-but-weak | exists-but-abandoned | well-covered
+evidence = "research/data/github-scan-aar.json: coopersimson96/aar-loop (125 stars, AAR of an AI session), Ultra-Smashed/reflexion-skill (9, the four questions as a prompt), smartsmiledev/PostmortemForge (23, timeline from exported evidence). READMEs not read in full; none found computes verdicts for measurable expectations or refuses causes and actions without evidence, owner or verification"

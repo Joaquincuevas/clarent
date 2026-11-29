@@ -1,0 +1,62 @@
+site_name: Clarent
+site_description: Classic decision and engineering methods as tools that compute, not prompts that sound smart.
+site_url: https://joaquincuevas.github.io/clarent/
+repo_url: https://github.com/Joaquincuevas/clarent
+repo_name: Joaquincuevas/clarent
+edit_uri: edit/main/docs/
+docs_dir: docs
+exclude_docs: |
+  demo/*.py
+  demo/*.cast
+  redteam/*.json
+  requirements.txt
+not_in_nav: |
+  demo/*
+theme:
+  name: material
+  features: [navigation.sections, navigation.top, content.code.copy, search.highlight]
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: {icon: material/brightness-7, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: {icon: material/brightness-4, name: Light mode}
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: es
+          name: Español
+          build: true
+          nav_translations:
+            Home: Inicio
+            Quick start: Guía rápida
+            Methods: Métodos
+            Integrations: Integraciones
+            Evaluation: Evaluación
+            GitHub Action: GitHub Action
+            Hooks: Hooks
+markdown_extensions: [admonition, tables, toc, pymdownx.superfences, pymdownx.details]
+nav:
+  - Home: index.md
+  - Quick start: quickstart.md
+  - Evaluation: eval.md
+  - Methods:
+      - ach: methods/ach.md
+      - redteam: methods/redteam.md
+      - spc: methods/spc.md
+      - intent: methods/intent.md
+      - rcf: methods/rcf.md
+      - aar: methods/aar.md
+      - triz-matrix: methods/triz-matrix.md
+  - Integrations:
+      - MCP server: integrations/mcp.md
+      - GitHub Action: integrations/github-action.md
+      - Hooks: integrations/hooks.md

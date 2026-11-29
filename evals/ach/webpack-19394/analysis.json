@@ -1,0 +1,193 @@
+{
+  "title": "webpack 5.99.0 regression: runtime ReferenceError ([something] not defined) that 5.98.0 does not show",
+  "question": "What change or condition in webpack 5.99.0 makes the built app throw a ReferenceError at runtime in both dev and prod, when the same app built with 5.98.0 runs correctly?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "A change in 5.99.0 to module concatenation / scope hoisting renames or drops a top-level binding, so the emitted code references an identifier that is never declared.",
+      "catch_all": false
+    },
+    {
+      "id": "H2",
+      "text": "A new 5.99.0 optimization (e.g. export or constant inlining, or changed tree-shaking) removes a declaration while a reference to it is still emitted.",
+      "catch_all": false
+    },
+    {
+      "id": "H3",
+      "text": "A specific third-party library code pattern (a tanstack package was raised in the thread) is mishandled by the 5.99.0 parser or code generation, producing an undeclared reference.",
+      "catch_all": false
+    },
+    {
+      "id": "H4",
+      "text": "The minifier (e.g. terser) mangles or drops a binding, and the 5.99.0 output merely exposes it.",
+      "catch_all": false
+    },
+    {
+      "id": "H5",
+      "text": "A custom plugin, loader or configuration in the affected apps depends on webpack internals that changed in 5.99.0 and produces broken output.",
+      "catch_all": false
+    },
+    {
+      "id": "H6",
+      "text": "Something else (e.g. a changed runtime-requirement or chunk-graph behaviour not covered above).",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "Reporter says downgrading from 5.99.0 to 5.98.0 makes the app work as expected, so 5.99.0 is affected.",
+      "ref": "https://github.com/webpack/webpack/issues/19394",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "C",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "E2",
+      "text": "Reporter says the build completes without errors and the ReferenceError appears only when running the app.",
+      "ref": "https://github.com/webpack/webpack/issues/19394",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "C",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "E3",
+      "text": "Reporter says the behaviour is the same in production and development builds, including the hot-reload setup, and confirms dev and prod mode again after being asked whether it was production-only.",
+      "ref": "https://github.com/webpack/webpack/issues/19394#issuecomment-2784201092",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "C",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "E4",
+      "text": "A second user (sgilberg) says they were investigating the same issue in their own app and reached the same conclusion.",
+      "ref": "https://github.com/webpack/webpack/issues/19394#issuecomment-2784165886",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "I",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "E5",
+      "text": "Reporter lists Node.js v22.14.0 and says the issue occurs on both MacOS and Ubuntu.",
+      "ref": "https://github.com/webpack/webpack/issues/19394",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "low",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "C",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "T1",
+      "text": "Proposed: build with 5.99.0 and optimization.concatenateModules set to false (dev and prod). Rated for the outcome that the ReferenceError still occurs.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "II",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "C",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "T2",
+      "text": "Proposed: git bisect webpack between v5.98.0 and v5.99.0 against the affected app, and inspect the first bad commit. Rated for the outcome that it touches export/constant inlining or tree-shaking code.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "I",
+        "H2": "CC",
+        "H3": "N",
+        "H4": "II",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "text": "Proposed: build a minimal entry that imports only the suspected tanstack package(s) with 5.99.0 and run it. Rated for the outcome that the ReferenceError reproduces.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "CC",
+        "H4": "N",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "text": "Proposed: build the affected app with 5.99.0 using a stripped-down config (no custom plugins or loaders, optimization.minimize false). Rated for the outcome that the ReferenceError still occurs.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "II",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "T5",
+      "text": "Proposed: diff the unminified 5.98.0 and 5.99.0 bundles for the undefined identifier named in the error. Rated for the outcome that its declaration is missing or renamed inside a concatenated module group in the 5.99.0 output.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "N",
+        "H4": "II",
+        "H5": "N",
+        "H6": "I"
+      }
+    }
+  ]
+}

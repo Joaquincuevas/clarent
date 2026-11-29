@@ -1,0 +1,75 @@
+name: Clarent
+description: Deterministic method checks on pull requests — red team findings checked against the diff, and SPC on CI duration.
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  methods:
+    description: Comma-separated methods to run (available today, redteam and spc; gate when it exists).
+    default: redteam,spc
+  redteam-findings:
+    description: Glob of red team findings files committed in the PR.
+    default: .clarent/redteam/*.json
+  redteam-fail-on:
+    description: Fail the job if an accepted attack reaches this severity (S1 to S4), or if a finding is rejected. Empty = never fail.
+    default: ""
+  spc-workflow:
+    description: Workflow file whose run durations are charted.
+    default: ci.yml
+  spc-repo:
+    description: OWNER/REPO whose runs are charted (default the current repository).
+    default: ""
+  spc-branch:
+    description: Branch whose runs form the series.
+    default: main
+  spc-limit:
+    description: How many runs to read.
+    default: "200"
+  spc-rules:
+    description: Detection rules (fewer false alarms than all four; see methods/spc/CARD.md).
+    default: beyond-3sigma,run
+  spc-window:
+    description: Average every K runs (CI durations are skewed).
+    default: "5"
+  spc-baseline:
+    description: Points used for the limits (empty = the engine default, 20).
+    default: ""
+  spc-fail-on-signal:
+    description: "true to fail the job when the CI duration shows a signal."
+    default: "false"
+  comment:
+    description: "true to post (and keep updating) one comment on the pull request."
+    default: "true"
+  pr-number:
+    description: Pull request number (defaults to the triggering pull request).
+    default: ${{ github.event.pull_request.number }}
+  python-version:
+    description: Python used to run Clarent.
+    default: "3.13"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install Clarent from this action's own checkout
+      shell: bash
+      run: python -m pip install --quiet "${{ github.action_path }}"
+    - name: Run the checks
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        INPUT_METHODS: ${{ inputs.methods }}
+        INPUT_REDTEAM_FINDINGS: ${{ inputs.redteam-findings }}
+        INPUT_REDTEAM_FAIL_ON: ${{ inputs.redteam-fail-on }}
+        INPUT_SPC_WORKFLOW: ${{ inputs.spc-workflow }}
+        INPUT_SPC_REPO: ${{ inputs.spc-repo }}
+        INPUT_SPC_BRANCH: ${{ inputs.spc-branch }}
+        INPUT_SPC_LIMIT: ${{ inputs.spc-limit }}
+        INPUT_SPC_RULES: ${{ inputs.spc-rules }}
+        INPUT_SPC_WINDOW: ${{ inputs.spc-window }}
+        INPUT_SPC_BASELINE: ${{ inputs.spc-baseline }}
+        INPUT_SPC_FAIL_ON_SIGNAL: ${{ inputs.spc-fail-on-signal }}
+        INPUT_COMMENT: ${{ inputs.comment }}
+        INPUT_PR_NUMBER: ${{ inputs.pr-number }}
+      run: python "${{ github.action_path }}/tools/action.py"

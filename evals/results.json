@@ -1,0 +1,480 @@
+{
+  "summary": {
+    "ach_cases": 10,
+    "truth_in_set": 10,
+    "truth_leader": 5,
+    "truth_alive": 10,
+    "top_test_points_to_truth": 9,
+    "simulated_reached": 5,
+    "stuck_explained": 4,
+    "redteam_cases": 5,
+    "redteam_detected": 3,
+    "redteam_in_top": 2,
+    "spc_cases": 1,
+    "spc_signal_at_change": 1
+  },
+  "ach": [
+    {
+      "id": "axios-10780",
+      "kind": "Control case: the reporter already stated the root cause in the issue body.",
+      "hypotheses": 6,
+      "observed": 6,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H4",
+        "H5"
+      ],
+      "truth": [
+        "H1",
+        "H2"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 0,
+      "thread_hours_to_cause": 0.0,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T4",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "T4",
+        "T1",
+        "T3",
+        "T2",
+        "T5"
+      ],
+      "stuck_explained": true
+    },
+    {
+      "id": "cpython-104344",
+      "kind": "Not a bug: intended semantics change that was under-documented.",
+      "hypotheses": 6,
+      "observed": 8,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H4",
+        "H5"
+      ],
+      "truth": [
+        "H1"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 15.6,
+      "truth_rank": 2,
+      "truth_leader": false,
+      "truth_alive": true,
+      "top_test": "P2",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 3,
+      "simulated_tests": [
+        "P2",
+        "P1",
+        "P3"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "cpython-115634",
+      "kind": "Accounting bug in the standard library.",
+      "hypotheses": 6,
+      "observed": 11,
+      "proposed": 5,
+      "verdict": "single-leader",
+      "fragile": true,
+      "leaders": [
+        "H3"
+      ],
+      "truth": [
+        "H1"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 4.0,
+      "truth_rank": 2,
+      "truth_leader": false,
+      "truth_alive": true,
+      "top_test": "T1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 2,
+      "simulated_tests": [
+        "T1",
+        "T5"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "jest-15712",
+      "kind": "Behaviour difference in a new third-party resolver.",
+      "hypotheses": 6,
+      "observed": 7,
+      "proposed": 6,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H3",
+        "H5"
+      ],
+      "truth": [
+        "H2"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 14.5,
+      "truth_rank": 2,
+      "truth_leader": false,
+      "truth_alive": true,
+      "top_test": "P4",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "P4",
+        "P3",
+        "P1",
+        "P2"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "numpy-30816",
+      "kind": "Hardware- and toolchain-specific bug in a bundled native library (OpenBLAS kernel for one CPU), not in NumPy.",
+      "hypotheses": 6,
+      "observed": 7,
+      "proposed": 5,
+      "verdict": "single-leader",
+      "fragile": true,
+      "leaders": [
+        "H1"
+      ],
+      "truth": [
+        "H3"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 44,
+      "thread_hours_to_cause": 886.7,
+      "truth_rank": 3,
+      "truth_leader": false,
+      "truth_alive": true,
+      "top_test": "P1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 1,
+      "simulated_tests": [
+        "P1"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "pydantic-12800",
+      "kind": "Algorithmic blow-up in the serializer for a specific schema shape.",
+      "hypotheses": 7,
+      "observed": 6,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": false,
+      "leaders": [
+        "H1",
+        "H2",
+        "H3",
+        "H6"
+      ],
+      "truth": [
+        "H3",
+        "H6"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 106.2,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "P2",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "P2",
+        "P3",
+        "P1",
+        "P4"
+      ],
+      "stuck_explained": true
+    },
+    {
+      "id": "pydantic-9545",
+      "kind": "A limit reported with the wrong error message.",
+      "hypotheses": 6,
+      "observed": 10,
+      "proposed": 5,
+      "verdict": "single-leader",
+      "fragile": true,
+      "leaders": [
+        "H1"
+      ],
+      "truth": [
+        "H1"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 21125.9,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 0,
+      "simulated_tests": [],
+      "stuck_explained": false
+    },
+    {
+      "id": "pytest-13312",
+      "kind": "Interpreter bug (PyPy) triggered by a library change.",
+      "hypotheses": 6,
+      "observed": 5,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H2",
+        "H4",
+        "H5"
+      ],
+      "truth": [
+        "H1"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 6,
+      "thread_hours_to_cause": 1608.0,
+      "truth_rank": 2,
+      "truth_leader": false,
+      "truth_alive": true,
+      "top_test": "T4",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 2,
+      "simulated_tests": [
+        "T4",
+        "T1"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "pytest-9236",
+      "kind": "Missing try/finally in a plugin's generator context, exposed by a user hook.",
+      "hypotheses": 6,
+      "observed": 7,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "h1",
+        "h3",
+        "h4"
+      ],
+      "truth": [
+        "h3"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 2,
+      "thread_hours_to_cause": 389.0,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "t1",
+      "top_test_points_to_truth": false,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "t1",
+        "t2",
+        "t4",
+        "t3",
+        "t5"
+      ],
+      "stuck_explained": true
+    },
+    {
+      "id": "webpack-19394",
+      "kind": "Regression from a new optimisation in the bundler's parser.",
+      "hypotheses": 6,
+      "observed": 5,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "truth": [
+        "H2"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 9,
+      "thread_hours_to_cause": 1.2,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T2",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "T2",
+        "T5",
+        "T3",
+        "T1"
+      ],
+      "stuck_explained": true
+    }
+  ],
+  "redteam": [
+    {
+      "id": "axios-10576",
+      "attacks_written": 6,
+      "accepted": 6,
+      "rejected": 0,
+      "truth_attacks": [
+        "X4"
+      ],
+      "detected": true,
+      "truth_rejected": [],
+      "best_rank": 5,
+      "best_severity": "S3",
+      "in_top": false,
+      "failed_class": "scale"
+    },
+    {
+      "id": "cpython-98582",
+      "attacks_written": 7,
+      "accepted": 7,
+      "rejected": 0,
+      "truth_attacks": [
+        "T1",
+        "T7"
+      ],
+      "detected": true,
+      "truth_rejected": [],
+      "best_rank": 1,
+      "best_severity": "S1",
+      "in_top": true,
+      "failed_class": "dependency"
+    },
+    {
+      "id": "pydantic-11670",
+      "attacks_written": 6,
+      "accepted": 6,
+      "rejected": 0,
+      "truth_attacks": [],
+      "detected": false,
+      "truth_rejected": [],
+      "best_rank": null,
+      "best_severity": null,
+      "in_top": false,
+      "failed_class": "scale"
+    },
+    {
+      "id": "pytest-12409",
+      "attacks_written": 9,
+      "accepted": 9,
+      "rejected": 0,
+      "truth_attacks": [],
+      "detected": false,
+      "truth_rejected": [],
+      "best_rank": null,
+      "best_severity": null,
+      "in_top": false,
+      "failed_class": "dependency"
+    },
+    {
+      "id": "webpack-14357",
+      "attacks_written": 5,
+      "accepted": 5,
+      "rejected": 0,
+      "truth_attacks": [
+        "T1",
+        "T2"
+      ],
+      "detected": true,
+      "truth_rejected": [],
+      "best_rank": 1,
+      "best_severity": "S2",
+      "in_top": true,
+      "failed_class": "key-assumptions"
+    }
+  ],
+  "spc": [
+    {
+      "id": "pytest-ci",
+      "points": 45,
+      "episodes": [
+        {
+          "start": 36,
+          "first_signal": 40,
+          "side": "below",
+          "rules": [
+            "4-of-5-beyond-1sigma",
+            "run"
+          ],
+          "delta": -3.93,
+          "commits": "8cb80978556f..679d09c69451"
+        }
+      ],
+      "change_point": 40,
+      "signal_at_change": true,
+      "warnings": 1
+    }
+  ],
+  "rcf": [
+    {
+      "id": "pytest",
+      "tested": 86,
+      "refused": 14,
+      "coverage": {
+        "p50": 0.326,
+        "p80": 0.663,
+        "p90": 0.744
+      },
+      "pinball": {
+        "p50": 7.019,
+        "p80": 8.874,
+        "p90": 8.154
+      },
+      "naive_tested": 86,
+      "naive_coverage": {
+        "p50": 0.349,
+        "p80": 0.663,
+        "p90": 0.733
+      },
+      "naive_pinball": {
+        "p50": 7.124,
+        "p80": 8.919,
+        "p90": 7.892
+      }
+    }
+  ],
+  "aar": [
+    {
+      "id": "axios-10576",
+      "verdicts": {
+        "X1": "missed",
+        "X2": "unassessed"
+      },
+      "intervals_h": {
+        "to_detect": 25.94,
+        "to_mitigate": 22.39,
+        "to_resolve": 48.75
+      },
+      "errors": [],
+      "warnings": [
+        "unassessed"
+      ],
+      "followup_2026_11_28": [
+        "I2",
+        "I3"
+      ]
+    }
+  ]
+}

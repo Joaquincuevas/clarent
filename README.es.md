@@ -241,6 +241,10 @@ El ranking es juicio del autor, no una medición; las puntuaciones, los criterio
 - Que funcione en agentes distintos de Claude Code. El plugin está validado con `claude plugin validate` y el servidor MCP se prueba con el cliente MCP oficial; Cursor, Codex y otros no se han probado.
 - Que el ranking de métodos sea una medición, ni que sus hallazgos de "no existe un repo equivalente" sean prueba de ausencia: son cotas inferiores obtenidas de búsquedas en GitHub.
 
+## Colaboradores<!-- id: contributors -->
+
+- [mamoun123121314](https://github.com/mamoun123121314): traducción al español del ejemplo de red team sobre un PR ([#15](https://github.com/Joaquincuevas/clarent/pull/15)).
+
 ## Contribuir<!-- id: contributing -->
 
 Un método nuevo es una carpeta, una ficha, un motor, pruebas y un ejemplo. Empieza por [`CONTRIBUTING.md`](CONTRIBUTING.md); `clarent doctor` te dice qué falta.

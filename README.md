@@ -241,6 +241,10 @@ The ranking is the author's judgment, not a measurement; scores, criteria and th
 - That it works in agents other than Claude Code. The plugin is validated with `claude plugin validate` and the MCP server is tested with the official MCP client; Cursor, Codex and others have not been tested.
 - That the ranking of methods is a measurement, or that its "no existing repo" findings are proof of absence: they are lower bounds from GitHub search.
 
+## Contributors<!-- id: contributors -->
+
+- [mamoun123121314](https://github.com/mamoun123121314) — Spanish translation of the red team PR example ([#15](https://github.com/Joaquincuevas/clarent/pull/15)).
+
 ## Contributing<!-- id: contributing -->
 
 A new method is one folder, one card, one engine, tests and an example. Start with [`CONTRIBUTING.md`](CONTRIBUTING.md); `clarent doctor` tells you what is missing.

@@ -1,6 +1,6 @@
 {
   "name": "clarent-methods",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Classic decision and engineering methodologies as executable tools: aar, ach, intent, rcf, redteam, spc, triz-matrix",
   "author": {
     "name": "Clarent contributors"

@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-11-29
+
+### Changed
+
+- GitHub Action renamed from `Clarent` to `Clarent Method Checks` so it can be listed on GitHub Marketplace, which
+  refuses an action name that matches an existing GitHub user or organization (a user named `clarent` exists). The
+  reference does not change: `uses: Joaquincuevas/clarent@v0.2.1`. No change to the methods or the CLI.
+
 ## [0.2.0] - 2026-11-29
 
 Four new methods, an eval on real bugs and PRs, engine fixes that came out of it, and integrations for daily use.
@@ -87,6 +95,7 @@ First public release, published on PyPI as `clarent-methods` (the CLI is still `
 - Standard-library-only runtime: no dependencies, Python >= 3.11.
 - Release workflow publishing to PyPI through Trusted Publishing (OIDC).
 
+[0.2.1]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.1.0

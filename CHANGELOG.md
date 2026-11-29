@@ -31,6 +31,8 @@ Four new methods, an eval on real bugs and PRs, engine fixes that came out of it
 - `clarent hook ach-on-repeat-failure` and `clarent hook aar-on-incident-close`: optional Claude Code hooks.
 - `clarent init`: detects the project and sets up hooks, the MCP server and the action, asking before each change.
 - Documentation site in English and Spanish: <https://joaquincuevas.github.io/clarent/>.
+- Spanish translation of the red team PR example (`methods/redteam/examples/pr/*.es.*`) with a test that pins the
+  same ranking as the English one, by [mamoun123121314](https://github.com/mamoun123121314) (#15, fixes #12). The first outside contribution.
 - CI: `workflow_dispatch`, the MCP extra installed so its stdio test runs, and a docs build.
 
 ### Changed
@@ -40,6 +42,10 @@ Four new methods, an eval on real bugs and PRs, engine fixes that came out of it
   leaders rank first, with a warning when none does. An evidence item with no `status` and no `ref` is treated as
   a proposed test, not an observation.
 - `redteam`: attacks without an `id` are numbered (X1, X2…) with a warning instead of refusing the whole file.
+
+### Contributors
+
+- [mamoun123121314](https://github.com/mamoun123121314) — Spanish red team PR example (#15).
 
 ### Known limits (measured in the eval)
 

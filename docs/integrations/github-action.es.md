@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: Joaquincuevas/clarent@v0.2.0
+      - uses: Joaquincuevas/clarent@v0.2.1
         with:
           methods: redteam,spc
           spc-workflow: ci.yml

@@ -1,0 +1,21 @@
+{
+  "schema": "clarent.incident/1",
+  "id": "axios-10780",
+  "severity": "SEV-2 (assigned by Clarent for this reconstruction; axios assigned none)",
+  "started_at": "2026-04-19T17:06:30Z",
+  "detected_at": "2026-04-20T19:02:38Z",
+  "mitigated_at": "2026-04-21T17:25:49Z",
+  "resolved_at": "2026-04-21T17:51:16Z",
+  "impact": "MaxListenersExceededWarning under concurrent keep-alive requests; heap growth up to OOM at high request volume",
+  "timeline": [
+    {"at": "2026-04-08T20:03:30Z", "text": "PR #10576 merged: per-request socket error listener, removed on request close", "ref": "https://github.com/axios/axios/pull/10576"},
+    {"at": "2026-04-19T17:06:30Z", "text": "v1.15.1 released with the change", "ref": "https://github.com/axios/axios/releases/tag/v1.15.1"},
+    {"at": "2026-04-20T19:02:38Z", "text": "Issue #10780 opened with a reproduction and a root-cause hypothesis", "ref": "https://github.com/axios/axios/issues/10780"},
+    {"at": "2026-04-21T08:53:13Z", "text": "Second report: V8 out-of-memory after ~3,000-15,000 sequential requests", "ref": "https://github.com/axios/axios/issues/10780#issuecomment-4287191436"},
+    {"at": "2026-04-21T17:17:08Z", "text": "Maintainer measures 5001 listeners after 5000 sequential POSTs before the fix, 2 after", "ref": "https://github.com/axios/axios/issues/10780#issuecomment-4290477736"},
+    {"at": "2026-04-21T17:25:49Z", "text": "PR #10788 merged (fix)", "ref": "https://github.com/axios/axios/pull/10788"},
+    {"at": "2026-04-21T17:51:16Z", "text": "v1.15.2 released", "ref": "https://github.com/axios/axios/releases/tag/v1.15.2"},
+    {"at": "2026-04-23T22:47:44Z", "text": "Same warning still reported for one request that follows 11 or more redirects", "ref": "https://github.com/axios/axios/issues/10780#issuecomment-4308809869"},
+    {"at": "2026-04-24T13:47:54Z", "text": "PR #10800 opened for the redirect case", "ref": "https://github.com/axios/axios/pull/10800"}
+  ]
+}

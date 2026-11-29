@@ -454,5 +454,27 @@
         "p90": 7.892
       }
     }
+  ],
+  "aar": [
+    {
+      "id": "axios-10576",
+      "verdicts": {
+        "X1": "missed",
+        "X2": "unassessed"
+      },
+      "intervals_h": {
+        "to_detect": 25.94,
+        "to_mitigate": 22.39,
+        "to_resolve": 48.75
+      },
+      "errors": [],
+      "warnings": [
+        "unassessed"
+      ],
+      "followup_2026_11_28": [
+        "I2",
+        "I3"
+      ]
+    }
   ]
 }

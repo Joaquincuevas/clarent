@@ -26,6 +26,7 @@ DEMOS = {
     "intent-lint.txt": (["intent", "lint", "methods/intent/examples/httpx-migration.md"], 0),
     "rcf-forecast.md": (["rcf", "forecast", "methods/rcf/examples/history.synthetic.json", "--path", "src/parser/x.py",
                          "--inside", "1"], 0),
+    "aar-axios.md": (["aar", "report", "evals/aar/axios-10576/aar.json"], 0),
     "redteam-rejected.md": (["redteam", "check", "methods/redteam/examples/design-doc/findings.rejected.json"], 1),
 }
 

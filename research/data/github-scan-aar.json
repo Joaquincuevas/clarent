@@ -1,0 +1,557 @@
+{
+ "scanned_at": "2026-11-28",
+ "results": {
+  "after action review": {
+   "total_count": 163,
+   "items": [
+    {
+     "repo": "chrisneagu/FTC-Skystone-Dark-Angels-Romania-2020",
+     "stars": 328,
+     "pushed": "2024-04-12",
+     "archived": false,
+     "lang": "Java",
+     "desc": "NOTICE This repository contains the public FTC SDK for the SKYSTONE (2019-2020) competition season. If you are looking for the current season's FTC SD"
+    },
+    {
+     "repo": "Sfedfcv/redesigned-pancake",
+     "stars": 284,
+     "pushed": "2021-05-16",
+     "archived": false,
+     "lang": null,
+     "desc": "Skip to content github / docs Code Issues 80 Pull requests 35 Discussions Actions Projects 2 Security Insights Merge branch 'main' into 1862-Add-Travi"
+    },
+    {
+     "repo": "winnin/farol",
+     "stars": 190,
+     "pushed": "2026-11-04",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Know the risk of merging a pull request, and where it lives. Free, open-source CLI and GitHub Action: after your AI review, farol shows the riskiest f"
+    },
+    {
+     "repo": "jettbrains/-L-",
+     "stars": 176,
+     "pushed": "2021-08-18",
+     "archived": false,
+     "lang": null,
+     "desc": "W3C Strategic Highlights  September 2019  This report was prepared for the September 2019 W3C Advisory Committee Meeting (W3C Member link). See the ac"
+    },
+    {
+     "repo": "coopersimson96/aar-loop",
+     "stars": 125,
+     "pushed": "2026-07-26",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Run an After Action Review after any AI session and write concrete lessons so your agent stops repeating mistakes. A manual Reflexion loop, built on t"
+    },
+    {
+     "repo": "Rastaman4e/-1",
+     "stars": 83,
+     "pushed": "2021-04-16",
+     "archived": false,
+     "lang": null,
+     "desc": "NICEHASH PLATFORM TERMS OF USE AND NICEHASH MINING TERMS OF SERVICE   PLEASE READ THESE NICEHASH PLATFORM TERMS OF USE AND NICEHASH MINING TERMS OF SE"
+    },
+    {
+     "repo": "Aryia-Behroziuan/References",
+     "stars": 79,
+     "pushed": "2022-09-02",
+     "archived": false,
+     "lang": null,
+     "desc": " Poole, Mackworth & Goebel 1998, p. 1.  Russell & Norvig 2003, p. 55.  Definition of AI as the study of intelligent agents: Poole, Mackworth & Goebel "
+    },
+    {
+     "repo": "OCAP2/OCAP",
+     "stars": 69,
+     "pushed": "2026-06-08",
+     "archived": false,
+     "lang": "Python",
+     "desc": "OCAP is an Arma 3 mission recording suite. It consists of a serverside addon and a packaged web server executable that allows for after-action review "
+    }
+   ]
+  },
+  "after-action review": {
+   "total_count": 69,
+   "items": [
+    {
+     "repo": "coopersimson96/aar-loop",
+     "stars": 125,
+     "pushed": "2026-07-26",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Run an After Action Review after any AI session and write concrete lessons so your agent stops repeating mistakes. A manual Reflexion loop, built on t"
+    },
+    {
+     "repo": "OCAP2/OCAP",
+     "stars": 69,
+     "pushed": "2026-06-08",
+     "archived": false,
+     "lang": "Python",
+     "desc": "OCAP is an Arma 3 mission recording suite. It consists of a serverside addon and a packaged web server executable that allows for after-action review "
+    },
+    {
+     "repo": "Ultra-Smashed/reflexion-skill",
+     "stars": 9,
+     "pushed": "2026-11-16",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Claude-Skill für die Nachbesprechung nach jeder Aufgabe: /reflexion stellt die vier Fragen des After Action Review, zieht prüfbare Lektionen, verbesse"
+    },
+    {
+     "repo": "OCAP2/web",
+     "stars": 7,
+     "pushed": "2026-11-27",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "OCAP2 web server for Arma 3 after-action review and mission replay"
+    },
+    {
+     "repo": "zvukoper/Arma2AAR",
+     "stars": 2,
+     "pushed": "2021-05-15",
+     "archived": false,
+     "lang": "SQF",
+     "desc": "Arma2 After Action Review - Recording and Playing your battles."
+    },
+    {
+     "repo": "dfndr13/cloudtak-replay-plugin",
+     "stars": 2,
+     "pushed": "2026-11-24",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "CloudTAK Replay Plugin: record/playback of CoT traffic for training and after-action review. Developed against dfpc-coe/CloudTAK."
+    },
+    {
+     "repo": "DRIVER-EU/after-action-review",
+     "stars": 1,
+     "pushed": "2022-12-08",
+     "archived": false,
+     "lang": "Java",
+     "desc": "The After-Action Review (AAR) tool provides the possibility to collect data after a trial has finished and analyse it. Its main purpose is to facilita"
+    },
+    {
+     "repo": "pontustervehn/After-action-review-Visualization-Prototype",
+     "stars": 1,
+     "pushed": "2020-02-05",
+     "archived": false,
+     "lang": "Processing",
+     "desc": "Written as part of thesis work (Processing/Java)"
+    }
+   ]
+  },
+  "aar": {
+   "total_count": 56251,
+   "items": [
+    {
+     "repo": "davemorrissey/subsampling-scale-image-view",
+     "stars": 8008,
+     "pushed": "2024-04-22",
+     "archived": false,
+     "lang": "Java",
+     "desc": "Android library (AAR). Highly configurable, easily extendable deep zoom view for displaying huge images without loss of detail. Perfect for photo gall"
+    },
+    {
+     "repo": "charles2gan/GDA-android-reversing-Tool",
+     "stars": 4884,
+     "pushed": "2026-04-10",
+     "archived": false,
+     "lang": "Python",
+     "desc": "the fastest and most powerful android decompiler(native tool working without Java VM) for the APK, DEX, ODEX, OAT, JAR, AAR, and CLASS file. which sup"
+    },
+    {
+     "repo": "HujiangTechnology/gradle_plugin_android_aspectjx",
+     "stars": 3948,
+     "pushed": "2021-09-15",
+     "archived": false,
+     "lang": "Groovy",
+     "desc": "A Android gradle plugin that effects AspectJ on Android project and can hook methods in Kotlin, aar and jar file."
+    },
+    {
+     "repo": "kezong/fat-aar-android",
+     "stars": 3284,
+     "pushed": "2024-07-25",
+     "archived": false,
+     "lang": "Groovy",
+     "desc": "A gradle plugin that merge dependencies into the final aar file works with AGP 3.+"
+    },
+    {
+     "repo": "aaron-he-zhu/aaron-marketing-skills",
+     "stars": 3210,
+     "pushed": "2026-11-28",
+     "archived": false,
+     "lang": "Python",
+     "desc": "120 marketing skills as an AI marketing staff — plugin, portable skills, or an 8-bot team across 7 disciplines (narrative, SEO/GEO, social, email, pai"
+    },
+    {
+     "repo": "nic-delhi/AarogyaSetu_Android",
+     "stars": 2903,
+     "pushed": "2024-08-20",
+     "archived": false,
+     "lang": "Java",
+     "desc": "Aarogya Setu Android app native code"
+    },
+    {
+     "repo": "openfans-community-offical/Debian-Pi-Aarch64",
+     "stars": 2567,
+     "pushed": "2026-01-07",
+     "archived": true,
+     "lang": "Shell",
+     "desc": "This is the first 64-bit system in the world to support all Raspberry Pi 64-bit hardware!!! (Include: PI400,4B,3B+,3B,3A+,Zero2W)"
+    },
+    {
+     "repo": "JakeWharton/diffuse",
+     "stars": 2191,
+     "pushed": "2026-11-28",
+     "archived": false,
+     "lang": "Kotlin",
+     "desc": "Diffuse is a tool for diffing APKs, AABs, AARs, and JARs"
+    }
+   ]
+  },
+  "postmortem": {
+   "total_count": 2951,
+   "items": [
+    {
+     "repo": "dastergon/awesome-sre",
+     "stars": 13802,
+     "pushed": "2025-08-28",
+     "archived": false,
+     "lang": null,
+     "desc": "A curated list of Site Reliability and Production Engineering resources."
+    },
+    {
+     "repo": "danluu/post-mortems",
+     "stars": 12758,
+     "pushed": "2026-08-31",
+     "archived": false,
+     "lang": null,
+     "desc": "A collection of postmortems. Sorry for the delay in merging PRs!"
+    },
+    {
+     "repo": "hjacobs/kubernetes-failure-stories",
+     "stars": 6225,
+     "pushed": "2020-08-23",
+     "archived": true,
+     "lang": "HTML",
+     "desc": "Compilation of public failure/horror stories related to Kubernetes"
+    },
+    {
+     "repo": "mohitagw15856/pm-claude-skills",
+     "stars": 1612,
+     "pushed": "2026-11-28",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "1,310 professional Agent Skills for Claude, Claude Duet, ChatGPT, Gemini, Cursor & Codex: PRDs, postmortems, leases, medical bills, payroll checks, mo"
+    },
+    {
+     "repo": "SquadcastHub/awesome-sre-tools",
+     "stars": 1531,
+     "pushed": "2026-10-26",
+     "archived": false,
+     "lang": null,
+     "desc": "A curated list of Site Reliability and Production Engineering Tools"
+    },
+    {
+     "repo": "dastergon/postmortem-templates",
+     "stars": 1460,
+     "pushed": "2023-07-12",
+     "archived": false,
+     "lang": null,
+     "desc": "A collection of postmortem templates"
+    },
+    {
+     "repo": "Hao0321/claude-skill-social-post",
+     "stars": 905,
+     "pushed": "2026-11-23",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "A Claude Code skill by Hao (駱君昊) that learns your Facebook voice and auto-posts to FB / IG / Threads / X with a 14-day content calendar. Mega-viral va"
+    },
+    {
+     "repo": "gaogaotiantian/coredumpy",
+     "stars": 758,
+     "pushed": "2026-01-05",
+     "archived": false,
+     "lang": "Python",
+     "desc": "coredumpy saves your crash site for post-mortem debugging"
+    }
+   ]
+  },
+  "post-mortem tool": {
+   "total_count": 60,
+   "items": [
+    {
+     "repo": "SquadcastHub/awesome-sre-tools",
+     "stars": 1531,
+     "pushed": "2026-10-26",
+     "archived": false,
+     "lang": null,
+     "desc": "A curated list of Site Reliability and Production Engineering Tools"
+    },
+    {
+     "repo": "monnappa22/Limon",
+     "stars": 405,
+     "pushed": "2016-05-20",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Limon is a sandbox developed as a research project written in python, which automatically collects, analyzes, and reports on the run time indicators o"
+    },
+    {
+     "repo": "jrfonseca/drmingw",
+     "stars": 315,
+     "pushed": "2026-11-28",
+     "archived": false,
+     "lang": "C++",
+     "desc": "Postmortem debugging tools for MinGW."
+    },
+    {
+     "repo": "chrisnas/DebuggingExtensions",
+     "stars": 230,
+     "pushed": "2026-05-22",
+     "archived": false,
+     "lang": "C#",
+     "desc": "Host of debugging-related extensions such as post-mortem tools or WinDBG extensions"
+    },
+    {
+     "repo": "mamawai/wtfibought",
+     "stars": 150,
+     "pushed": "2026-11-27",
+     "archived": false,
+     "lang": "Java",
+     "desc": "A live arena where LLM agents trade real market data with virtual money — every thought, tool call, thesis and post-mortem is public. Bring your own m"
+    },
+    {
+     "repo": "adamgreen/CrashDebug",
+     "stars": 134,
+     "pushed": "2022-08-27",
+     "archived": false,
+     "lang": "C++",
+     "desc": "Tool to enable post-mortem debugging of Cortex-M crashes with GDB."
+    },
+    {
+     "repo": "docker-forensics-toolkit/toolkit",
+     "stars": 111,
+     "pushed": "2024-02-18",
+     "archived": false,
+     "lang": "Python",
+     "desc": "A toolkit for the post-mortem examination of Docker containers from forensic HDD copies"
+    },
+    {
+     "repo": "project-thirdeye/thirdeye",
+     "stars": 98,
+     "pushed": "2022-10-17",
+     "archived": true,
+     "lang": "Java",
+     "desc": "ThirdEye is an integrated tool for realtime monitoring of time series and interactive root-cause analysis. It enables anyone inside an organization to"
+    }
+   ]
+  },
+  "incident review": {
+   "total_count": 1046,
+   "items": [
+    {
+     "repo": "wilsonvs/CompTIA-Security-SY0-701",
+     "stars": 482,
+     "pushed": "2026-08-07",
+     "archived": false,
+     "lang": null,
+     "desc": "CompTIA Security+ SY0-701 study guide with exam objectives, quick review, security operations, IAM, GRC, risk, incident response, and exam prep notes."
+    },
+    {
+     "repo": "Sfedfcv/redesigned-pancake",
+     "stars": 284,
+     "pushed": "2021-05-16",
+     "archived": false,
+     "lang": null,
+     "desc": "Skip to content github / docs Code Issues 80 Pull requests 35 Discussions Actions Projects 2 Security Insights Merge branch 'main' into 1862-Add-Travi"
+    },
+    {
+     "repo": "brunnojob/devrescue",
+     "stars": 183,
+     "pushed": "2026-11-23",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Developer friction, diagnosed. Local-first CI log triage, environment checks, reviewed fixes and incident comparison. CLI + GitHub Action + workbench."
+    },
+    {
+     "repo": "Houseofmvps/ultraship",
+     "stars": 124,
+     "pushed": "2026-07-08",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "\"ULTRASHIP\" Claude Code plugin — 39 skills, 33 tools, 11 agents for ship-ready workflows: planning, review, pentesting, safety guardrails, canary moni"
+    },
+    {
+     "repo": "thiientv/godmode",
+     "stars": 102,
+     "pushed": "2026-08-26",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Production-grade Agent Skills for AI coding agents—composable workflows for planning, TDD, debugging, review, UI/UX, releases, incidents, and evals."
+    },
+    {
+     "repo": "adhorn/operational-excellence",
+     "stars": 87,
+     "pushed": "2026-10-12",
+     "archived": false,
+     "lang": null,
+     "desc": "Operational Readiness Review (ORR) template and incident review (postmortem) template. Free branded PDFs at resiliumlabs.com/templates."
+    },
+    {
+     "repo": "ogtamimi/SOC-Analyst-WriteUp-LetsDefend.io",
+     "stars": 42,
+     "pushed": "2026-08-07",
+     "archived": false,
+     "lang": null,
+     "desc": "SOC Analyst Write-Ups for LetsDefend Certification. Detailed incident analysis, investigation steps, logs review, and blue team methodology."
+    },
+    {
+     "repo": "Mario-Kart-Felix/solar-wind-hacker-book",
+     "stars": 24,
+     "pushed": "2022-03-26",
+     "archived": false,
+     "lang": null,
+     "desc": "2020 was a roller coaster of major, world-shaking events. We all couldn't wait for the year to end. But just as 2020 was about to close, it pulled ano"
+    }
+   ]
+  },
+  "retrospective git": {
+   "total_count": 65,
+   "items": [
+    {
+     "repo": "ml-retrospectives/ml-retrospectives.github.io",
+     "stars": 27,
+     "pushed": "2023-04-12",
+     "archived": false,
+     "lang": "CSS",
+     "desc": ""
+    },
+    {
+     "repo": "osoykan-archive/githubline",
+     "stars": 5,
+     "pushed": "2023-04-03",
+     "archived": true,
+     "lang": "Scala",
+     "desc": "Retrospectively looking at your Github contributions"
+    },
+    {
+     "repo": "PedroMarianoAlmeida/github-retrospective-2025",
+     "stars": 4,
+     "pushed": "2025-12-21",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": ""
+    },
+    {
+     "repo": "hinedy/commit-insights",
+     "stars": 2,
+     "pushed": "2026-06-29",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Local-first Git analytics CLI"
+    },
+    {
+     "repo": "jossefaz/git-retrospective",
+     "stars": 1,
+     "pushed": "2024-05-02",
+     "archived": false,
+     "lang": "Python",
+     "desc": "a simple script that will output a commit history for each contributors between two commits"
+    },
+    {
+     "repo": "jcblitz/jcblitz.github.com",
+     "stars": 1,
+     "pushed": "2017-10-24",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "Hosted fun retrospective"
+    },
+    {
+     "repo": "iReflect/iReflect.github.io",
+     "stars": 1,
+     "pushed": "2019-03-05",
+     "archived": false,
+     "lang": "Ruby",
+     "desc": "An opensource Team Feedback and Retrospective Tool."
+    },
+    {
+     "repo": "YuzhuoMa97/RetroSPAgwas.github.io",
+     "stars": 1,
+     "pushed": "2026-11-05",
+     "archived": false,
+     "lang": "HTML",
+     "desc": "GWAS methods based on retrospective saddlepoint approximation (SPA)."
+    }
+   ]
+  },
+  "blameless postmortem": {
+   "total_count": 93,
+   "items": [
+    {
+     "repo": "smartsmiledev/PostmortemForge",
+     "stars": 23,
+     "pushed": "2026-09-04",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Reconstruct an incident timeline from exported evidence and draft a cited postmortem."
+    },
+    {
+     "repo": "rahimahisah17/runit-app",
+     "stars": 2,
+     "pushed": "2026-11-25",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Python app on Azure Container Apps with a GitHub Actions CI/CD pipeline, SLO checks, a git-revert rollback (3m 22s to restore) and a blameless postmor"
+    },
+    {
+     "repo": "NANDAN-CREATOR/incident-postmortem-writer-agent",
+     "stars": 1,
+     "pushed": "2026-08-02",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Day 6 of the 'Agentic AI in Data Engineering' series — a sample incident postmortem writer agent that synthesizes scattered incident material into a s"
+    },
+    {
+     "repo": "akaushal-nexuscmms/rackbinder",
+     "stars": 1,
+     "pushed": "2026-09-07",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "The binder that lives in the rack. Documentation generators for small IT teams and MSPs: VLAN/subnet planner that outputs an addressing standard, blam"
+    },
+    {
+     "repo": "assafkip/kipi-rca",
+     "stars": 1,
+     "pushed": "2026-06-03",
+     "archived": false,
+     "lang": null,
+     "desc": "Root-cause analysis for code, as a Claude Code plugin. Separates surface from structural cause, tags each cause by type, requires evidence-backed veri"
+    },
+    {
+     "repo": "singchia/fupan",
+     "stars": 1,
+     "pushed": "2026-05-15",
+     "archived": false,
+     "lang": "Python",
+     "desc": "事故复盘 Skill — /fupan 触发,agent 主动侦探(自动从 git+CODEOWNERS+历史 postmortem 挖 6 类信号)+ 五段产出(TL;DR/时间线/commit 分类/影响/改进项)+ Blameless / Incident postmortem skill t"
+    },
+    {
+     "repo": "veeryaa/blameless-postmortem",
+     "stars": 0,
+     "pushed": "2026-06-02",
+     "archived": false,
+     "lang": null,
+     "desc": ""
+    },
+    {
+     "repo": "mcpmark-eval-liuhezi/ci-postmortem-drill",
+     "stars": 0,
+     "pushed": "2026-10-21",
+     "archived": false,
+     "lang": null,
+     "desc": "Postmortem training sandbox for blameless-postmortem triage drills"
+    }
+   ]
+  }
+ }
+}

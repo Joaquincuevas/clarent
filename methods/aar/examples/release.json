@@ -1,0 +1,93 @@
+{
+  "schema": "clarent.aar/1",
+  "event": {
+    "id": "E",
+    "title": "Release 2.4 of a search service (SYNTHETIC EXAMPLE)",
+    "kind": "release"
+  },
+  "expectations": [
+    {
+      "id": "X1",
+      "text": "p95 under 300 ms",
+      "source": "ADR-7",
+      "metric": {
+        "name": "p95",
+        "op": "<",
+        "value": 300
+      }
+    },
+    {
+      "id": "X2",
+      "text": "error rate at most 1%",
+      "source": "ADR-7",
+      "metric": {
+        "name": "err",
+        "op": "<=",
+        "value": 1.0
+      }
+    }
+  ],
+  "observations": [
+    {
+      "id": "O1",
+      "text": "p95 410 ms",
+      "metric": "p95",
+      "value": 410,
+      "source": {
+        "kind": "manual",
+        "ref": "grafana"
+      }
+    },
+    {
+      "id": "O2",
+      "text": "error rate 0.5%",
+      "metric": "err",
+      "value": 0.5,
+      "source": {
+        "kind": "manual",
+        "ref": "grafana"
+      }
+    }
+  ],
+  "differences": [
+    {
+      "id": "D1",
+      "expectation": "X1",
+      "observations": [
+        "O1"
+      ],
+      "text": "p95 over budget",
+      "cause": {
+        "category": "plan",
+        "text": "no cache on search",
+        "evidence": [
+          "grafana"
+        ]
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "kind": "improve",
+      "differences": [
+        "D1"
+      ],
+      "text": "add cache",
+      "owner": "search team",
+      "due": "2026-04-01",
+      "verification": "p95 < 300 in the load test"
+    },
+    {
+      "id": "A2",
+      "kind": "sustain",
+      "differences": [],
+      "text": "flag rollback",
+      "owner": "sre",
+      "due": "2026-04-01",
+      "verification": "rollback drill"
+    }
+  ],
+  "people": [],
+  "timeline": []
+}

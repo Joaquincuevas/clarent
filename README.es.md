@@ -192,7 +192,7 @@ Las skills son solo manuales (`disable-model-invocation`), así que no consumen 
 | Catecismo de Heilmeier | `gate` | especificación |
 | Análisis de Árbol de Fallos | `fta` | especificación |
 | HAZOP (palabras guía sobre APIs y flujos de datos) | `hazop` | especificación |
-| Revisión Posterior a la Acción (US Army TC 25-20) | `aar` | especificación |
+| Revisión Posterior a la Acción (US Army TC 25-20) | `aar` | **implementado** (beta) |
 | FMEA, STAMP / STPA | `fmea`, `stpa` | pospuesto a la v2 |
 
 El ranking es juicio del autor, no una medición; las puntuaciones, los criterios y las correcciones hechas en el camino están en [`research/ranking.md`](research/ranking.md). Se catalogaron 63 métodos, cada fuente marcada como `read / exists / blocked / unverified`: [`research/`](research/).
@@ -204,7 +204,7 @@ El ranking es juicio del autor, no una medición; las puntuaciones, los criterio
 - Que todas las fuentes del catálogo estén verificadas. Cada una lleva su nivel de verificación.
 - Que los datos de la matriz TRIZ tengan una cadena de titularidad limpia. Sus licencias y vacíos están escritos en [`DATA_LICENSE.md`](methods/triz-matrix/clarent_triz/data/DATA_LICENSE.md); 29 de sus 1 248 celdas son discutidas entre transcripciones, y puedes aportar tu propia matriz con `--data`.
 - Que las demostraciones sean incidentes reales. Los ejemplos son sintéticos y están rotulados como tales.
-- Que los métodos especificados existan. `spc`, `intent`, `rcf`, `kt`, `gate`, `fta`, `hazop` y `aar` son especificaciones; no se promete nada sobre cuándo estarán disponibles.
+- Que los métodos especificados existan. `kt`, `gate`, `fta` y `hazop` son especificaciones; no se promete nada sobre cuándo estarán disponibles.
 - Que los hallazgos del red team sean correctos. El motor rechaza los hallazgos que no están citados del texto o no están respaldados por evidencia; decidir si un ataque es acertado sigue siendo un juicio. Tres de sus seis clases de ataque (`scale`, `dependency`, `reversibility`) son propias de Clarent y no están en el manual de UFMCS en el que se basa.
 - Que funcione en agentes distintos de Claude Code. El plugin está validado con `claude plugin validate`; Cursor, Codex y otros no se han probado.
 - Que el ranking de métodos sea una medición, ni que sus hallazgos de "no existe un repo equivalente" sean prueba de ausencia: son cotas inferiores obtenidas de búsquedas en GitHub.

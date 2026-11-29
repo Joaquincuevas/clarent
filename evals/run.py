@@ -23,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-for m in ("ach", "redteam", "spc", "rcf"):
+for m in ("ach", "redteam", "spc", "rcf", "aar"):
     sys.path.insert(0, str(REPO / "methods" / m))
 
 from clarent_ach import engine as ach_engine  # noqa: E402
@@ -38,6 +38,9 @@ from clarent_spc.cli import runs_to_series  # noqa: E402
 from clarent_spc.model import aggregate  # noqa: E402
 from clarent_rcf import engine as rcf_engine  # noqa: E402
 from clarent_rcf.model import load as rcf_load  # noqa: E402
+from clarent_aar import cli as aar_cli  # noqa: E402
+from clarent_aar import engine as aar_engine  # noqa: E402
+from clarent_aar.model import load as aar_load  # noqa: E402
 
 INVERT = {"CC": "II", "C": "I", "N": "N", "I": "C", "II": "CC"}
 
@@ -183,9 +186,22 @@ def rcf_case(d: Path) -> dict:
             "naive_tested": len(rows), "naive_coverage": naive_cov, "naive_pinball": naive_pin}
 
 
+def aar_case(d: Path) -> dict:
+    """Review a reconstructed real AAR and report what the engine computed and flagged."""
+    import datetime as dt
+    data = aar_load(str(d / "aar.json"))
+    r = aar_engine.review(data)
+    (HERE / "out").mkdir(exist_ok=True)
+    (HERE / "out" / f"aar-{d.name}.md").write_text(aar_cli.report(data, r), encoding="utf-8")
+    return {"id": d.name, "verdicts": {k: v[0] for k, v in r.verdicts.items()}, "intervals_h": r.intervals,
+            "errors": [i.code for i in r.errors], "warnings": [i.code for i in r.issues if i.level == "warning"],
+            "followup_2026_11_28": [a for a, _ in aar_engine.followup(data, dt.date(2026, 11, 28))]}
+
+
 def _cases(kind: str) -> list[Path]:
     base = HERE / kind
-    need = {"ach": "analysis.json", "redteam": "findings.json", "spc": "runs.json", "rcf": "history.json"}[kind]
+    need = {"ach": "analysis.json", "redteam": "findings.json", "spc": "runs.json", "rcf": "history.json",
+            "aar": "aar.json"}[kind]
     return sorted(p for p in base.iterdir() if (p / need).is_file() and (p / "case.json").is_file())
 
 
@@ -194,6 +210,7 @@ def collect() -> dict:
     rt = [rt_case(d) for d in _cases("redteam")]
     spc = [spc_case(d) for d in _cases("spc")]
     rcf = [rcf_case(d) for d in _cases("rcf")]
+    aar = [aar_case(d) for d in _cases("aar")]
     n = len(ach)
     summary = {
         "ach_cases": n,
@@ -209,7 +226,7 @@ def collect() -> dict:
     }
     summary["spc_cases"] = len(spc)
     summary["spc_signal_at_change"] = sum(r["signal_at_change"] for r in spc)
-    return {"summary": summary, "ach": ach, "redteam": rt, "spc": spc, "rcf": rcf}
+    return {"summary": summary, "ach": ach, "redteam": rt, "spc": spc, "rcf": rcf, "aar": aar}
 
 
 def table(res: dict) -> str:

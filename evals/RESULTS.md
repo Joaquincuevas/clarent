@@ -127,3 +127,13 @@ instead of 80%), most likely because PRs that are still open or were never merge
 history. A first comparison of mine showed the similarity winning; it compared 86 PRs against 100, and the gain
 disappeared once both used the same PRs. What is left of `rcf`: the outside view of the whole history, the refusal
 below 10 cases, and the log/score loop to measure your own calibration.
+
+## aar: the axios 1.15.1 listener leak (reconstructed real case)
+
+[`aar/axios-10576`](aar/axios-10576/): every observation cites the public PR, issue or release it comes from. The
+engine computed the missed expectation (5001 listeners after 5000 requests, against "stays constant"), the
+intervals (25.9 h from release to report, 22.4 h from report to merged fix, 48.8 h to the fixed release), and left
+the "rejects on socket error" expectation unassessed because nobody measured it. The first draft was refused: an
+unplanned strength (a fix within a day) had no cause. `followup` on 2026-11-28 lists one suggested action as
+overdue and one fix marked done whose verification was never confirmed in the thread. This is a check that the
+rules fire on real material, written by me; it says nothing about whether teams learn more with the tool.

@@ -192,7 +192,7 @@ The skills are manual-only (`disable-model-invocation`), so they cost no context
 | Heilmeier Catechism | `gate` | spec |
 | Fault Tree Analysis | `fta` | spec |
 | HAZOP (guide words on APIs and data flows) | `hazop` | spec |
-| After Action Review (US Army TC 25-20) | `aar` | spec |
+| After Action Review (US Army TC 25-20) | `aar` | **implemented** (beta) |
 | FMEA, STAMP / STPA | `fmea`, `stpa` | deferred to v2 |
 
 The ranking is the author's judgment, not a measurement; scores, criteria and the corrections made along the way are in [`research/ranking.md`](research/ranking.md). 63 methods were catalogued, each source marked `read / exists / blocked / unverified`: [`research/`](research/).
@@ -204,7 +204,7 @@ The ranking is the author's judgment, not a measurement; scores, criteria and th
 - That the catalog's sources are all verified. Each one carries its verification level.
 - That the TRIZ matrix data has a clean chain of title. Its licenses and gaps are written down in [`DATA_LICENSE.md`](methods/triz-matrix/clarent_triz/data/DATA_LICENSE.md); 29 of its 1 248 cells are contested between transcriptions, and you can supply your own matrix with `--data`.
 - That the demos are real incidents. The examples are synthetic and labelled so.
-- That the specified methods exist. `spc`, `intent`, `rcf`, `kt`, `gate`, `fta`, `hazop` and `aar` are specifications; nothing is promised about when they ship.
+- That the specified methods exist. `kt`, `gate`, `fta` and `hazop` are specifications; nothing is promised about when they ship.
 - That the red team's findings are correct. The engine rejects findings that are not quoted from the text or not backed by evidence; whether an attack is right is still a judgment. Three of its six attack classes (`scale`, `dependency`, `reversibility`) are Clarent's own and are not in the UFMCS handbook it draws on.
 - That it works in agents other than Claude Code. The plugin is validated with `claude plugin validate`; Cursor, Codex and others have not been tested.
 - That the ranking of methods is a measurement, or that its "no existing repo" findings are proof of absence: they are lower bounds from GitHub search.

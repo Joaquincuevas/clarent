@@ -75,6 +75,27 @@ Condiciones y secuencia en `growth-plan.md` §5: repo público, post con un caso
 
 ---
 
+## Propuesta para v0.3 (tras el eval de v0.2, 2026-11-29)
+
+v0.2.0 salió con `spc`, `intent`, `rcf` y `aar`, el servidor MCP, la GitHub Action, los hooks y `clarent init`. Esta
+propuesta sale de lo que el eval mostró que **no** funcionó ([`evals/RESULTS.md`](../evals/RESULTS.md)); nada está
+implementado. La etiqueta de GitHub es `v3` (no confundir con la fase "v3" de este documento, que apunta a v1.0.0).
+
+1. **Repetir el eval con varianza y comparación con/sin skill** ([#17](https://github.com/Joaquincuevas/clarent/issues/17)).
+   Varias corridas y más de un modelo por caso; una condición sin la skill; medir antes y después de cambiar las
+   skills (`ach`: pedir una prueba donde las líderes predigan lo opuesto; `redteam`: preguntas por caminos calientes y
+   por diferencias entre intérpretes). Motivo: la causa real lideró solo en 5/10 y `redteam` se perdió una lentitud
+   de 1000x y un bug exclusivo de PyPy.
+2. **`rcf` con censura** ([#18](https://github.com/Joaquincuevas/clarent/issues/18)). Incluir PRs abiertos y cerrados sin
+   fusionar como datos censurados y estimar con un método de supervivencia. Motivo: solo el 66% de las duraciones
+   reales quedó bajo el P80; la similitud no aportó nada.
+3. **`spc` con límites robustos y series por job** ([#19](https://github.com/Joaquincuevas/clarent/issues/19)). Motivo:
+   con las cuatro reglas y 20 puntos de base, el ruido puro alarma en el 49% de las series de 50 puntos.
+4. **`kt` como siguiente método, y `gate` en la Action cuando llegue** ([#20](https://github.com/Joaquincuevas/clarent/issues/20)).
+   `kt` alimenta a `ach` con la especificación ES / NO ES; `gate` (#5) queda para contribuidores.
+5. **Medir los hooks y migrar la documentación** ([#21](https://github.com/Joaquincuevas/clarent/issues/21)). Saber si
+   las sugerencias cambian lo que hace el agente; dejar MkDocs Material antes de su fin de vida (5 de mayo de 2027).
+
 ## Puntos de decisión
 
 | Cuándo | Decisión | Insumo |

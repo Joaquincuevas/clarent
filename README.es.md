@@ -185,7 +185,7 @@ Las skills son solo manuales (`disable-model-invocation`), así que no consumen 
 | Análisis de Hipótesis Competidoras (Heuer, CIA) | `ach` | **implementado** (referencia) |
 | Red Teaming (UFMCS) | `redteam` | **implementado** (beta) |
 | Matriz de contradicciones TRIZ (Altshuller) | `triz-matrix` | **implementado** (beta); método adicional, fuera del ranking de los 10 primeros |
-| Control Estadístico de Procesos (Shewhart) en el CI | `spc` | especificación |
+| Control Estadístico de Procesos (Shewhart) en el CI | `spc` | **implementado** (beta) |
 | Intención del Comandante / Mission Command | `intent` | especificación |
 | Pronóstico por clase de referencia | `rcf` | especificación |
 | Kepner-Tregoe ES / NO ES | `kt` | especificación |

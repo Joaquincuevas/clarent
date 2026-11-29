@@ -1,0 +1,43 @@
+id = "spc"
+name = "Statistical Process Control"
+version = "0.1.0"
+family = "lean"
+status = "beta"               # spec | beta | stable | reference
+summary = "Tell a real change in CI duration or failure rate from noise with XmR and p control charts and Western Electric run rules; name the candidate commits."
+
+[python]
+module = "clarent_spc"
+
+[surfaces]
+cli = true
+skill = true
+agent = false
+hook = false
+mcp = false
+action = false
+
+# verification: read = opened and read | exists = confirmed to exist | blocked = exists, server blocks scripts | unverified = from memory
+[[sources]]
+title = "NIST/SEMATECH e-Handbook of Statistical Methods, 6.3.2.2 Individuals Control Charts (moving range, d2 = 1.128, worked flow-rate example)"
+url = "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm"
+verification = "read"
+
+[[sources]]
+title = "NIST/SEMATECH e-Handbook, 6.3.2 What are Variables Control Charts? (WECO rules, 8 consecutive points; 'WECO rules increase false alarms': ARL 371 vs about 91.75, citing Champ and Woodall 1987)"
+url = "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc32.htm"
+verification = "read"
+
+[[sources]]
+title = "Shewhart, Economic Control of Quality of Manufactured Product (1931)"
+citation = "Open Library record, as recorded in research/catalog.md L12; not opened"
+verification = "exists"
+
+[[sources]]
+title = "Western Electric, Statistical Quality Control Handbook (1956)"
+citation = "Cited by secondary sources for the run rules; the manual was not opened. Rules taken from NIST 6.3.2 instead"
+verification = "exists"
+
+[novelty]
+checked_on = "2026-11-28"
+status = "exists-but-weak"    # none | exists-but-weak | exists-but-abandoned | well-covered
+evidence = "See research/data/github-scan-spc.json and CARD.md 'Prior art': general SPC libraries exist (Python, R); none found that reads CI runs from gh, names candidate commits and ships as an agent skill"

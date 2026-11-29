@@ -23,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-for m in ("ach", "redteam"):
+for m in ("ach", "redteam", "spc"):
     sys.path.insert(0, str(REPO / "methods" / m))
 
 from clarent_ach import engine as ach_engine  # noqa: E402
@@ -32,6 +32,10 @@ from clarent_ach.model import parse as ach_parse  # noqa: E402
 from clarent_redteam import engine as rt_engine  # noqa: E402
 from clarent_redteam import render as rt_render  # noqa: E402
 from clarent_redteam.model import parse as rt_parse  # noqa: E402
+from clarent_spc import engine as spc_engine  # noqa: E402
+from clarent_spc import render as spc_render  # noqa: E402
+from clarent_spc.cli import runs_to_series  # noqa: E402
+from clarent_spc.model import aggregate  # noqa: E402
 
 INVERT = {"CC": "II", "C": "I", "N": "N", "I": "C", "II": "CC"}
 
@@ -131,15 +135,39 @@ def rt_case(d: Path) -> dict:
             "failed_class": case["failed_class"]}
 
 
+def spc_case(d: Path) -> dict:
+    """Chart saved CI runs and check whether the first signal falls where an independent change landed."""
+    import datetime as dt
+    case = _load(d / "case.json")
+    runs = _load(d / "runs.json")
+    k = case["options"].get("window", 1)
+    s = aggregate(runs_to_series(runs, case["metric"], d.name), k)
+    res = spc_engine.chart(s, **{o: v for o, v in case["options"].items() if o != "window"})
+    (HERE / "out").mkdir(exist_ok=True)
+    (HERE / "out" / f"spc-{d.name}.md").write_text(spc_render.markdown(s, res), encoding="utf-8")
+    ts = lambda x: dt.datetime.fromisoformat(x.replace("Z", "+00:00"))  # noqa: E731
+    ok = sorted((r for r in runs if r.get("conclusion") == "success" and r.get("status", "completed") == "completed"),
+                key=lambda r: r["startedAt"])
+    merged = ts(case["truth"]["merged_at"])
+    first_after = next(i for i, r in enumerate(ok) if ts(r["startedAt"]) >= merged)
+    point = first_after // k + 1   # the charted point that holds the first run after the change
+    eps = [{"start": e.start, "first_signal": e.first_signal, "side": e.side, "rules": list(e.rules),
+            "delta": round(e.delta, 2), "commits": e.commits} for e in res.episodes]
+    hit = any(e.start <= point <= e.first_signal for e in res.episodes)
+    return {"id": d.name, "points": len(s.points), "episodes": eps, "change_point": point,
+            "signal_at_change": hit, "warnings": len(res.warnings)}
+
+
 def _cases(kind: str) -> list[Path]:
     base = HERE / kind
-    need = "analysis.json" if kind == "ach" else "findings.json"
+    need = {"ach": "analysis.json", "redteam": "findings.json", "spc": "runs.json"}[kind]
     return sorted(p for p in base.iterdir() if (p / need).is_file() and (p / "case.json").is_file())
 
 
 def collect() -> dict:
     ach = [ach_case(d) for d in _cases("ach")]
     rt = [rt_case(d) for d in _cases("redteam")]
+    spc = [spc_case(d) for d in _cases("spc")]
     n = len(ach)
     summary = {
         "ach_cases": n,
@@ -153,7 +181,9 @@ def collect() -> dict:
         "redteam_detected": sum(r["detected"] for r in rt),
         "redteam_in_top": sum(r["in_top"] for r in rt),
     }
-    return {"summary": summary, "ach": ach, "redteam": rt}
+    summary["spc_cases"] = len(spc)
+    summary["spc_signal_at_change"] = sum(r["signal_at_change"] for r in spc)
+    return {"summary": summary, "ach": ach, "redteam": rt, "spc": spc}
 
 
 def table(res: dict) -> str:
@@ -172,6 +202,9 @@ def table(res: dict) -> str:
             continue
         out.append(f"| {r['id']} | {r['attacks_written']} | {r['accepted']} | {y(r['detected'])} | "
                    f"{r['best_rank'] or '—'} | {r['best_severity'] or '—'} | {y(r['in_top'])} | {r['failed_class']} |")
+    out += ["", "| series | points | episodes | change at point | signal at the change |", "|---|--:|--:|--:|:-:|"]
+    for r in res.get("spc", []):
+        out.append(f"| {r['id']} | {r['points']} | {len(r['episodes'])} | {r['change_point']} | {y(r['signal_at_change'])} |")
     s = res["summary"]
     out += ["", "summary: " + ", ".join(f"{k}={v}" for k, v in s.items())]
     return "\n".join(out)

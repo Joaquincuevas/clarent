@@ -1,0 +1,12 @@
+{
+  "id": "pytest-ci",
+  "source": "gh run list -R pytest-dev/pytest --workflow test.yml --branch main --limit 300 --json databaseId,startedAt,updatedAt,headSha,conclusion,status,number (2026-11-28)",
+  "metric": "duration",
+  "options": {"window": 5},
+  "options_note": "--window 5 because the raw series is skewed (the report warns: skewness -1.93); without it every short spike alarms",
+  "truth": {
+    "pr": "https://github.com/pytest-dev/pytest/pull/15255",
+    "merged_at": "2026-10-25T17:50:00Z",
+    "why": "The PR removes O(N^2) work when creating numbered temp dirs (its profile: 41 of 54 s at N=3000) and pytest's own suite creates many tmp_path dirs. It is the most plausible cause of a drop after that date; nothing here proves it."
+  }
+}

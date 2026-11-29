@@ -9,7 +9,9 @@
     "stuck_explained": 4,
     "redteam_cases": 5,
     "redteam_detected": 3,
-    "redteam_in_top": 2
+    "redteam_in_top": 2,
+    "spc_cases": 1,
+    "spc_signal_at_change": 1
   },
   "ach": [
     {
@@ -401,6 +403,28 @@
       "best_severity": "S2",
       "in_top": true,
       "failed_class": "key-assumptions"
+    }
+  ],
+  "spc": [
+    {
+      "id": "pytest-ci",
+      "points": 45,
+      "episodes": [
+        {
+          "start": 36,
+          "first_signal": 40,
+          "side": "below",
+          "rules": [
+            "4-of-5-beyond-1sigma",
+            "run"
+          ],
+          "delta": -3.93,
+          "commits": "8cb80978556f..679d09c69451"
+        }
+      ],
+      "change_point": 40,
+      "signal_at_change": true,
+      "warnings": 1
     }
   ]
 }

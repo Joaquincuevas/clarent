@@ -30,7 +30,7 @@ jobs:
   windows of 5 (the four-rule default alarms on noise far more often, see `methods/spc/CARD.md`). With fewer than
   about 100 runs it says there is nothing to say yet. `spc-fail-on-signal: "true"` fails the job on a signal.
 
-All inputs are in [`action.yml`](../../action.yml).
+All inputs are in [`action.yml`](https://github.com/Joaquincuevas/clarent/blob/main/action.yml).
 
 ## Tested here
 

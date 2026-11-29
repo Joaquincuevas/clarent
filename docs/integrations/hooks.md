@@ -33,7 +33,7 @@ On 2026-11-28 with Claude Code 2.1.332 (`claude -p --model sonnet --setting-sour
   receiving: *"PostToolUseFailure:Bash hook additional context: Clarent: `python3 -m unittest test_x` has now
   failed 2 times in a row. Before another fix attempt, consider /clarent-methods:ach …"*. Nothing after the first.
 - The prompt "INC-2210 is resolved now" arrived with the `aar` suggestion attached.
-- `intent hook` with a real subagent: [`evals/intent/subagent-hook/`](../../evals/intent/subagent-hook/README.md).
+- `intent hook` with a real subagent: [`evals/intent/subagent-hook/`](https://github.com/Joaquincuevas/clarent/blob/main/evals/intent/subagent-hook/README.md).
 
 Limits: the test-command pattern is a regular expression (wrapper scripts with other names are not seen), the
 incident pattern is keyword matching with false positives, and the counter lives in the system temp directory per

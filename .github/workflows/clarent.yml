@@ -1,0 +1,36 @@
+name: clarent
+# Dogfooding: this repository runs its own action on every pull request.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read          # spc reads the CI run history
+  pull-requests: write   # one sticky comment
+
+jobs:
+  clarent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          methods: redteam,spc
+          spc-workflow: ci.yml
+          redteam-findings: docs/redteam/*.json
+          redteam-fail-on: S1
+
+  # This repository has too few CI runs for a control chart yet; this job shows the spc check on a repository that
+  # has them (pytest's test.yml), in the job summary only.
+  spc-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          methods: spc
+          spc-repo: pytest-dev/pytest
+          spc-workflow: test.yml
+          spc-limit: "300"
+          comment: "false"

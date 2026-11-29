@@ -57,9 +57,14 @@ def _make_tool(method_id: str):
     return tool
 
 
+SHELL_WARNING = ("\n\nWARNING: `intent verify` and `intent hook` run the shell commands listed in the contract's "
+                 "`verification`. Only verify contracts you trust.")
+
+
 def build_server():
     try:
         from mcp.server.mcpserver import MCPServer
+        from mcp.types import ToolAnnotations
     except ImportError as e:   # mcp missing, or a 1.x install without MCPServer
         raise SystemExit(f"{INSTALL_HINT} ({e})")
     server = MCPServer(name="clarent", version=__version__,
@@ -73,7 +78,11 @@ def build_server():
 
     server.add_tool(list_methods, name="list_methods")
     for m in registry.discover():
-        server.add_tool(_make_tool(m.id), name=m.id.replace("-", "_"), description=tool_description(m))
+        desc = tool_description(m) + (SHELL_WARNING if m.id == "intent" else "")
+        # not read-only: init/collect/log write files, and intent runs commands (found by this PR's own red team)
+        server.add_tool(_make_tool(m.id), name=m.id.replace("-", "_"), description=desc,
+                        annotations=ToolAnnotations(read_only_hint=False, destructive_hint=m.id == "intent",
+                                                    open_world_hint=False))
     return server
 
 

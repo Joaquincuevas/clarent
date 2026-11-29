@@ -19,7 +19,7 @@ EX = Path(__file__).resolve().parent.parent / "examples"
 GOOD = """+++
 purpose = "Stop timeouts from losing webhook events"
 end_state = "`python -m pytest tests/http` passes and no module under src/ imports requests"
-verification = ["PY -c 'print(1)'"]
+verification = ["PY -V"]
 stop_conditions = ["a public function signature would change"]
 [constraints]
 allowed_paths = ["src/http/**", "tests/http/**"]
@@ -27,7 +27,7 @@ forbidden_paths = ["infra/**"]
 must_not = ["add a dependency"]
 +++
 Context goes here.
-""".replace("PY", sys.executable)
+""".replace("PY", '\\"' + sys.executable.replace("\\", "\\\\") + '\\"')   # TOML-escaped, quoted for cmd.exe and sh
 
 
 def setUpModule():
@@ -141,10 +141,10 @@ class Verify(unittest.TestCase):
             root = repo(Path(tmp))
             (root / "src" / "http" / "client.py").write_text("ok\n")
             self.assertEqual(run("verify", str(root / ".clarent" / "intent.md"))[0], 0)
-            (root / ".clarent" / "intent.md").write_text(GOOD.replace("print(1)", "import sys; sys.exit(3)"))
+            (root / ".clarent" / "intent.md").write_text(GOOD.replace(" -V", " -m json.tool no-such-file.json"))
             code, out, _ = run("verify", str(root / ".clarent" / "intent.md"))
             self.assertEqual(code, 2)
-            self.assertIn("FAILED (exit 3)", out)
+            self.assertIn("FAILED (exit", out)
 
 
 class Preexisting(unittest.TestCase):

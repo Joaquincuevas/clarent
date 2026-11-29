@@ -1,0 +1,38 @@
+id = "intent"
+name = "Commander's Intent"
+version = "0.1.0"
+family = "military"
+status = "beta"               # spec | beta | stable | reference
+summary = "Delegate with purpose, end state, limits and stop conditions instead of a script of steps; lint the contract, then verify the change stays inside it (exit 2 for a SubagentStop hook)."
+
+[python]
+module = "clarent_intent"
+
+[surfaces]
+cli = true
+skill = true
+agent = false
+hook = true
+mcp = false
+action = false
+
+# verification: read = opened and read | exists = confirmed to exist | blocked = exists, server blocks scripts | unverified = from memory
+[[sources]]
+title = "ADP 6-0 Mission Command (Headquarters, Department of the Army, 17 May 2012), paragraphs 13-15 'Provide a Clear Commander's Intent', p. 3"
+url = "https://adamdrake.com/static/ADP-6-0-Mission-Command.pdf"
+verification = "read"
+
+[[sources]]
+title = "ADRP 5-0, cited by ADP 6-0 para. 14 for the format of the commander's intent"
+citation = "Cited in ADP 6-0 (2012), para. 14; not opened"
+verification = "exists"
+
+[[sources]]
+title = "Claude Code hooks reference (SubagentStop, exit code 2 blocks the stop and feeds stderr back)"
+url = "https://code.claude.com/docs/en/hooks"
+verification = "exists"
+
+[novelty]
+checked_on = "2026-11-28"
+status = "exists-but-weak"    # none | exists-but-weak | exists-but-abandoned | well-covered
+evidence = "research/data/github-scan-intent.json: scope guards for coding agents exist (lennney/stop-that-shit 4123 stars, hooks against scope creep; bonfire-systems/goalkeeper 13 stars, a subagent judge gates completion against a contract). Their READMEs were not read in full; none found checks a purpose/end-state contract with path globs and verification commands deterministically"

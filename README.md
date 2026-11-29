@@ -186,7 +186,7 @@ The skills are manual-only (`disable-model-invocation`), so they cost no context
 | Red Teaming (UFMCS) | `redteam` | **implemented** (beta) |
 | TRIZ contradiction matrix (Altshuller) | `triz-matrix` | **implemented** (beta); additional method, outside the top-10 ranking |
 | Statistical Process Control (Shewhart) on CI | `spc` | **implemented** (beta) |
-| Commander's Intent / Mission Command | `intent` | spec |
+| Commander's Intent / Mission Command | `intent` | **implemented** (beta) |
 | Reference Class Forecasting | `rcf` | spec |
 | Kepner-Tregoe IS / IS-NOT | `kt` | spec |
 | Heilmeier Catechism | `gate` | spec |

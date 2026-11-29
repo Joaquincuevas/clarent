@@ -1,0 +1,4 @@
+hook-called
+exit=2
+hook-called
+exit=0

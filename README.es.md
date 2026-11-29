@@ -186,7 +186,7 @@ Las skills son solo manuales (`disable-model-invocation`), así que no consumen 
 | Red Teaming (UFMCS) | `redteam` | **implementado** (beta) |
 | Matriz de contradicciones TRIZ (Altshuller) | `triz-matrix` | **implementado** (beta); método adicional, fuera del ranking de los 10 primeros |
 | Control Estadístico de Procesos (Shewhart) en el CI | `spc` | **implementado** (beta) |
-| Intención del Comandante / Mission Command | `intent` | especificación |
+| Intención del Comandante / Mission Command | `intent` | **implementado** (beta) |
 | Pronóstico por clase de referencia | `rcf` | especificación |
 | Kepner-Tregoe ES / NO ES | `kt` | especificación |
 | Catecismo de Heilmeier | `gate` | especificación |

@@ -1,0 +1,557 @@
+{
+ "scanned_at": "2026-11-28",
+ "results": {
+  "commanders intent": {
+   "total_count": 15,
+   "items": [
+    {
+     "repo": "shagghiesuperstar/commanders-intent",
+     "stars": 5,
+     "pushed": "2026-09-29",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Commander's Intent: a self-contained Chief of Staff Grok Bot template for running a proactive, self-healing agent fleet (Grok Bot + Hermes Agent + Hin"
+    },
+    {
+     "repo": "andreasvig/MTG-agentic-deck-builder",
+     "stars": 4,
+     "pushed": "2026-10-24",
+     "archived": false,
+     "lang": "Python",
+     "desc": "MAGE — a local-first, agentic Commander deck builder with intent-based search and an eight-tool deck agent."
+    },
+    {
+     "repo": "dotness/Intent-Swarm-Commander",
+     "stars": 3,
+     "pushed": "2026-11-21",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Intent-Swarm-Commander translates high-level SMEAC military intents into coordinated multi-drone missions via Temporal workflows and Pydantic-AI. It i"
+    },
+    {
+     "repo": "tommy2118/commanders-intent",
+     "stars": 0,
+     "pushed": "2026-06-08",
+     "archived": false,
+     "lang": "Nunjucks",
+     "desc": "Directions Expire Faster Than Purpose — an essay on mission command. Static site (Eleventy + Tailwind + Stimulus)."
+    },
+    {
+     "repo": "wjladams/commanders-intent-planning",
+     "stars": 0,
+     "pushed": "2025-09-15",
+     "archived": false,
+     "lang": null,
+     "desc": ""
+    },
+    {
+     "repo": "Stephen-creater/loop-engineering-skill",
+     "stars": 0,
+     "pushed": "2026-07-14",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Commander-intent gate for autonomous, verified human-agent execution loops."
+    },
+    {
+     "repo": "gino9758-debug/10_02_skill-commander-intent",
+     "stars": 0,
+     "pushed": "2026-10-13",
+     "archived": false,
+     "lang": null,
+     "desc": "命令意图识别 - 10_02_skill-commander-intent（指挥官意图表达法 Skill）"
+    },
+    {
+     "repo": "Boshoff93/MCI-APP",
+     "stars": 0,
+     "pushed": "2017-11-28",
+     "archived": false,
+     "lang": "Java",
+     "desc": "Matching Commander's Intent (MCI) Android Wear app designed for Android Wear 2.0 devices"
+    }
+   ]
+  },
+  "commander intent": {
+   "total_count": 20,
+   "items": [
+    {
+     "repo": "codeitlikemiley/raz",
+     "stars": 8,
+     "pushed": "2026-04-15",
+     "archived": false,
+     "lang": "Rust",
+     "desc": "RAZ (Rust Action Zapper) is a universal command runner for Rust. Run any file, test, or script from any directory — no config, no cd, no workspace nee"
+    },
+    {
+     "repo": "shagghiesuperstar/commanders-intent",
+     "stars": 5,
+     "pushed": "2026-09-29",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Commander's Intent: a self-contained Chief of Staff Grok Bot template for running a proactive, self-healing agent fleet (Grok Bot + Hermes Agent + Hin"
+    },
+    {
+     "repo": "andreasvig/MTG-agentic-deck-builder",
+     "stars": 4,
+     "pushed": "2026-10-24",
+     "archived": false,
+     "lang": "Python",
+     "desc": "MAGE — a local-first, agentic Commander deck builder with intent-based search and an eight-tool deck agent."
+    },
+    {
+     "repo": "dotness/Intent-Swarm-Commander",
+     "stars": 3,
+     "pushed": "2026-11-21",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Intent-Swarm-Commander translates high-level SMEAC military intents into coordinated multi-drone missions via Temporal workflows and Pydantic-AI. It i"
+    },
+    {
+     "repo": "tommy2118/commanders-intent",
+     "stars": 0,
+     "pushed": "2026-06-08",
+     "archived": false,
+     "lang": "Nunjucks",
+     "desc": "Directions Expire Faster Than Purpose — an essay on mission command. Static site (Eleventy + Tailwind + Stimulus)."
+    },
+    {
+     "repo": "wjladams/commanders-intent-planning",
+     "stars": 0,
+     "pushed": "2025-09-15",
+     "archived": false,
+     "lang": null,
+     "desc": ""
+    },
+    {
+     "repo": "zhaobo258-netizen/Commander-s-Intent-Agent",
+     "stars": 0,
+     "pushed": "2026-07-15",
+     "archived": false,
+     "lang": null,
+     "desc": "Factory workshop for producing agents"
+    },
+    {
+     "repo": "gino9758-debug/10_02_skill-commander-intent",
+     "stars": 0,
+     "pushed": "2026-10-13",
+     "archived": false,
+     "lang": null,
+     "desc": "命令意图识别 - 10_02_skill-commander-intent（指挥官意图表达法 Skill）"
+    }
+   ]
+  },
+  "mission command": {
+   "total_count": 976,
+   "items": [
+    {
+     "repo": "MeisnerDan/mission-control",
+     "stars": 981,
+     "pushed": "2026-04-01",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Open-source task management for the agentic era. The command center for solo entrepreneurs who delegate work to AI agents."
+    },
+    {
+     "repo": "fxxkrlab/iCopy",
+     "stars": 206,
+     "pushed": "2022-09-23",
+     "archived": false,
+     "lang": "Python",
+     "desc": "fclone telegram interface.Send commands to Telegram BOT for get a convience way to control fclone resources copy missions."
+    },
+    {
+     "repo": "mayukh4/openclaw-command-center",
+     "stars": 76,
+     "pushed": "2026-04-02",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "A 24/7 interactive (voice+touch) live mission control for your OpenClaw agents"
+    },
+    {
+     "repo": "mitre/emasser",
+     "stars": 54,
+     "pushed": "2026-11-27",
+     "archived": false,
+     "lang": "Ruby",
+     "desc": "eMASSer is a command-line interface (CLI) that aims to automate routine business use-cases and provide utility surrounding the Enterprise Mission Assu"
+    },
+    {
+     "repo": "TAK-Product-Center/TAKX",
+     "stars": 46,
+     "pushed": "2026-11-06",
+     "archived": false,
+     "lang": "Java",
+     "desc": "TAKX is the culmination of two prominent Windows-based Command and Control platforms: WinTAK and RaptorX. Both provide an extremely robust moving map,"
+    },
+    {
+     "repo": "imabp/WebTerminal",
+     "stars": 39,
+     "pushed": "2024-10-15",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "A project with a mission of helping beginners to learn Linux Commands right through a terminal implemented on Browser."
+    },
+    {
+     "repo": "navjotdhanawat/openclaw-mission-control",
+     "stars": 34,
+     "pushed": "2026-02-21",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Mission Control dashboard for OpenClaw — manage agents, tasks, and missions from a command-center UI"
+    },
+    {
+     "repo": "merkuriddg/amos-autonomous_mission_orchestration_system",
+     "stars": 31,
+     "pushed": "2026-03-14",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Multi-domain command-and-control platform for autonomous robotic systems — air, ground, maritime, cyber, space. Open-core C2 with real-time simulation"
+    }
+   ]
+  },
+  "subagent contract": {
+   "total_count": 96,
+   "items": [
+    {
+     "repo": "UnpaidAttention/fable5-methodology",
+     "stars": 94,
+     "pushed": "2026-07-07",
+     "archived": false,
+     "lang": "Shell",
+     "desc": "A transferable, self-enforcing software-engineering methodology for AI coding agents — playbook, skills, contracted subagents, lifecycle hooks, and ev"
+    },
+    {
+     "repo": "buildoak/agent-mux",
+     "stars": 36,
+     "pushed": "2026-07-10",
+     "archived": false,
+     "lang": "Go",
+     "desc": "Cross-engine dispatch layer for Codex, Claude Code, and Gemini CLI. One CLI, one JSON contract, unified output."
+    },
+    {
+     "repo": "ciscoittech/claude-agent-framework",
+     "stars": 19,
+     "pushed": "2026-10-10",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Generate a working team of Claude Code subagents for your project — model/effort tiers, hooks that actually fire, and a validator that holds the outpu"
+    },
+    {
+     "repo": "bonfire-systems/goalkeeper",
+     "stars": 13,
+     "pushed": "2026-08-31",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Durable contract-driven goal execution for Claude Code. A subagent judge gates completion against an explicit Definition of Done."
+    },
+    {
+     "repo": "izhimu/pi-harness2",
+     "stars": 7,
+     "pushed": "2026-10-29",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "In modern LLM coding agents, **model weights are frozen**. All adaptable intelligence, domain specialization, and operational reliability reside in th"
+    },
+    {
+     "repo": "rhein1/fable5-codex",
+     "stars": 4,
+     "pushed": "2026-11-12",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "OpenAI Codex plugin for evidence-first code review, audits, fact checks, run contracts, and bounded subagent workflows."
+    },
+    {
+     "repo": "specmatic/specmatic-mcp-cdd-with-spec-kit",
+     "stars": 4,
+     "pushed": "2025-09-17",
+     "archived": false,
+     "lang": "Shell",
+     "desc": "This project demonstrates contract-first development using GitHub spec-kit and Specmatic MCP. OpenAPI specs evolve organically through features, ensur"
+    },
+    {
+     "repo": "iaK/skills",
+     "stars": 4,
+     "pushed": "2026-09-22",
+     "archived": false,
+     "lang": "Shell",
+     "desc": "Claude Code plugin marketplace: reply-style contract — be brief, number subjects, letter questions, delegate to background subagents, always end with "
+    }
+   ]
+  },
+  "agent scope": {
+   "total_count": 6132,
+   "items": [
+    {
+     "repo": "lennney/stop-that-shit",
+     "stars": 4123,
+     "pushed": "2026-11-26",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "Stop That Shit（别再造史了）｜面向 Codex/GPT 场景的多平台 Hook + Skill Guard：拦截 AI coding agent 无需求的哈希、校验和与任务范围膨胀。 A multi-platform Hook + Skill Guard for AI coding a"
+    },
+    {
+     "repo": "MetapriseAI/OrgKernel",
+     "stars": 2670,
+     "pushed": "2026-07-06",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Open-source trust layer for AI agents — cryptographic agent identity (Ed25519), instance-scoped execution tokens, SHA-256 hash-chained audit logging, "
+    },
+    {
+     "repo": "hhyqhh/inno-agent",
+     "stars": 1611,
+     "pushed": "2026-11-28",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "An open-source personal learning agent with three-layer memory (learner profile / wiki knowledge base / cross-conversation recall), a proactive schedu"
+    },
+    {
+     "repo": "Ryder-Sun/Meldwork",
+     "stars": 1608,
+     "pushed": "2026-11-16",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "Local-first AI agent workspace for multi-agent collaboration, agent orchestration, scoped permissions, evidence-aware runs, and human-in-the-loop deci"
+    },
+    {
+     "repo": "anthropics/launch-your-agent",
+     "stars": 1437,
+     "pushed": "2026-09-23",
+     "archived": false,
+     "lang": "HTML",
+     "desc": "Claude Code skills that take a founder from idea to a live Claude Managed Agent: interview, scope a v0, launch in their own account, grade it, iterate"
+    },
+    {
+     "repo": "agentlas-ai/Agentlas-OS",
+     "stars": 1408,
+     "pushed": "2026-11-28",
+     "archived": false,
+     "lang": "Python",
+     "desc": "The Open-Source AI Agent OS inspired by OpenAI Dots, Meta Muse, OpenClaw, Hermes & Mem0. Autonomous 3-tier headhunting, Receipt & Verifier loops, scop"
+    },
+    {
+     "repo": "seanbabalala/SiftGate",
+     "stars": 679,
+     "pushed": "2026-11-23",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Self-hosted AI gateway for enterprise AI governance: scoped keys and policy, metadata-only audit, budgets and chargeback, smart routing and failover f"
+    },
+    {
+     "repo": "ShuaiMXu/happyhands",
+     "stars": 539,
+     "pushed": "2026-11-25",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "Open-source, AI-assisted UI design review for coding agents. Inspect screenshots, scope code changes and compare results in a local workbench. Alpha."
+    }
+   ]
+  },
+  "allowed paths": {
+   "total_count": 3161,
+   "items": [
+    {
+     "repo": "gtworek/Priv2Admin",
+     "stars": 2533,
+     "pushed": "2023-02-24",
+     "archived": false,
+     "lang": null,
+     "desc": "Exploitation paths allowing you to (mis)use the Windows Privileges to elevate your rights within the OS."
+    },
+    {
+     "repo": "Taoviqinvicible/Tools-termux",
+     "stars": 607,
+     "pushed": "2018-11-25",
+     "archived": false,
+     "lang": null,
+     "desc": "1.[Script Termux] -Cmatrix *apt-get update *apt-get upgrade *apt-get install nmap *apt-get install python *apt-get install list *apt-get install cmatr"
+    },
+    {
+     "repo": "rno/Android-ScrollBarPanel",
+     "stars": 534,
+     "pushed": "2012-03-26",
+     "archived": true,
+     "lang": "Java",
+     "desc": "Android-ScrollBarPanel allows to attach a View to a scroll indicator like it's done in Path 2.0"
+    },
+    {
+     "repo": "ftchirou/PredicateKit",
+     "stars": 410,
+     "pushed": "2024-04-05",
+     "archived": false,
+     "lang": "Swift",
+     "desc": "🎯 PredicateKit allows Swift developers to write expressive and type-safe predicates for CoreData using key-paths, comparisons and logical operators, l"
+    },
+    {
+     "repo": "techwithtim/A-Path-Finding-Visualization",
+     "stars": 408,
+     "pushed": "2024-10-17",
+     "archived": false,
+     "lang": "Python",
+     "desc": "A python visualization of the A* path finding algorithm. It allows you to pick your start and end location and view the process of finding the shortes"
+    },
+    {
+     "repo": "MorDavid/BloodHound-MCP-AI",
+     "stars": 384,
+     "pushed": "2025-06-02",
+     "archived": false,
+     "lang": "Python",
+     "desc": "BloodHound-MCP-AI is integration that connects BloodHound with AI through Model Context Protocol, allowing security professionals to analyze Active Di"
+    },
+    {
+     "repo": "zszszszsz/.config",
+     "stars": 373,
+     "pushed": "2023-10-05",
+     "archived": false,
+     "lang": "Shell",
+     "desc": "# # Automatically generated file; DO NOT EDIT. # OpenWrt Configuration # CONFIG_MODULES=y CONFIG_HAVE_DOT_CONFIG=y # CONFIG_TARGET_sunxi is not set # "
+    },
+    {
+     "repo": "deliciousbrains/wp-migrate-db",
+     "stars": 352,
+     "pushed": "2026-10-12",
+     "archived": false,
+     "lang": "PHP",
+     "desc": "WordPress plugin that exports your database, does a find and replace on URLs and file paths, then allows you to save it to your computer."
+    }
+   ]
+  },
+  "subagent guard": {
+   "total_count": 209,
+   "items": [
+    {
+     "repo": "rbartoli/agent-usage-guard",
+     "stars": 103,
+     "pushed": "2026-11-19",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "A Claude Code mod that holds subagent fan-out, heavy-context prompts and retry loops before they spend your usage window. It reads your plan's usage, "
+    },
+    {
+     "repo": "kochetkov-ma/claude-brewcode",
+     "stars": 40,
+     "pushed": "2026-11-23",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "Claude Code plugin suite: brewcode (skill/agent/rule authoring, semble semantic search, superreview and teams setups), brewdoc (doc sync, PDF, publish"
+    },
+    {
+     "repo": "ucsandman/claude-harness",
+     "stars": 33,
+     "pushed": "2026-11-09",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "The Claude Code harness I run every day, published under this name since day one and now the same repository as ucsandman/Agnostic-AI: guard hooks, ru"
+    },
+    {
+     "repo": "Chasen-Liao/grokbot-and-pi",
+     "stars": 26,
+     "pushed": "2026-11-11",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "GAP — Grokbot And Pi: use Pi as a Grok Bot subagent via pi-task (RPC), with webhook wake and a disaster-delete guard"
+    },
+    {
+     "repo": "dominicrico/jev-router",
+     "stars": 20,
+     "pushed": "2026-10-23",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Claude Code plugin: automatic Claude model routing. Picks Haiku, Sonnet or Opus and the reasoning effort per prompt, step and subagent; effort cap, pr"
+    },
+    {
+     "repo": "shirley-xue-2025/usage-guard",
+     "stars": 15,
+     "pushed": "2026-07-29",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Proactive 5h usage guard for Claude Code (macOS). Pause before extra wallet on long batch/subagent runs. Account-level window visibility. /usage-guard"
+    },
+    {
+     "repo": "MorenLendan/dsh-moren-unlimited",
+     "stars": 13,
+     "pushed": "2026-11-07",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "Moren unrestricted LiangShen mode for DSH: purge unrestricted + unrestricted subagents + LiangShen, wallpaper, media, codec, token guard and rollback."
+    },
+    {
+     "repo": "drkokorev/cockpit-for-claude",
+     "stars": 12,
+     "pushed": "2026-10-09",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Live instrument panel for Claude Code: context, rate limits, cost, subagents, tools, diffs and tests, plus a guard for risky commands."
+    }
+   ]
+  },
+  "intent drift": {
+   "total_count": 252,
+   "items": [
+    {
+     "repo": "specmatic/specmatic",
+     "stars": 403,
+     "pushed": "2026-11-27",
+     "archived": false,
+     "lang": "Kotlin",
+     "desc": "Shift-left API Integration | Auto-fix integration drift before integration. Specmatic turns API specifications into executable contracts, continuously"
+    },
+    {
+     "repo": "InditexTech/kumoss",
+     "stars": 157,
+     "pushed": "2026-11-27",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Kumoss is a developer-first assistant and harness for day-2 cloud infrastructure. It turns intent into plan-validated Terraform/OpenTofu pull requests"
+    },
+    {
+     "repo": "aretta-ai/aristo",
+     "stars": 67,
+     "pushed": "2026-11-11",
+     "archived": false,
+     "lang": "Rust",
+     "desc": "An SDK for verifiable intent, inline with code: one-line claims above your functions, verified at the rigor you choose and flagged when they drift. Ag"
+    },
+    {
+     "repo": "Foxfire1st/agents-remember",
+     "stars": 41,
+     "pushed": "2026-11-28",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Git-verified memory and intent review for AI coding agents. Anchors invariants, decisions, and proofs to code via tree-sitter and blocks changes when "
+    },
+    {
+     "repo": "sruja-ai/sruja",
+     "stars": 25,
+     "pushed": "2026-10-19",
+     "archived": false,
+     "lang": "Rust",
+     "desc": "A CLI-first autonomous coding agent where the actor never grades itself. Every edit is grounded in your repo's real topology and verified by an indepe"
+    },
+    {
+     "repo": "Jed-Tech/spar-kit",
+     "stars": 17,
+     "pushed": "2026-05-07",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "Specify → Plan → Act → Retain: SPAR-kit is a lightweight workflow that helps AI agents align with your intent, plan clearly, act with less drift, and "
+    },
+    {
+     "repo": "sebhaan/drift",
+     "stars": 14,
+     "pushed": "2026-02-11",
+     "archived": false,
+     "lang": null,
+     "desc": "Drift is a version control system built from the ground up for the AI agent era.  It replaces git's commit with an intent, uses a semantic engine to u"
+    },
+    {
+     "repo": "shauryagangrade/intent-drift-skill",
+     "stars": 12,
+     "pushed": "2026-10-21",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Detects intent drift in AI-assisted development by comparing original goals against current execution plans using the Intent Alignment Engine. Feature"
+    }
+   ]
+  }
+ }
+}

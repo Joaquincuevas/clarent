@@ -23,6 +23,7 @@ DEMOS = {
     "redteam-check.md": (["redteam", "check", "methods/redteam/examples/design-doc/findings.json"], 0),
     "redteam-pr.md": (["redteam", "check", "methods/redteam/examples/pr/findings.json"], 0),
     "spc-pytest.md": (["spc", "chart", "--gh-json", "methods/spc/examples/gh-pytest-main-runs.json", "--window", "5"], 0),
+    "intent-lint.txt": (["intent", "lint", "methods/intent/examples/httpx-migration.md"], 0),
     "redteam-rejected.md": (["redteam", "check", "methods/redteam/examples/design-doc/findings.rejected.json"], 1),
 }
 

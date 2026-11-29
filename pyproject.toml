@@ -27,6 +27,9 @@ classifiers = [
 ]
 dependencies = []               # the core and every shipped method are stdlib-only
 
+[project.optional-dependencies]
+mcp = ["mcp>=2,<3"]             # only for `clarent mcp`, the MCP server
+
 [project.urls]
 Homepage = "https://github.com/Joaquincuevas/clarent"
 Repository = "https://github.com/Joaquincuevas/clarent"

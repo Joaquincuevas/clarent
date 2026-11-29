@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
+      - name: Optional MCP extra (so tests/test_mcp.py runs the stdio test too)
+        run: python -m pip install "mcp>=2,<3"
       - name: Unit tests (core + every method)
         run: python tools/test_all.py
       - name: Method health (manifest, card, skill, sources)

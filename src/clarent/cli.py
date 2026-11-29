@@ -18,6 +18,7 @@ commands:
   list [--format json]     show the available methods
   doctor [method ...] [--fail-on-stale]
                            validate manifests, cards, skills and sources
+  mcp                      start the MCP server (needs: pip install 'clarent-methods[mcp]')
   <method> ...             run a method's own CLI (try: clarent list)
 """
 
@@ -84,6 +85,9 @@ def main(argv: list[str] | None = None) -> int:
         return _list(rest)
     if cmd == "doctor":
         return _doctor(rest)
+    if cmd == "mcp":
+        from . import mcp_server
+        return mcp_server.main(rest)
     for m in registry.discover():
         if m.id == cmd:
             return registry.get_main(m)(rest)

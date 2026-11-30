@@ -9,14 +9,20 @@ side and from what changed in or around those distinctions; a candidate cause mu
 specification. Here the deviation is a CI failure and the rows are runs or jobs.
 
 ## Sources
-- **Kepner-Tregoe, *The New Rational Manager*, chapters 1-2 (Problem Analysis), official excerpt** — `blocked`.
-  <https://kepner-tregoe.com/wp-content/uploads/2025/08/The-New-Rational-Manager-Chapters-1-2-PA.pdf> was found by
-  search for `research/catalog.md` (E06); a scripted download on 2026-11-30 got a Cloudflare page, not the PDF. The
-  mechanics used here (IS / IS NOT on what, where, when and extent; distinctions; changes; the cause must explain
-  the whole specification) are as recorded in the catalog from search results, not from reading the book.
+- **Kepner-Tregoe, *The New Rational Manager*, Problem Analysis excerpt (© Kepner-Tregoe, Inc.; workshop
+  prework)** — `read` on 2026-11-30, page numbers of the PDF:
+  <https://kepner-tregoe.com/wp-content/uploads/2025/08/The-New-Rational-Manager-Chapters-1-2-PA.pdf>.
+  - p. 32, the steps include "Develop possible causes from … distinctions and changes" and "Test possible causes
+    against the specification".
+  - p. 36, the four dimensions: "WHAT", "WHERE", "WHEN" and "EXTENT– the magnitude of the deviation".
+  - p. 37, the comparison is titled "IS and IS NOT: A Basis of Comparison".
+  - p. 47, "The true cause must explain each and every aspect of the deviation".
+  Only these short phrases are quoted; the book is copyrighted.
 - Kepner and Tregoe, *The Rational Manager* (McGraw-Hill, 1965) — `exists` (bibliographic record; not opened).
 - Fisher's exact test and Holm's (1979) step-down correction — `unverified` as sources: implemented from the
-  standard definitions and pinned by tests to reference values from R (`fisher.test`, `p.adjust(method = "holm")`).
+  standard definitions and pinned by tests to the values of R's documented examples (`fisher.test`,
+  `p.adjust(method = "holm")`); R was not run. The Fisher p-values also match `scipy.stats.fisher_exact` within
+  5e-16 on 2 000 random tables (checked once on 2026-11-30, not part of the test suite).
   Holm's paper was not opened.
 
 ## Problem it solves

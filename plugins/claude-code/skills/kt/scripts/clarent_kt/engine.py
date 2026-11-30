@@ -253,12 +253,17 @@ def _num(x: float | None):
     return "inf" if math.isinf(x) else round(x, 6)
 
 
+def _pval(x: float | None):
+    """p-values with 3 significant digits, so a very small one stays visible (1.23e-70, not 0)."""
+    return None if x is None else float(f"{x:.3g}")
+
+
 def to_dict(r: Result) -> dict:
     """JSON report. `"method": "kt"` marks it as a KT report for `kt to-ach`."""
     comp = lambda c: {"dim": c.dim, "value": c.value, "side": c.side, "verdict": c.verdict,  # noqa: E731
                       "is": {"failed": c.f_is, "n": c.n_is, "rate": round(c.rate_is, 6)},
                       "is_not": {"failed": c.f_not, "n": c.n_not, "rate": round(c.rate_not, 6)},
-                      "relative_risk": _num(c.rr), "p": _num(c.p), "p_holm": _num(c.p_adj),
+                      "relative_risk": _num(c.rr), "p": _pval(c.p), "p_holm": _pval(c.p_adj),
                       "first_seen": c.first_seen, "new": c.new}
     return {
         "method": "kt",

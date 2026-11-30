@@ -137,7 +137,9 @@ to `job`, `os`, `python` or `variant`. The window between the last pass and the 
 commits, among them [pytest#14210](https://github.com/pytest-dev/pytest/pull/14210), which the fix
 [pytest#14505](https://github.com/pytest-dev/pytest/pull/14505) names as the cause ("main is red on every platform
 since #14210 landed"). `run.py` checks that the change is in the window (yes) and that `os` and `python` are not
-flagged (yes). What it does not show: KT cannot pick #14210 out of the six (four are docs-only, which a reader or
+flagged (yes). #14505 also says the break came from #14210 meeting a deprecation committed the day before (121d7a42a), which
+landed before the last passing run and so is outside the window: KT points at the half of the interaction that
+changed last. What it does not show: KT cannot pick #14210 out of the six (four are docs-only, which a reader or
 `ach` can use; the table cannot), and this break was total, not intermittent. One case is an anecdote; the
 synthetic tests (a planted shard × image cause; pure noise) carry the rest.
 

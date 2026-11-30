@@ -68,6 +68,16 @@ class Fisher(unittest.TestCase):
             fisher_two_sided(-1, 0, 0, 0)
 
 
+class TinyPValues(unittest.TestCase):
+    def test_json_keeps_very_small_p_values_with_three_significant_digits(self):
+        rows = [{"shard": "3", "failed": 1}] * 60 + [{"shard": str(k), "failed": 0} for k in (1, 2, 4)] * 200
+        d = to_dict(analyze(from_rows(rows, outcome="failed")))
+        p = d["distinctions"][0]["p_holm"]
+        self.assertGreater(p, 0)            # with round(x, 6) this was 0.0
+        self.assertLess(p, 1e-50)
+        self.assertEqual(float(f"{p:.3g}"), p)
+
+
 class Holm(unittest.TestCase):
     def test_reference_values(self):
         # R: p.adjust(c(0.01, 0.04, 0.03, 0.005), "holm") = 0.03 0.06 0.06 0.02

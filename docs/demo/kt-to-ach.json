@@ -1,0 +1,195 @@
+{
+  "title": "What causes `failed` in runs.csv?",
+  "question": "What causes `failed` in runs.csv?",
+  "hypotheses": [
+    {
+      "id": "KT-H1",
+      "text": "Change 1d878d31 (Merge branch 'main' into dependabot/github_actions/hynek/build-and-inspect-python-package-2.18.0) causes the failures"
+    },
+    {
+      "id": "KT-H2",
+      "text": "Change 28c17004 (docs: document doctest fixture parametrization limit (#14487)) causes the failures"
+    },
+    {
+      "id": "KT-H3",
+      "text": "Change b6c4d919 (docs: clarify stdlib monkeypatch guidance (#14486)) causes the failures"
+    },
+    {
+      "id": "KT-H4",
+      "text": "Change 0a4f8891 (docs: clarify hookimpl specname limitation (#14485)) causes the failures"
+    },
+    {
+      "id": "KT-H5",
+      "text": "Change 62ca6426 (Fix autouse fixtures running in @unittest.skip classes (#14210)) causes the failures"
+    },
+    {
+      "id": "KT-H6",
+      "text": "Change fd90f701 (fix missing type annotations on `makepyfile` and `maketxtfile` methods (#14080)) causes the failures"
+    },
+    {
+      "id": "KT-H7",
+      "text": "Something specific to run=#9352|#9358 causes the failures"
+    },
+    {
+      "id": "KT-H8",
+      "text": "Something specific to sha=b8570390|fd90f701 causes the failures"
+    },
+    {
+      "id": "KT-H0",
+      "text": "Something else (a cause not on this list)",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "KT-E1",
+      "text": "Fails 24/27 when run=#9352, 24/615 otherwise (relative risk 22.78, Holm p <0.0001)",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "cost": "low",
+      "ref": "clarent kt analyze runs.csv: distinction run=#9352",
+      "ratings": {}
+    },
+    {
+      "id": "KT-E2",
+      "text": "Fails 24/27 when run=#9358, 24/615 otherwise (relative risk 22.78, Holm p <0.0001)",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "cost": "low",
+      "ref": "clarent kt analyze runs.csv: distinction run=#9358",
+      "ratings": {}
+    },
+    {
+      "id": "KT-E3",
+      "text": "Fails 24/27 when sha=b8570390, 24/615 otherwise (relative risk 22.78, Holm p <0.0001)",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "cost": "low",
+      "ref": "clarent kt analyze runs.csv: distinction sha=b8570390",
+      "ratings": {}
+    },
+    {
+      "id": "KT-E4",
+      "text": "Fails 24/27 when sha=fd90f701, 24/615 otherwise (relative risk 22.78, Holm p <0.0001)",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "cost": "low",
+      "ref": "clarent kt analyze runs.csv: distinction sha=fd90f701",
+      "ratings": {}
+    },
+    {
+      "id": "KT-E5",
+      "text": "No value of job fails more or less than the rest (Holm, alpha 0.05): the failures are not specific to job",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "cost": "low",
+      "ref": "clarent kt analyze runs.csv: IS NOT, no distinction on job",
+      "ratings": {}
+    },
+    {
+      "id": "KT-E6",
+      "text": "No value of os fails more or less than the rest (Holm, alpha 0.05): the failures are not specific to os",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "cost": "low",
+      "ref": "clarent kt analyze runs.csv: IS NOT, no distinction on os",
+      "ratings": {}
+    },
+    {
+      "id": "KT-E7",
+      "text": "No value of python fails more or less than the rest (Holm, alpha 0.05): the failures are not specific to python",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "cost": "low",
+      "ref": "clarent kt analyze runs.csv: IS NOT, no distinction on python",
+      "ratings": {}
+    },
+    {
+      "id": "KT-E8",
+      "text": "No value of variant fails more or less than the rest (Holm, alpha 0.05): the failures are not specific to variant",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "cost": "low",
+      "ref": "clarent kt analyze runs.csv: IS NOT, no distinction on variant",
+      "ratings": {}
+    },
+    {
+      "id": "KT-E9",
+      "text": "First failure at 2026-05-23T13:29:41Z; last passing row before it at 2026-05-23T12:39:22Z",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "medium",
+      "cost": "low",
+      "ref": "clarent kt analyze runs.csv: WHEN",
+      "ratings": {}
+    },
+    {
+      "id": "KT-E10",
+      "text": "Change 1d878d31 landed at 2026-05-23T13:12:45Z, between the last pass and the first failure: Merge branch 'main' into dependabot/github_actions/hynek/build-and-inspect-python-package-2.18.0",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "cost": "low",
+      "ref": "https://github.com/pytest-dev/pytest/commit/1d878d31cd434fc26fdea28f0a60920cf9866910",
+      "ratings": {}
+    },
+    {
+      "id": "KT-E11",
+      "text": "Change 28c17004 landed at 2026-05-23T13:14:59Z, between the last pass and the first failure: docs: document doctest fixture parametrization limit (#14487)",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "cost": "low",
+      "ref": "https://github.com/pytest-dev/pytest/commit/28c1700408767f87e4cf3f10c02afb1ab21f9123",
+      "ratings": {}
+    },
+    {
+      "id": "KT-E12",
+      "text": "Change b6c4d919 landed at 2026-05-23T13:15:39Z, between the last pass and the first failure: docs: clarify stdlib monkeypatch guidance (#14486)",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "cost": "low",
+      "ref": "https://github.com/pytest-dev/pytest/commit/b6c4d919f53cc2100da6eb6b74e3d700008f7c54",
+      "ratings": {}
+    },
+    {
+      "id": "KT-E13",
+      "text": "Change 0a4f8891 landed at 2026-05-23T13:16:12Z, between the last pass and the first failure: docs: clarify hookimpl specname limitation (#14485)",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "cost": "low",
+      "ref": "https://github.com/pytest-dev/pytest/commit/0a4f8891de22ae9bbf7f89252f64ba50080bbedb",
+      "ratings": {}
+    },
+    {
+      "id": "KT-E14",
+      "text": "Change 62ca6426 landed at 2026-05-23T13:24:47Z, between the last pass and the first failure: Fix autouse fixtures running in @unittest.skip classes (#14210)",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "cost": "low",
+      "ref": "https://github.com/pytest-dev/pytest/commit/62ca642621c0888b044ac5f663c78e86de063887",
+      "ratings": {}
+    },
+    {
+      "id": "KT-E15",
+      "text": "Change fd90f701 landed at 2026-05-23T13:29:38Z, between the last pass and the first failure: fix missing type annotations on `makepyfile` and `maketxtfile` methods (#14080)",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "cost": "low",
+      "ref": "https://github.com/pytest-dev/pytest/commit/fd90f701b3356998fc0562a1fae3c52afcf8e0dc",
+      "ratings": {}
+    }
+  ]
+}

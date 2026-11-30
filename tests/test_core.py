@@ -130,9 +130,6 @@ class DelegationTests(unittest.TestCase):
         self.assertIn("unknown command", err)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class CliValidationTests(unittest.TestCase):
     def test_unknown_method_suggests_closest_and_lists_installed(self):
@@ -174,3 +171,7 @@ class CliValidationTests(unittest.TestCase):
                 self.assertIn("<command>", err.getvalue())
                 self.assertIn("{", err.getvalue())
                 self.assertNotIn("required: cmd", err.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

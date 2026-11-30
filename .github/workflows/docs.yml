@@ -2,10 +2,10 @@ name: docs
 # Builds the MkDocs site (English and Spanish) and publishes it to GitHub Pages.
 on:
   push:
-    branches: [main]
-    paths: ["docs/**", "mkdocs.yml", ".github/workflows/docs.yml"]
+    branches: [main, feat/playground]
+    paths: ["docs/**", "mkdocs.yml", "methods/**", "evals/ach/**", "pyproject.toml", "tools/build_playground.py", "tools/playground_smoke.py", "tests/*playground*", ".github/workflows/docs.yml"]
   pull_request:
-    paths: ["docs/**", "mkdocs.yml", ".github/workflows/docs.yml"]
+    paths: ["docs/**", "mkdocs.yml", "methods/**", "evals/ach/**", "pyproject.toml", "tools/build_playground.py", "tools/playground_smoke.py", "tests/*playground*", ".github/workflows/docs.yml"]
   workflow_dispatch:
 
 permissions:
@@ -19,16 +19,21 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: python -m pip install -r docs/requirements.txt
+      - run: python -m pip install -r docs/requirements.txt -r tests/playground-requirements.txt
+      - name: Bundled Playground engines match repository sources and version
+        run: python tools/build_playground.py --check
       - run: mkdocs build --strict
         env:
           NO_MKDOCS_2_WARNING: "1"
+      - run: python -m playwright install --with-deps chromium
+      - name: Playground smoke test (real Pyodide in Chromium)
+        run: python tools/playground_smoke.py
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:

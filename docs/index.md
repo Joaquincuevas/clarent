@@ -20,3 +20,6 @@ has no evidence. No model runs inside the engines.
 later failed in 3 of 5 PRs; `rcf`'s similarity added nothing over the whole history.
 
 Start with the [quick start](quickstart.md).
+
+**Try it without installing anything:** the [Playground](playground/index.html) runs ACH,
+TRIZ, and redteam in your browser, using the same Python engines. No backend or tracking.

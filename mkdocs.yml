@@ -9,6 +9,7 @@ exclude_docs: |
   demo/*.py
   demo/*.cast
   redteam/*.json
+  playground/bridge.py
   requirements.txt
 not_in_nav: |
   demo/*
@@ -41,6 +42,7 @@ plugins:
             Methods: Métodos
             Integrations: Integraciones
             Evaluation: Evaluación
+            Playground: Playground
             GitHub Action: GitHub Action
             Hooks: Hooks
 markdown_extensions: [admonition, tables, toc, pymdownx.superfences, pymdownx.details]
@@ -48,6 +50,7 @@ nav:
   - Home: index.md
   - Quick start: quickstart.md
   - Evaluation: eval.md
+  - Playground: playground/index.html
   - Methods:
       - ach: methods/ach.md
       - redteam: methods/redteam.md

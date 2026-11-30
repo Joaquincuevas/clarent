@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Run Clarent’s real ACH, TRIZ and redteam Python engines privately in your browser."
+    />
+    <title>Clarent Playground</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231e5645'/%3E%3Ctext x='10' y='29' fill='white' font-size='28'%3Ec%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="playground.css" />
+    <script src="playground.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#workspace" data-i18n="skip">Skip to workspace</a>
+    <header>
+      <a class="brand" href="../" aria-label="Clarent documentation"
+        ><span class="brand-mark">c</span> clarent
+        <span class="brand-divider">/</span
+        ><span class="brand-sub">playground</span></a
+      >
+      <div class="preferences">
+        <label class="sr-only" for="language" data-i18n="language"
+          >Language</label
+        >
+        <select id="language">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+        </select>
+        <button id="theme" type="button" data-i18n="dark">Dark mode</button>
+        <a href="../" class="docs-link" data-i18n="docs">Docs ↗</a>
+      </div>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="eyebrow">
+          <span class="status-dot"></span
+          ><span data-i18n="eyebrow">REAL ENGINES. RIGHT HERE.</span>
+        </div>
+        <h1 data-i18n="headline">Less guessing.<br />Better decisions.</h1>
+        <p data-i18n="intro">
+          A small workbench for hard engineering questions. Bring your evidence,
+          explore a trade-off, or challenge a design.
+        </p>
+        <div class="runtime-line">
+          <span
+            id="runtime"
+            role="status"
+            aria-live="polite"
+            data-i18n="loading"
+            >Loading Python in your browser…</span
+          ><button id="retry" type="button" hidden data-i18n="retry">
+            Retry
+          </button>
+        </div>
+      </section>
+      <div class="workspace" id="workspace">
+        <nav class="tabs" aria-label="Methods" data-i18n-aria="methods">
+          <button
+            type="button"
+            class="tab active"
+            data-method="ach"
+            aria-pressed="true"
+          >
+            <span class="tab-number">01</span> ACH
+            <span class="tab-detail" data-i18n="achTab"
+              >Compare hypotheses</span
+            >
+          </button>
+          <button
+            type="button"
+            class="tab"
+            data-method="triz"
+            aria-pressed="false"
+          >
+            <span class="tab-number">02</span> TRIZ
+            <span class="tab-detail" data-i18n="trizTab"
+              >Explore trade-offs</span
+            >
+          </button>
+          <button
+            type="button"
+            class="tab"
+            data-method="redteam"
+            aria-pressed="false"
+          >
+            <span class="tab-number">03</span> redteam
+            <span class="tab-detail" data-i18n="redteamTab"
+              >Challenge a design</span
+            >
+          </button>
+        </nav>
+        <section id="ach" class="method-panel" aria-labelledby="ach-title">
+          <div class="panel-heading">
+            <div>
+              <h2 id="ach-title" data-i18n="achTitle">
+                What survives the evidence?
+              </h2>
+              <p data-i18n="achDescription">
+                ACH ranks hypotheses by inconsistency, not by how convincing
+                they sound.
+              </p>
+            </div>
+            <span class="pill" data-i18n="deterministic"
+              >Deterministic Python</span
+            >
+          </div>
+          <div class="case-bar">
+            <label for="case" data-i18n="realBug">Try a real bug</label
+            ><select id="case" disabled>
+              <option data-i18n="loadingCases">Loading cases…</option></select
+            ><a
+              id="case-source"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="source"
+              >Read issue ↗</a
+            >
+          </div>
+          <div class="editor-heading">
+            <label for="ach-input" data-i18n="analysisJson">Analysis JSON</label
+            ><button type="button" id="copy-cli" data-i18n="copyCli">
+              Copy as CLI command
+            </button>
+          </div>
+          <p class="hint" data-i18n="editHint">
+            Edit hypotheses, evidence, and ratings below. C / CC = consistent ·
+            I / II = inconsistent · N = neutral.
+          </p>
+          <p class="hint" data-i18n="languageNote">
+            Original case text stays in its source language.
+          </p>
+          <textarea
+            id="ach-input"
+            spellcheck="false"
+            aria-describedby="ach-help"
+          ></textarea>
+          <p id="ach-help" class="hint" data-i18n="achHelp">
+            Observed evidence needs a reference. Proposed tests use status:
+            "proposed" and are not scored as observations.
+          </p>
+          <div class="actions">
+            <button
+              type="button"
+              class="primary run"
+              data-run="ach"
+              disabled
+              data-i18n="score"
+            >
+              Score hypotheses →</button
+            ><span class="hint" data-i18n="local"
+              >Runs locally. Your input stays in this tab.</span
+            >
+          </div>
+          <div id="ach-error" class="error" role="alert" hidden></div>
+          <div id="ach-results" class="results" aria-live="polite"></div>
+          <details id="cli-details" hidden>
+            <summary data-i18n="cliFallback">
+              CLI command · copy or select below
+            </summary>
+            <textarea
+              id="cli-output"
+              readonly
+              aria-label="CLI command"
+            ></textarea>
+          </details>
+        </section>
+        <section
+          id="triz"
+          class="method-panel"
+          aria-labelledby="triz-title"
+          hidden
+        >
+          <div class="panel-heading">
+            <div>
+              <h2 id="triz-title" data-i18n="trizTitle">
+                Improve one thing. Don’t break another.
+              </h2>
+              <p data-i18n="trizDescription">
+                Look up the classical contradiction matrix, with concrete
+                software examples.
+              </p>
+            </div>
+            <span class="pill">39 × 39</span>
+          </div>
+          <div class="parameter-grid">
+            <div>
+              <label for="improving" data-i18n="improving"
+                >What do you want to improve?</label
+              ><select id="improving" disabled></select>
+              <p id="improving-hint" class="hint"></p>
+            </div>
+            <div>
+              <label for="worsening" data-i18n="worsening"
+                >What gets worse?</label
+              ><select id="worsening" disabled></select>
+              <p id="worsening-hint" class="hint"></p>
+            </div>
+          </div>
+          <div class="actions">
+            <button
+              type="button"
+              class="primary run"
+              data-run="triz"
+              disabled
+              data-i18n="lookup"
+            >
+              Find principles →
+            </button>
+          </div>
+          <div id="triz-error" class="error" role="alert" hidden></div>
+          <div id="triz-results" class="results" aria-live="polite"></div>
+        </section>
+        <section
+          id="redteam"
+          class="method-panel"
+          aria-labelledby="redteam-title"
+          hidden
+        >
+          <div class="panel-heading">
+            <div>
+              <h2 id="redteam-title" data-i18n="redteamTitle">
+                Which findings stand up?
+              </h2>
+              <p data-i18n="redteamDescription">
+                Rank anchored attacks and see exactly why unsupported findings
+                are rejected.
+              </p>
+            </div>
+            <span class="pill" data-i18n="evidenceFirst">Evidence first</span>
+          </div>
+          <div class="editor-heading">
+            <label for="redteam-input">findings.json</label
+            ><button type="button" id="redteam-example" data-i18n="loadExample">
+              Load example
+            </button>
+          </div>
+          <textarea id="redteam-input" spellcheck="false"></textarea>
+          <details class="target-details" open>
+            <summary data-i18n="targetTitle">
+              Target files · required to verify quotes
+            </summary>
+            <p class="hint" data-i18n="targetHelp">
+              Paste a JSON object mapping each relative filename to its full
+              text, including files used by evidence references. Files exist
+              only in the browser’s virtual filesystem; findings.json alone
+              cannot verify a quote.
+            </p>
+            <label for="target-input" data-i18n="targetLabel"
+              >Target files JSON</label
+            ><textarea id="target-input" spellcheck="false"></textarea>
+          </details>
+          <div class="actions">
+            <button
+              type="button"
+              class="primary run"
+              data-run="redteam"
+              disabled
+              data-i18n="rank"
+            >
+              Rank findings →</button
+            ><span class="hint" data-i18n="local"
+              >Runs locally. Your input stays in this tab.</span
+            >
+          </div>
+          <div id="redteam-error" class="error" role="alert" hidden></div>
+          <div id="redteam-results" class="results" aria-live="polite"></div>
+        </section>
+      </div>
+      <aside class="privacy-note">
+        <span class="privacy-icon" aria-hidden="true">⌘</span>
+        <div>
+          <strong data-i18n="sameCode"
+            >Same code. No server in the middle.</strong
+          >
+          <p data-i18n="privacy">
+            The repository’s Python engines run in Pyodide, in a Web Worker.
+            Python downloads once from jsDelivr; your analyses are never
+            uploaded. No accounts, cookies, or tracking.
+          </p>
+        </div>
+      </aside>
+    </main>
+    <footer>
+      <span>CLARENT <span id="version"></span></span
+      ><span data-i18n="footer"
+        >Tools that compute, not prompts that sound smart.</span
+      ><a
+        href="https://github.com/Joaquincuevas/clarent/tree/main/methods"
+        data-i18n="viewSource"
+        >View engine source ↗</a
+      >
+    </footer>
+  </body>
+</html>

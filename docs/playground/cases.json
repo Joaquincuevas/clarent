@@ -1,0 +1,2304 @@
+[
+  {
+    "id": "axios-10780",
+    "issue": "https://github.com/axios/axios/issues/10780",
+    "analysis": {
+      "title": "TLSSocket MaxListenersExceededWarning under concurrent keep-alive requests since axios v1.15.1 (PR #10576)",
+      "question": "Why does axios 1.15.1, but not 1.15.0, make Node emit 'MaxListenersExceededWarning: 11 error listeners added to [TLSSocket]' when many concurrent HTTPS requests share a keep-alive agent?",
+      "hypotheses": [
+        {
+          "id": "H1",
+          "text": "Close-lag race (the reporter's hypothesis): the per-request 'error' listener added in the http adapter's req.on('socket') handler (#10576) is only removed on req 'close'. The agent hands the freed socket to the next queued request before the previous request's 'close' fires, so listeners pile up transiently above 10 and then drain.",
+          "catch_all": false
+        },
+        {
+          "id": "H2",
+          "text": "True leak: on some path (for example a reused socket, an aborted request, or a request whose 'close' never fires) the listener added by #10576 is never removed, so the count only grows for the lifetime of a pooled socket.",
+          "catch_all": false
+        },
+        {
+          "id": "H3",
+          "text": "Different source: the 11 'error' listeners on the TLSSocket come from something other than the #10576 handler (another change shipped in 1.15.1, application code, or Node/agent internals). The #10576 commit is only coincidentally in the same release.",
+          "catch_all": false
+        },
+        {
+          "id": "H4",
+          "text": "Node-version-specific timing: agent socket reuse and 'close' ordering on Node 24.x makes the overlap much larger than on other LTS lines, so the #10576 listener only trips the limit there.",
+          "catch_all": false
+        },
+        {
+          "id": "H5",
+          "text": "Delayed request close due to response handling: axios consumes or settles the response (stream piping, decompression, promise resolution) in a way that delays req 'close' well past the point where the socket is released to the pool. Many listeners therefore coexist on one socket.",
+          "catch_all": false
+        },
+        {
+          "id": "CA",
+          "text": "Something else not listed above.",
+          "catch_all": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "text": "Production service logs 'MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [TLSSocket]. MaxListeners is 10.' under bursts of concurrent HTTPS requests on a pooled keep-alive agent.",
+          "ref": "https://github.com/axios/axios/issues/10780 (issue body, 'Bug description')",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "N",
+            "H5": "C",
+            "CA": "N"
+          }
+        },
+        {
+          "id": "E2",
+          "text": "Reporter states the warning appears after upgrading from v1.13.6 to v1.15.1; versions 1.13.6 through 1.15.0 are reported as not warning.",
+          "ref": "https://github.com/axios/axios/issues/10780 (issue body, 'Environment')",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "I",
+            "H4": "N",
+            "H5": "C",
+            "CA": "N"
+          }
+        },
+        {
+          "id": "E3",
+          "text": "Reporter's gh api compare output shows commit 8b68491 (#10576) is 'ahead' of v1.15.0 and 'behind' v1.15.1, so it is absent from 1.15.0 and present in 1.15.1. This does not show that it is the only change between those tags.",
+          "ref": "https://github.com/axios/axios/issues/10780 (issue body, 'Verification')",
+          "status": "observed",
+          "credibility": "high",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "I",
+            "H4": "N",
+            "H5": "C",
+            "CA": "N"
+          }
+        },
+        {
+          "id": "E4",
+          "text": "Reporter's repro (https.Agent keepAlive:true, maxSockets:1, 15 concurrent client.get calls to one host) is reported to warn on axios 1.15.1 and not on 1.15.0. The thread gives no listener-count trace or independent confirmation.",
+          "ref": "https://github.com/axios/axios/issues/10780 (issue body, 'Steps to reproduce')",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "I",
+            "H4": "N",
+            "H5": "C",
+            "CA": "N"
+          }
+        },
+        {
+          "id": "E5",
+          "text": "Reporter observed the warning on Node v24.x only and writes 'likely reproducible on any current LTS' without having tested other Node versions.",
+          "ref": "https://github.com/axios/axios/issues/10780 (issue body, 'Environment')",
+          "status": "observed",
+          "credibility": "low",
+          "relevance": "low",
+          "ratings": {
+            "H1": "N",
+            "H2": "N",
+            "H3": "N",
+            "H4": "C",
+            "H5": "N",
+            "CA": "N"
+          }
+        },
+        {
+          "id": "E6",
+          "text": "Reporter says raising maxSockets to the real concurrency peak limits how many pending requests race onto one socket, which mitigates the warning but does not fix the underlying race. No run is cited.",
+          "ref": "https://github.com/axios/axios/issues/10780 (issue body, 'Workaround for affected users')",
+          "status": "observed",
+          "credibility": "low",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "I",
+            "H3": "N",
+            "H4": "N",
+            "H5": "C",
+            "CA": "N"
+          }
+        },
+        {
+          "id": "T1",
+          "text": "PROPOSED: In the repro on 1.15.1, after Promise.all resolves and a setImmediate tick, read socket.listenerCount('error') on the pooled socket. Outcome of interest: the count returns to its pre-request baseline.",
+          "ref": "proposed: instrument the agent's 'socket' events or wrap http.ClientRequest, log listenerCount('error') on the pooled socket after settle",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "CC",
+            "H2": "II",
+            "H3": "N",
+            "H4": "N",
+            "H5": "CC",
+            "CA": "N"
+          }
+        },
+        {
+          "id": "T2",
+          "text": "PROPOSED: Wrap socket.on/removeListener in the repro to track listeners named handleRequestSocketError separately from other 'error' listeners. Outcome of interest: the peak count of that specific handler on one socket exceeds 10.",
+          "ref": "proposed: patch socket.on and socket.removeListener on 'socket' events, count by function name, print the peak",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "II",
+            "H4": "N",
+            "H5": "C",
+            "CA": "I"
+          }
+        },
+        {
+          "id": "T3",
+          "text": "PROPOSED: Timestamp each request's response 'end', its req 'close', and the next request's 'socket' event on the same socket. Outcome of interest: req 'close' fires for every request but consistently after the next request's 'socket' event, with the gap growing under slower response consumers.",
+          "ref": "proposed: console.time-style logging of res 'end', req 'close' and req 'socket' with a per-socket id, repro run with 15 requests",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "CC",
+            "H2": "I",
+            "H3": "N",
+            "H4": "N",
+            "H5": "CC",
+            "CA": "N"
+          }
+        },
+        {
+          "id": "T4",
+          "text": "PROPOSED: Run the unchanged repro with axios 1.15.1 on Node 20 and Node 22 as well as Node 24. Outcome of interest: the warning also appears on the older Node versions.",
+          "ref": "proposed: for v in 20 22 24; run 'node --trace-warnings repro.js' with axios@1.15.1 installed",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "II",
+            "H5": "C",
+            "CA": "N"
+          }
+        },
+        {
+          "id": "T5",
+          "text": "PROPOSED: Run the repro on 1.15.1 with only the #10576 socket-error hunk in the http adapter reverted (or patched to a no-op). Outcome of interest: the warning disappears.",
+          "ref": "proposed: git revert 8b68491 on a local checkout of v1.15.1, rerun 'node --trace-warnings repro.js'",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "II",
+            "H4": "N",
+            "H5": "C",
+            "CA": "I"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "cpython-104344",
+    "issue": "https://github.com/python/cpython/issues/104344",
+    "analysis": {
+      "title": "asyncio.Server.wait_closed() hangs in 3.12.0a7 after the handler returns without closing the writer",
+      "question": "Why does `await server.wait_closed()` never return on CPython 3.12.0a7 when one client was accepted and its handler returned without closing the writer, although the same code returns on 3.6 through 3.11?",
+      "hypotheses": [
+        {
+          "id": "H1",
+          "text": "Intentional 3.12 behavior change: Server.wait_closed() now waits until all accepted connections are closed, so the unclosed writer keeps it pending."
+        },
+        {
+          "id": "H2",
+          "text": "Pure user-code bug: leaking the StreamWriter hangs wait_closed() on any Python version, and the older versions only appeared to work."
+        },
+        {
+          "id": "H3",
+          "text": "Regression in Server connection accounting (e.g. _attach/_detach or waiter wake-up): wait_closed() fails to wake even when no connection is left open."
+        },
+        {
+          "id": "H4",
+          "text": "The hang is specific to Unix-domain servers (start_unix_server) and does not occur for TCP servers."
+        },
+        {
+          "id": "H5",
+          "text": "Transient defect or packaging quirk of the 3.12.0a7 alpha build (Fedora 37 package) that is not present in later 3.12 builds."
+        },
+        {
+          "id": "H6",
+          "text": "Something else not listed above.",
+          "catch_all": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "text": "On Python 3.11.3 the reproducer prints 'finished waiting on server to close', so wait_closed() returns.",
+          "ref": "https://github.com/python/cpython/issues/104344",
+          "status": "observed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "II",
+            "H3": "C",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E2",
+          "text": "On Python 3.12.0a7 the same reproducer prints output up to 'issued close()' and then hangs; the final print never appears.",
+          "ref": "https://github.com/python/cpython/issues/104344",
+          "status": "observed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "C",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E3",
+          "text": "After ^C the traceback shows the task suspended at base_events.py line 384 in wait_closed(), on `await waiter`.",
+          "ref": "https://github.com/python/cpython/issues/104344",
+          "status": "observed",
+          "credibility": "high",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "N",
+            "H3": "C",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E4",
+          "text": "The reporter says the code works on 3.6, 3.7, 3.8, 3.9, 3.10 and 3.11 but fails on the 3.12 alpha package (Fedora 37, Linux 6.2.12).",
+          "ref": "https://github.com/python/cpython/issues/104344",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "II",
+            "H3": "C",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E5",
+          "text": "In the reproducer, the _incoming handler sets an event and returns without closing or otherwise using the writer.",
+          "ref": "https://github.com/python/cpython/issues/104344",
+          "status": "observed",
+          "credibility": "high",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "N",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E6",
+          "text": "A commenter reports that closing the writer in _incoming fixes the problem for them.",
+          "ref": "https://github.com/python/cpython/issues/104344#issuecomment-1541897759",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "I",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E7",
+          "text": "The reporter states that on 3.6 through 3.11 one can accept a single peer, stop the server, and keep communicating with that peer without closing the writer.",
+          "ref": "https://github.com/python/cpython/issues/104344#issuecomment-1542271038",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "II",
+            "H3": "N",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E8",
+          "text": "A commenter notes the docs do not say Server.wait_closed() waits for all writers; the reporter's modified reproducer (holding the writer, then writing after wait_closed) is posted without a reported result.",
+          "ref": "https://github.com/python/cpython/issues/104344#issuecomment-1542330366",
+          "status": "observed",
+          "credibility": "low",
+          "relevance": "low",
+          "ratings": {
+            "H1": "I",
+            "H2": "N",
+            "H3": "C",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "P1",
+          "text": "PROPOSED: On 3.12.0a7, add `writer.close()` in _incoming and rerun the reproducer. Outcome rated: wait_closed() returns.",
+          "status": "proposed",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "II",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "P2",
+          "text": "PROPOSED: On 3.12.0a7, run the same handler (writer left open) with asyncio.start_server on TCP localhost instead of a Unix socket. Outcome rated: it also hangs.",
+          "status": "proposed",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "II",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "P3",
+          "text": "PROPOSED: Run the unchanged reproducer on a newer 3.12 build (later alpha, beta or release) and on 3.11. Outcome rated: still hangs on the newer 3.12 build.",
+          "status": "proposed",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "C",
+            "H5": "II",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "P4",
+          "text": "PROPOSED: On 3.12.0a7, start the server, never connect a client, call close() then await wait_closed(). Outcome rated: returns immediately.",
+          "status": "proposed",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "II",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "P5",
+          "text": "PROPOSED: Diff Server.wait_closed/_attach/_detach in Lib/asyncio/base_events.py between 3.11 and 3.12a7 (git log -L or bisect). Outcome rated: wait_closed() now also depends on the count of active connections reaching zero.",
+          "status": "proposed",
+          "ratings": {
+            "H1": "CC",
+            "H2": "II",
+            "H3": "C",
+            "H4": "I",
+            "H5": "N",
+            "H6": "N"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "cpython-115634",
+    "issue": "https://github.com/python/cpython/issues/115634",
+    "analysis": {
+      "title": "ProcessPoolExecutor hangs when max_tasks_per_child>1 and a worker restart is needed",
+      "question": "Why does ProcessPoolExecutor(1, max_tasks_per_child=2) hang on the third queued task instead of running it on a replacement worker, on Python 3.11/3.12 Linux?",
+      "hypotheses": [
+        {
+          "id": "H1",
+          "text": "After a worker exits at its task limit, the executor manager thread does not start a replacement (process-count or idle-worker accounting skips the respawn), so pending work items are never served."
+        },
+        {
+          "id": "H2",
+          "text": "A replacement worker is spawned, but it hangs or dies silently during spawn bootstrap (for example while re-importing the main module). The manager does not notice, so queued items are never consumed."
+        },
+        {
+          "id": "H3",
+          "text": "The manager thread deadlocks or loses a wakeup when handling the exiting worker's sentinel, so it stops processing the queue whether or not a replacement was started."
+        },
+        {
+          "id": "H4",
+          "text": "The hang is specific to the reporter's environment (WSL2, Ubuntu packaging, or a pre-release build) and is not a general CPython bug."
+        },
+        {
+          "id": "H5",
+          "text": "The hang is user error: the script lacks an `if __name__ == '__main__'` guard, which the spawn start method requires."
+        },
+        {
+          "id": "H6",
+          "text": "Something else, not covered by H1-H5.",
+          "catch_all": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "text": "Reporter's script (1 worker, max_tasks_per_child=2, 10 submitted tasks) hangs on fresh Python 3.11 and 3.12 on Linux, including GitHub CI. Ctrl-C shows the main thread in Future.result() and then in shutdown() joining the manager thread.",
+          "ref": "https://github.com/python/cpython/issues/115634",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E2",
+          "text": "Reporter says max_tasks_per_child=1 never hangs and uses a new process per task. Reporter also says there is no hang when max_tasks_per_child is high enough that no restart occurs, and that larger pools only help if no restart is required.",
+          "ref": "https://github.com/python/cpython/issues/115634",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "I",
+            "H2": "I",
+            "H3": "N",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E3",
+          "text": "Reporter says interleaving submissions with result checks, and adding timeouts to result(), does not help.",
+          "ref": "https://github.com/python/cpython/issues/115634",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "low",
+          "ratings": {
+            "H1": "N",
+            "H2": "N",
+            "H3": "C",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E4",
+          "text": "On WSL2 with 3.12/3.11/main, the same script printed a traceback through popen_spawn_posix (spawn start method) ending in a RuntimeError about starting a process before bootstrapping finished, followed by BrokenProcessPool. It did not hang.",
+          "ref": "https://github.com/python/cpython/issues/115634#issuecomment-1951425366",
+          "status": "observed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "N",
+            "H2": "C",
+            "H3": "N",
+            "H4": "N",
+            "H5": "CC",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E5",
+          "text": "Reporter's output on a self-built 3.11.8 with `python -c` printed the same pid twice (139562) and then hung. This is consistent with the first worker running exactly 2 tasks and then nothing running.",
+          "ref": "https://github.com/python/cpython/issues/115634#issuecomment-1951448221",
+          "status": "observed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E6",
+          "text": "Reporter's colleague gets BrokenProcessPool, not a hang, on bare-metal Linux 3.11.7/3.11.8/3.12.2 and the Docker python 3.12.2 image. Another commenter could not reproduce the hang on WSL2 Ubuntu 20.04.",
+          "ref": "https://github.com/python/cpython/issues/115634#issuecomment-1951448221",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "N",
+            "H2": "N",
+            "H3": "N",
+            "H4": "N",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E7",
+          "text": "In Docker (python:3.11.8, 3.12.2, 3.13.0a4), running broken.py as a script gives BrokenProcessPool. Running the same code via `python3 -c` prints '4' twice and then hangs until timeout kills it. Python 3.10 fails with a TypeError because the keyword argument does not exist there.",
+          "ref": "https://github.com/python/cpython/issues/115634#issuecomment-1951465315",
+          "status": "observed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "I",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E8",
+          "text": "With an `if __name__ == '__main__'` guard, hanging occurs for both script and inlined forms. A minimal variant using `exe.submit(print, i)` for 10 tasks also reproduces, and a second commenter confirmed it.",
+          "ref": "https://github.com/python/cpython/issues/115634#issuecomment-1951472102",
+          "status": "observed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "N",
+            "H5": "II",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E9",
+          "text": "Confirmation that with the `__name__` guard both the script and inline forms hang.",
+          "ref": "https://github.com/python/cpython/issues/115634#issuecomment-1951473368",
+          "status": "observed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "N",
+            "H5": "II",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E10",
+          "text": "The original WSL2 Ubuntu Python was 3.11.0rc1 (pre-release). The hang was still reproduced on release builds (3.11.8, 3.12.2) and on the 3.11.7/3.12.1 deadsnakes builds.",
+          "ref": "https://github.com/python/cpython/issues/115634#issuecomment-1951448221",
+          "status": "observed",
+          "credibility": "high",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "N",
+            "H2": "N",
+            "H3": "N",
+            "H4": "I",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E11",
+          "text": "Docker (via podman emulation) python:3.11.8 running the unguarded script gave BrokenProcessPool, so the unguarded-script failure mode occurs outside WSL2.",
+          "ref": "https://github.com/python/cpython/issues/115634#issuecomment-1951452458",
+          "status": "observed",
+          "credibility": "high",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "N",
+            "H2": "N",
+            "H3": "N",
+            "H4": "I",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T1",
+          "text": "PROPOSED: Run the guarded repro with multiprocessing.log_to_stderr(logging.DEBUG), and when it hangs run `ps --ppid <main pid>`. Outcome rated: no live pool worker child exists after the first worker exits.",
+          "ref": "proposed: guarded repro + log_to_stderr(DEBUG) + ps at hang",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "CC",
+            "H2": "II",
+            "H3": "N",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T2",
+          "text": "PROPOSED: Run the guarded repro with 2 and 3 submitted tasks (max_tasks_per_child=2, 1 worker). Outcome rated: 2 tasks complete, 3 tasks hang on the third result, so the first restart is the failure point.",
+          "ref": "proposed: guarded repro with submit counts 2 and 3",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "N",
+            "H5": "I",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T3",
+          "text": "PROPOSED: Run the guarded repro with an explicit mp_context=multiprocessing.get_context('forkserver'). Outcome rated: it still hangs, so the problem is not specific to the spawn bootstrap path.",
+          "ref": "proposed: ProcessPoolExecutor(1, max_tasks_per_child=2, mp_context=get_context('forkserver'))",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "I",
+            "H3": "C",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T4",
+          "text": "PROPOSED: Run the guarded repro on native bare-metal Linux and on macOS (spawn default), outside WSL2 and Docker. Outcome rated: it still hangs.",
+          "ref": "proposed: guarded repro on bare-metal Linux and macOS",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "II",
+            "H5": "I",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T5",
+          "text": "PROPOSED: At the hang, dump thread stacks with py-spy or faulthandler.dump_traceback_later. Outcome rated: the manager thread is idle in connection.wait with items still pending, not blocked on a lock.",
+          "ref": "proposed: py-spy dump --pid <main pid> at hang",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "II",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "jest-15712",
+    "issue": "https://github.com/jestjs/jest/issues/15712",
+    "analysis": {
+      "title": "Jest 30.0.3: \"Runner is not a constructor\" with nested relative path and Yarn",
+      "question": "Why does `npx jest` run from foo/bar/dip in the jest-runner-bug repro (installed with Yarn 1.22.22, Jest 30.0.3) fail with \"Runner is not a constructor\" while `yarn jest` works?",
+      "hypotheses": [
+        {
+          "id": "H1",
+          "text": "jest-resolve resolves the relative runner path against the wrong base directory or cwd. Under npx this yields a path like `../../../`, so the wrong module (or none) is loaded as the runner."
+        },
+        {
+          "id": "H2",
+          "text": "unrs-resolver mishandles relative or nested paths. With the directory layout Yarn produces, it returns a different file from the one Node's resolution would return."
+        },
+        {
+          "id": "H3",
+          "text": "npx and yarn launch Jest with different environments (cwd, INIT_CWD, PWD or npm_* variables). Jest computes a different rootDir or runner path from them."
+        },
+        {
+          "id": "H4",
+          "text": "The runner module loads but its export shape (CJS/ESM interop, namespace object versus default export) is not a constructor."
+        },
+        {
+          "id": "H5",
+          "text": "Yarn classic's install layout (symlinked or linked local package, different hoisting) makes the realpath of the runner differ from its logical path. This breaks resolution only when the directory is deeply nested."
+        },
+        {
+          "id": "H6",
+          "text": "Something else, not covered by H1-H5.",
+          "catch_all": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "status": "observed",
+          "text": "Following the repro (clone G-Rath/jest-runner-bug, `yarn install`, cd foo/bar/dip, `npx jest`), Jest errors with \"Runner is not a constructor\" on Jest 30.0.3, Node 20.19.0.",
+          "ref": "https://github.com/jestjs/jest/issues/15712",
+          "credibility": "high",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "C",
+            "H5": "C",
+            "H6": "C"
+          }
+        },
+        {
+          "id": "E2",
+          "status": "observed",
+          "text": "The reporter says it only seems to happen with Yarn and when the working directory is nested more than two directories deep.",
+          "ref": "https://github.com/jestjs/jest/issues/15712",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "I",
+            "H5": "CC",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E3",
+          "status": "observed",
+          "text": "The reporter's own digging suggests the problem lies with jest-resolve and/or unrs-resolver (a suspicion, not a demonstrated cause).",
+          "ref": "https://github.com/jestjs/jest/issues/15712",
+          "credibility": "low",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "N",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E4",
+          "status": "observed",
+          "text": "A commenter states the bug only affects the jest-runner-eslint test suite and does not impact using that runner with Jest v30 downstream.",
+          "ref": "https://github.com/jestjs/jest/issues/15712#issuecomment-3022090981",
+          "credibility": "medium",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "N",
+            "H3": "C",
+            "H4": "N",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E5",
+          "status": "observed",
+          "text": "The commenter investigating reports that `yarn jest` works and `npx jest` does not, in the same repro.",
+          "ref": "https://github.com/jestjs/jest/issues/15712#issuecomment-3022939123",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "I",
+            "H3": "CC",
+            "H4": "II",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E6",
+          "status": "observed",
+          "text": "The commenter reports (with screenshots) that the runner path differs between the two launchers: `jest-runner-./` under `yarn jest` versus `jest-runner-../../../` under `npx jest`. They do not know where `../../../` is generated.",
+          "ref": "https://github.com/jestjs/jest/issues/15712#issuecomment-3022939123",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "CC",
+            "H2": "C",
+            "H3": "C",
+            "H4": "II",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E7",
+          "status": "observed",
+          "text": "Environment reported: Ubuntu 22.04, Node 20.19.0, Yarn 1.22.22, npm 10.8.2.",
+          "ref": "https://github.com/jestjs/jest/issues/15712",
+          "credibility": "high",
+          "relevance": "low",
+          "ratings": {
+            "H1": "N",
+            "H2": "N",
+            "H3": "N",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "P1",
+          "status": "proposed",
+          "text": "In foo/bar/dip run `npx jest --showConfig` and `yarn jest --showConfig` and diff the rootDir, cwd and runner values. Outcome rated: the configs differ in rootDir or runner.",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "I",
+            "H3": "CC",
+            "H4": "II",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "P2",
+          "status": "proposed",
+          "text": "Print INIT_CWD, PWD, process.cwd() and npm_config_* variables from inside the Jest process under `npx jest` and under `yarn jest`. Outcome rated: they differ and the `../../../` offset matches the difference.",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "I",
+            "H3": "CC",
+            "H4": "II",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "P3",
+          "status": "proposed",
+          "text": "Call unrs-resolver directly with the failing basedir and runner specifier and compare against Node's `require.resolve` with the same inputs. Outcome rated: unrs-resolver returns a different file.",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "I",
+            "H2": "CC",
+            "H3": "I",
+            "H4": "II",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "P4",
+          "status": "proposed",
+          "text": "Repeat the repro with `npm install` instead of Yarn, at the same depth, and run `npx jest`. Outcome rated: the error disappears.",
+          "credibility": "high",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "N",
+            "H2": "C",
+            "H3": "I",
+            "H4": "N",
+            "H5": "CC",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "P5",
+          "status": "proposed",
+          "text": "In the failing case, log the resolved runner path and `typeof`/keys of the loaded module. Outcome rated: the path is a valid runner file and the export is a function or class.",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "II",
+            "H2": "II",
+            "H3": "II",
+            "H4": "II",
+            "H5": "II",
+            "H6": "CC"
+          }
+        },
+        {
+          "id": "P6",
+          "status": "proposed",
+          "text": "Run `npx jest` from directories nested 1, 2, 3 and 4 levels deep in the Yarn-installed repro. Outcome rated: failure begins at depth 3 and grows with depth, with the `../` count in the path tracking depth.",
+          "credibility": "high",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "CC",
+            "H2": "C",
+            "H3": "C",
+            "H4": "II",
+            "H5": "C",
+            "H6": "N"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "numpy-30816",
+    "issue": "https://github.com/numpy/numpy/issues/30816",
+    "analysis": {
+      "title": "np.linalg.norm returns nan/different value on ubuntu-24.04-arm after NumPy 2.4.2",
+      "question": "Why does np.linalg.norm on a stored complex array return nan or a wrong value only on aarch64 Linux (neoversev2, SVE) with NumPy 2.4.2 wheels, but not with 2.4.1 or on other platforms?",
+      "hypotheses": [
+        {
+          "id": "H1",
+          "text": "A bug in the bundled OpenBLAS (0.3.31.dev, commit 5ffbf38b) multithreaded kernel for ARM64 neoversev2/SVE, introduced by the OpenBLAS bump between 2.4.1 and 2.4.2, produces wrong results when more than one thread is used."
+        },
+        {
+          "id": "H2",
+          "text": "The recently changed ARM64 SNRM2/DNRM2 kernel (accumulation in double precision) in OpenBLAS 0.3.31.dev is wrong (e.g. overflow/nan) for some inputs, independent of threading."
+        },
+        {
+          "id": "H3",
+          "text": "A strided/misaligned access issue: norm on complex data computes real/imag parts as stride-2 vector operations, with the imag view only itemsize-aligned, and the OpenBLAS ARM64 kernel mishandles that stride/alignment."
+        },
+        {
+          "id": "H4",
+          "text": "Two different OpenBLAS builds are loaded in one process (numpy's 0.3.31.dev and scipy's 0.3.30), and their interaction (shared thread pool/symbols) corrupts results."
+        },
+        {
+          "id": "H5",
+          "text": "The test input itself (test_array.npy) contains nan/inf/denormal or otherwise non-normalized values, and the change in 2.4.2 only exposes different handling of them."
+        },
+        {
+          "id": "H6",
+          "text": "Something else (e.g. NumPy-level change in 2.4.2, runner/CPU-specific issue, uv/Python build difference).",
+          "catch_all": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "kind": "observed",
+          "text": "Reporter says the code passes on ubuntu-24.04, macos-15, macos-15-intel, windows-2025 and fails on ubuntu-24.04-arm with norm = nan, and other cases give significantly different numeric values; downgrading to 2.4.1 fixes it.",
+          "ref": "https://github.com/numpy/numpy/issues/30816",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "C",
+            "H5": "I",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E2",
+          "kind": "observed",
+          "text": "NumPy was installed from PyPI via uv pip (wheel), and the failing CI run is on a GitHub-hosted arm runner.",
+          "ref": "https://github.com/numpy/numpy/issues/30816#issuecomment-3884165975",
+          "credibility": "medium",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E3",
+          "kind": "observed",
+          "text": "Running with OPENBLAS_NUM_THREADS=1 fixed the failure in the reporter's tests.",
+          "ref": "https://github.com/numpy/numpy/issues/30816#issuecomment-3884468795",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "CC",
+            "H2": "II",
+            "H3": "I",
+            "H4": "C",
+            "H5": "II",
+            "H6": "I"
+          }
+        },
+        {
+          "id": "E4",
+          "kind": "observed",
+          "text": "np.show_runtime() reports numpy 2.4.2 on aarch64, architecture neoversev2 with SVE found, numpy's libscipy_openblas64 version 0.3.31.dev, and a separate scipy libscipy_openblas version 0.3.30, both pthreads.",
+          "ref": "https://github.com/numpy/numpy/issues/30816#issuecomment-3884468795",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "C",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E5",
+          "kind": "observed",
+          "text": "A maintainer (OpenBLAS) reports nothing obvious in 0.3.31 that would not break other architectures, and notes the ARM64 SNRM2 change to double accumulation a month ago would affect single-threaded operation too.",
+          "ref": "https://github.com/numpy/numpy/issues/30816#issuecomment-3884802075",
+          "credibility": "medium",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "I",
+            "H3": "N",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E6",
+          "kind": "observed",
+          "text": "A maintainer states that the norm path should use double vector multiplication with stride 2 (real*imag views), and the imag view is only itemsize-aligned.",
+          "ref": "https://github.com/numpy/numpy/issues/30816#issuecomment-3885003096",
+          "credibility": "low",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "N",
+            "H3": "C",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E7",
+          "kind": "observed",
+          "text": "NumPy 2.4.2 PyPI wheels use scipy-openblas64=0.3.31.22.1, built from OpenBLAS commit 5ffbf38b; a maintainer suspects the OpenBLAS bump may have been made to fix another issue.",
+          "ref": "https://github.com/numpy/numpy/issues/30816#issuecomment-3885321032",
+          "credibility": "medium",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "I",
+            "H5": "I",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "P1",
+          "kind": "proposed",
+          "text": "Run np.linalg.norm on the test array under OPENBLAS_NUM_THREADS=1, 2, 4 and OPENBLAS_CORETYPE=ARMV8 (or NEOVERSEN1) to see whether the failure depends on thread count or on the SVE/neoversev2 kernel.",
+          "ratings": {
+            "H1": "CC",
+            "H2": "I",
+            "H3": "I",
+            "H4": "C",
+            "H5": "II",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "P2",
+          "kind": "proposed",
+          "text": "Check the test array with np.isfinite(a).all(), a.dtype, a.flags, and a.max()/min() on the failing runner, then run norm on a copy (np.ascontiguousarray of real and imag parts separately).",
+          "ratings": {
+            "H1": "N",
+            "H2": "N",
+            "H3": "C",
+            "H4": "N",
+            "H5": "CC",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "P3",
+          "kind": "proposed",
+          "text": "In a clean virtualenv with only numpy 2.4.2 (no scipy installed) on an ubuntu-24.04-arm runner, run the reproducer.",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "II",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "P4",
+          "kind": "proposed",
+          "text": "Call the BLAS primitives directly on the failing runner (scipy.linalg.blas.dnrm2, ddot, and norm of a.real.copy() and a.imag.copy() vs strided views) with the test data and compare to a float64 pure-NumPy reference such as np.sqrt(np.sum(a.real**2 + a.imag**2)).",
+          "ratings": {
+            "H1": "C",
+            "H2": "CC",
+            "H3": "CC",
+            "H4": "C",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "P5",
+          "kind": "proposed",
+          "text": "Install numpy 2.4.1 and 2.4.2 side by side on the arm runner, and run 2.4.2 with the OpenBLAS library from 2.4.1 swapped in (or vice versa) to isolate NumPy code changes from the bundled OpenBLAS.",
+          "ratings": {
+            "H1": "CC",
+            "H2": "CC",
+            "H3": "CC",
+            "H4": "C",
+            "H5": "I",
+            "H6": "II"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "pydantic-12800",
+    "issue": "https://github.com/pydantic/pydantic/issues/12800",
+    "analysis": {
+      "title": "Exponential serialization slowdown in pydantic>=2.11 after assigning a str to an enum field in a field_validator",
+      "question": "Why does model serialization go from 0.044 s to 183 s for deeply nested, discriminated-union payloads once a field_validator assigns a plain string to an enum-typed field, when coercing it to the enum avoids the slowdown?",
+      "hypotheses": [
+        {
+          "id": "H1",
+          "text": "Assigning a raw str to an enum-typed attribute (no validate_assignment) leaves a value of the wrong type. The serializer treats it as an unexpected value and takes a slow fallback path at each nesting level, so the cost compounds."
+        },
+        {
+          "id": "H2",
+          "text": "A model with @model_serializer(mode='wrap') elsewhere in the hierarchy changes how nested models are serialized (e.g. forces inference or fallback). Combined with the type mismatch, this causes repeated re-serialization."
+        },
+        {
+          "id": "H3",
+          "text": "A regression in union / tagged-union serialization in 2.11+: when a member's field has an unexpected type, the serializer retries other union members (up to 17) at every level, giving multiplicative cost across 8 levels of nesting."
+        },
+        {
+          "id": "H4",
+          "text": "The field_validator itself (e.g. info.data access or the validation logic) is slow, and the slowdown is in validation or construction rather than serialization."
+        },
+        {
+          "id": "H5",
+          "text": "The size and shape of the schema and payload (5-level inheritance, depth 8, 17-member unions, 17k JSON lines) is intrinsically slow, independent of the str/enum mismatch."
+        },
+        {
+          "id": "H6",
+          "text": "The cost is building and emitting serialization warnings (PydanticSerializationUnexpectedValue messages) for the mismatched value at every union attempt, not the serialization itself."
+        },
+        {
+          "id": "H7",
+          "catch_all": true,
+          "text": "Something else, e.g. an interaction between StrEnum handling, __future__ annotations or forward-reference schema building, or the FastAPI response path."
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "status": "observed",
+          "text": "The reporter says adding an ordinary field_validator that assigns a str to an enum field raised serialization time of a 17k-line entity from 0.044 s to 183.207 s.",
+          "ref": "https://github.com/pydantic/pydantic/issues/12800",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "CC",
+            "H2": "C",
+            "H3": "C",
+            "H4": "C",
+            "H5": "I",
+            "H6": "C",
+            "H7": "N"
+          }
+        },
+        {
+          "id": "E2",
+          "status": "observed",
+          "text": "The reporter says that coercing the value with FooType(context_settings['foo']) in the same validator brings the time back to 0.041 s.",
+          "ref": "https://github.com/pydantic/pydantic/issues/12800",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "CC",
+            "H2": "C",
+            "H3": "C",
+            "H4": "II",
+            "H5": "II",
+            "H6": "C",
+            "H7": "N"
+          }
+        },
+        {
+          "id": "E3",
+          "status": "observed",
+          "text": "The reporter states that the slowdown happens only if some other model overrides @model_serializer(mode='wrap'). This is a claim in the issue text, and the reporter calls it strange.",
+          "ref": "https://github.com/pydantic/pydantic/issues/12800",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "CC",
+            "H3": "C",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N",
+            "H7": "N"
+          }
+        },
+        {
+          "id": "E4",
+          "status": "observed",
+          "text": "The issue title attributes the regression to pydantic>=2.11.0b1. The visible body does not show the version-by-version timings.",
+          "ref": "https://github.com/pydantic/pydantic/issues/12800",
+          "credibility": "low",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "N",
+            "H2": "N",
+            "H3": "CC",
+            "H4": "I",
+            "H5": "I",
+            "H6": "N",
+            "H7": "N"
+          }
+        },
+        {
+          "id": "E5",
+          "status": "observed",
+          "text": "The reporter describes the setup as 5-level model inheritance, nesting up to 8 levels, a discriminated union of 17 entities, and a payload of 17k JSON lines.",
+          "ref": "https://github.com/pydantic/pydantic/issues/12800",
+          "credibility": "high",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "CC",
+            "H4": "N",
+            "H5": "C",
+            "H6": "C",
+            "H7": "N"
+          }
+        },
+        {
+          "id": "E6",
+          "status": "observed",
+          "text": "The reporter states that the MRE, run as pasted with pydantic==2.12.5, takes 5 s as its 'base' serialization time, and that many variables affect it.",
+          "ref": "https://github.com/pydantic/pydantic/issues/12800",
+          "credibility": "medium",
+          "relevance": "low",
+          "ratings": {
+            "H1": "N",
+            "H2": "N",
+            "H3": "C",
+            "H4": "N",
+            "H5": "C",
+            "H6": "N",
+            "H7": "N"
+          }
+        },
+        {
+          "id": "P1",
+          "status": "proposed",
+          "text": "Run the MRE with the str assignment on pydantic 2.10.x and on 2.11.0b1 / 2.12.5. Expected outcome to rate: fast on 2.10.x and slow on 2.11+.",
+          "ref": null,
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "CC",
+            "H4": "I",
+            "H5": "I",
+            "H6": "C",
+            "H7": "N"
+          }
+        },
+        {
+          "id": "P2",
+          "status": "proposed",
+          "text": "Keep the str assignment but remove the @model_serializer(mode='wrap') from the other model in the MRE and time dump. Expected outcome to rate: the slowdown disappears.",
+          "ref": null,
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "II",
+            "H2": "CC",
+            "H3": "C",
+            "H4": "I",
+            "H5": "I",
+            "H6": "N",
+            "H7": "N"
+          }
+        },
+        {
+          "id": "P3",
+          "status": "proposed",
+          "text": "Time model_dump / TypeAdapter.dump_python with warnings=False versus warnings=True on the slow case. Expected outcome to rate: time drops sharply with warnings=False.",
+          "ref": null,
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "N",
+            "H2": "N",
+            "H3": "N",
+            "H4": "II",
+            "H5": "II",
+            "H6": "CC",
+            "H7": "N"
+          }
+        },
+        {
+          "id": "P4",
+          "status": "proposed",
+          "text": "Vary nesting depth from 1 to 8 with the 17-member discriminated union and the str assignment, and plot time against depth. Expected outcome to rate: time grows exponentially with depth, while the enum-coerced variant stays flat.",
+          "ref": null,
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "CC",
+            "H4": "II",
+            "H5": "I",
+            "H6": "C",
+            "H7": "N"
+          }
+        },
+        {
+          "id": "P5",
+          "status": "proposed",
+          "text": "Time only validation / construction (model_validate with the validator) separately from dump. Expected outcome to rate: validation is fast and only dump is slow.",
+          "ref": null,
+          "credibility": "high",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "II",
+            "H5": "I",
+            "H6": "C",
+            "H7": "N"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "pydantic-9545",
+    "issue": "https://github.com/pydantic/pydantic/issues/9545",
+    "analysis": {
+      "title": "Spurious cyclic-reference / recursion_loop errors on deeply nested acyclic data (pydantic #9545)",
+      "question": "Why does pydantic report a cyclic reference (validation: recursion_loop; serialization: 'Circular reference detected') for deeply nested input that contains no actual cycle?",
+      "hypotheses": [
+        {
+          "id": "H1",
+          "text": "A fixed depth cap in the pydantic-core recursion guard is hit by deep nesting and is reported as a cyclic reference. Failure depends on nesting depth (about 256 for validation, about 128 for serialization), not on content."
+        },
+        {
+          "id": "H2",
+          "text": "The recursion guard tracks visited objects by identity (id/address). Reused ids of temporary or interned objects produce false 'already visiting' hits, so failures depend on allocation patterns rather than depth."
+        },
+        {
+          "id": "H3",
+          "text": "A native stack-safety limit (stack headroom check) in the Rust code is mapped to the same cyclic-reference error. The failing depth would vary with platform, build and thread stack size."
+        },
+        {
+          "id": "H4",
+          "text": "Total input size or node count, not depth, triggers the error (for example a counter that accumulates across a large document)."
+        },
+        {
+          "id": "H5",
+          "text": "The failure is specific to schema shape (discriminated unions, forward-ref/definition references, or Optional self-reference) and not to depth in general."
+        },
+        {
+          "id": "H6",
+          "text": "Something else, such as a Python-level or json-parsing effect, a version-specific regression, or an interaction not listed above.",
+          "catch_all": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "text": "Reporter says Model.model_validate(json.loads(...)) yields spurious cyclic-reference detections (pydantic 2.7.2, pydantic-core 2.18.3, Python 3.12.3).",
+          "ref": "https://github.com/pydantic/pydantic/issues/9545",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "C",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E2",
+          "text": "Reporter reproduces on 2.8.2 / core 2.20.1 with a roughly 3.2 MB x.json: 39 validation errors whose location paths are extremely long, repeating Tactic.details / Sequence.elements chains.",
+          "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-2283201455",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "N",
+            "H3": "C",
+            "H4": "C",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E3",
+          "text": "Reporter states the model is a simple ADT and the data is freshly deserialized from JSON, so it cannot contain cyclic references.",
+          "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-3448484999",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "I",
+            "H3": "C",
+            "H4": "C",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E4",
+          "text": "A commenter with similar use cases (AST dumps) reports that only the larger inputs trigger the bug.",
+          "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-3449005179",
+          "status": "observed",
+          "credibility": "low",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "N",
+            "H3": "C",
+            "H4": "CC",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E5",
+          "text": "A commenter posts a minimal repro: a single self-referencing model A with Optional[A], no unions or discriminators. They report it fails starting at nesting depth 256.",
+          "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-3453366822",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "CC",
+            "H2": "I",
+            "H3": "C",
+            "H4": "I",
+            "H5": "I",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E6",
+          "text": "The same commenter reports a discriminated-union model (EventSequence/EventTactic) whose model_dump() hangs at depth 128 (reported on that comment's version).",
+          "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-3453366822",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "N",
+            "H3": "N",
+            "H4": "I",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E7",
+          "text": "A maintainer says they could not reproduce on v2.8.2 and asks whether it still occurs. The reporter replies that it does on 2.8.2.",
+          "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-2263837862",
+          "status": "observed",
+          "credibility": "low",
+          "relevance": "low",
+          "ratings": {
+            "H1": "N",
+            "H2": "C",
+            "H3": "C",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E8",
+          "text": "A commenter reports the depth-256 Optional[A] repro still raises 'Recursion error - cyclic reference detected [type=recursion_loop]' on pydantic 2.14.1 / pydantic-core 2.50.1.",
+          "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-6241789522",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "I",
+            "H3": "C",
+            "H4": "I",
+            "H5": "I",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E9",
+          "text": "The same commenter reports the depth-128 discriminated-union model_dump() no longer hangs on 2.14.1. It fails fast with 'ValueError: Circular reference detected (depth exceeded)'.",
+          "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-6241789522",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "CC",
+            "H2": "I",
+            "H3": "I",
+            "H4": "I",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E10",
+          "text": "A commenter reports the bug persists on Python 3.13.7 + pydantic 2.11.9.",
+          "ref": "https://github.com/pydantic/pydantic/issues/9545#issuecomment-3348587909",
+          "status": "observed",
+          "credibility": "low",
+          "relevance": "low",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "N",
+            "H4": "C",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T1",
+          "text": "PROPOSED: Sweep depth n (250-260, then 512, 1000) for the Optional[A] repro and record the exact threshold. Repeat in threads with different threading.stack_size values and on another OS/arch. Predicted outcome: the same sharp threshold regardless of stack size and platform.",
+          "status": "proposed",
+          "ratings": {
+            "H1": "CC",
+            "H2": "I",
+            "H3": "II",
+            "H4": "II",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T2",
+          "text": "PROPOSED: Validate a wide, shallow acyclic input (for example a list of 1,000,000 small models, or a tree of depth 10 with millions of nodes). Predicted outcome: validates without error.",
+          "status": "proposed",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "II",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T3",
+          "text": "PROPOSED: Run the depth-256 chain with the Optional[A] schema, then with the discriminated-union EventTactic/Event schema, then with a plain list-nesting schema, and compare thresholds. Predicted outcome: all schemas fail at a comparable depth, independent of union or discriminator use.",
+          "status": "proposed",
+          "ratings": {
+            "H1": "CC",
+            "H2": "N",
+            "H3": "C",
+            "H4": "N",
+            "H5": "II",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T4",
+          "text": "PROPOSED: Run the depth-255 and depth-256 validations 1,000 times each in one process, varying gc and allocation pressure. Predicted outcome: results are fully deterministic (255 always passes, 256 always fails).",
+          "status": "proposed",
+          "ratings": {
+            "H1": "CC",
+            "H2": "II",
+            "H3": "C",
+            "H4": "C",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T5",
+          "text": "PROPOSED: Read pydantic-core's recursion guard (src/recursion_guard.rs and its callers) and check for an explicit depth counter with a constant limit that produces the recursion_loop / 'depth exceeded' errors. Predicted outcome: an explicit constant depth limit exists and matches the observed thresholds.",
+          "status": "proposed",
+          "ratings": {
+            "H1": "CC",
+            "H2": "I",
+            "H3": "II",
+            "H4": "II",
+            "H5": "N",
+            "H6": "N"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "pytest-13312",
+    "issue": "https://github.com/pytest-dev/pytest/issues/13312",
+    "analysis": {
+      "title": "pytest #13312: KeyError during fixture reordering on PyPy",
+      "question": "What causes pytest 8.x on PyPy to intermittently raise a KeyError while reordering items during collection, apparently because a duplicate key ends up in an ordered dict?",
+      "hypotheses": [
+        {
+          "id": "H1",
+          "text": "A PyPy bug in OrderedDict (app_odict.py: move_to_end implemented as del plus re-set) can leave a duplicate or stale key, so a later lookup raises KeyError."
+        },
+        {
+          "id": "H2",
+          "text": "A PyPy bug in the underlying dict strategy (not specific to OrderedDict) corrupts key bookkeeping depending on dict size or strategy transitions. It shows up in pytest's reordering dicts only for this specific shape of data."
+        },
+        {
+          "id": "H3",
+          "text": "A pytest bug in the fixture-reordering code (reorder_items / get_parametrized_fixture_keys, the 8.2.2 regression) mutates or relies on dict/OrderedDict state in a way that is only incidentally valid on CPython. PyPy exposes it."
+        },
+        {
+          "id": "H4",
+          "text": "The parametrized-fixture param objects (dataclasses with a custom __str__) have unstable or inconsistent __hash__/__eq__. Equal params get distinct keys, or a key's hash changes between insertion and lookup, producing the duplicate or missing key."
+        },
+        {
+          "id": "H5",
+          "text": "PyPy GC or finalization timing (for example weakref/id-based keys or object moves) makes the outcome nondeterministic, so the crash depends on allocation history."
+        },
+        {
+          "id": "H6",
+          "text": "Something else: another cause not covered by H1-H5.",
+          "catch_all": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "status": "observed",
+          "text": "The reporter says the traceback only happens on PyPy (PyPy 3.9.19 / 7.3.16, pytest 8.3.5). The INTERNALERROR occurs in pytest_collection -> session.perform_collect after 'collected 1161 items'. The title attributes it to a KeyError while reordering fixtures.",
+          "ref": "https://github.com/pytest-dev/pytest/issues/13312",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "I",
+            "H4": "N",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E2",
+          "status": "observed",
+          "text": "The tests worked at first with @pytest.mark.parametrize. The crash appeared after refactoring commits converted the params into a parametrized fixture that depends on request: pytest.FixtureRequest. The params are dataclasses with __str__.",
+          "ref": "https://github.com/pytest-dev/pytest/issues/13312",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "N",
+            "H2": "N",
+            "H3": "C",
+            "H4": "C",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E3",
+          "status": "observed",
+          "text": "The reporter could not shrink the reproduction further. At some point deselecting one more test made it work, so the failure is sensitive to the exact set of collected tests. The reporter suspects PyPy's GC but does not know how to check.",
+          "ref": "https://github.com/pytest-dev/pytest/issues/13312#issuecomment-2792443143",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "N",
+            "H4": "N",
+            "H5": "CC",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E4",
+          "status": "observed",
+          "text": "A commenter read PyPy's odict implementation. Most of it calls into the dict superclass, move_to_end() is literally del plus set again, and nothing stands out on a first glance. They say they cannot debug RPython and would like to know when the duplicate key gets introduced.",
+          "ref": "https://github.com/pytest-dev/pytest/issues/13312#issuecomment-2792227618",
+          "credibility": "low",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "I",
+            "H2": "C",
+            "H3": "N",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "E5",
+          "status": "observed",
+          "text": "The issue is labeled [regression][8.2.2] in its title, implying the same suite did not fail with earlier pytest versions. The title is the reporter's claim and is not verified in the thread.",
+          "ref": "https://github.com/pytest-dev/pytest/issues/13312",
+          "credibility": "medium",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "N",
+            "H2": "N",
+            "H3": "C",
+            "H4": "N",
+            "H5": "N",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T1",
+          "status": "proposed",
+          "text": "Patch pytest's reorder code on PyPy to use a plain dict with d[k] = d.pop(k) instead of OrderedDict.move_to_end (the hack in comment 9). Run the failing suite. Ratings are for the outcome: the crash persists.",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "II",
+            "H2": "C",
+            "H3": "C",
+            "H4": "C",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T2",
+          "status": "proposed",
+          "text": "Replace the dataclass params with plain strings or ints with stable hashes in the failing fixture, keeping the same test set and counts. Ratings are for the outcome: the crash persists.",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "II",
+            "H5": "C",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T3",
+          "status": "proposed",
+          "text": "Run the identical command on PyPy at least 20 times with the same test set and no changes. Ratings are for the outcome: it fails deterministically every time.",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "C",
+            "H5": "II",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T4",
+          "status": "proposed",
+          "text": "Log the sequence of operations (insert, move_to_end, delete) and keys that pytest's reorder code performs in the failing run. Replay that sequence with opaque integer keys in a standalone script on PyPy. Ratings are for the outcome: the standalone replay reproduces the duplicate key or KeyError.",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "CC",
+            "H2": "C",
+            "H3": "II",
+            "H4": "II",
+            "H5": "I",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T5",
+          "status": "proposed",
+          "text": "On PyPy, bisect pytest versions and commits between 8.2.1 and 8.2.2 with the failing suite. Ratings are for the outcome: the bisect lands on a commit that changes the reordering or fixture-key code.",
+          "credibility": "high",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "N",
+            "H2": "N",
+            "H3": "CC",
+            "H4": "N",
+            "H5": "N",
+            "H6": "I"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "pytest-9236",
+    "issue": "https://github.com/pytest-dev/pytest/issues/9236",
+    "analysis": {
+      "title": "pytest #9236: LogCaptureHandler removed from root logger when gc.collect() runs inside a test using caplog",
+      "question": "Why does gc.collect() inside test_a_test_with_caplog remove the LogCaptureHandlers from the root logger, so that caplog.messages stays empty, when a previous xfail test and a no-op hookwrapper in conftest.py are present?",
+      "hypotheses": [
+        {
+          "id": "h1",
+          "text": "The conftest hookwrapper re-raises the failing test's exception through outcome.get_result(). This creates a reference cycle (traceback, frames, outcome) that keeps the _runtest_for frame and its catching_logs `with` blocks alive. The contexts therefore exit only when the cyclic GC runs, and the exit removes the handlers from the root logger."
+        },
+        {
+          "id": "h2",
+          "text": "pytest's own xfail and report handling of the failed test (excinfo kept in CallInfo/report) creates the reference cycle. This is independent of the conftest hookwrapper, which is incidental."
+        },
+        {
+          "id": "h3",
+          "text": "The logging plugin's own generator-based pytest_runtest_call hookwrapper (yield inside `with catching_logs`) is left suspended and never resumed to completion when the exception propagates through the wrapper chain. GC later closes the generator (GeneratorExit), which runs catching_logs.__exit__ and removes handlers from the root logger while another test is running."
+        },
+        {
+          "id": "h4",
+          "text": "The behaviour is specific to the Python 3.8.3 / macOS interpreter's garbage collection or generator finalization and would not occur on newer Python versions."
+        },
+        {
+          "id": "h5",
+          "text": "The LogCaptureHandler objects themselves are garbage collected because nothing holds a strong reference to them, as the issue title suggests."
+        },
+        {
+          "id": "h6",
+          "text": "Something else, such as an interaction with pluggy hook calling or with the live-logging/file handlers, that none of the other hypotheses covers.",
+          "catch_all": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "text": "With the MWE, root.handlers printed before gc.collect() contains two LogCaptureHandler entries. After gc.collect() only _LiveLoggingNullHandler and _FileHandler remain. logger.error('TEST') then leaves caplog.messages empty (IndexError).",
+          "ref": "https://github.com/pytest-dev/pytest/issues/9236",
+          "status": "observed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "h1": "C",
+            "h2": "C",
+            "h3": "C",
+            "h4": "N",
+            "h5": "I",
+            "h6": "N"
+          }
+        },
+        {
+          "id": "e2",
+          "text": "The reporter states that removing the gc.collect() call from the test makes it pass.",
+          "ref": "https://github.com/pytest-dev/pytest/issues/9236",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "h1": "C",
+            "h2": "C",
+            "h3": "C",
+            "h4": "C",
+            "h5": "C",
+            "h6": "N"
+          }
+        },
+        {
+          "id": "e3",
+          "text": "The reporter says the earlier test must be an xfail: the error is not hit if it is an empty pass.",
+          "ref": "https://github.com/pytest-dev/pytest/issues/9236",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "h1": "C",
+            "h2": "CC",
+            "h3": "C",
+            "h4": "N",
+            "h5": "N",
+            "h6": "N"
+          }
+        },
+        {
+          "id": "e4",
+          "text": "The reporter says the conftest hookwrapper, although a no-op that only yields and calls outcome.get_result(), is required to hit the issue.",
+          "ref": "https://github.com/pytest-dev/pytest/issues/9236",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "h1": "CC",
+            "h2": "II",
+            "h3": "C",
+            "h4": "N",
+            "h5": "N",
+            "h6": "N"
+          }
+        },
+        {
+          "id": "e5",
+          "text": "A commenter reproduced the failure. They report that when gc.collect() is called in test_a_test_with_caplog, the __exit__ of the catching_logs context created for the call phase of test_other_test runs and removes that handler and the other one from the root logger.",
+          "ref": "https://github.com/pytest-dev/pytest/issues/9236#issuecomment-962515313",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "h1": "C",
+            "h2": "C",
+            "h3": "C",
+            "h4": "N",
+            "h5": "II",
+            "h6": "N"
+          }
+        },
+        {
+          "id": "e6",
+          "text": "The same commenter reports that gc.collect() deterministically triggers the __exit__ of a catching_logs instance created in a previous test, in the middle of the later test.",
+          "ref": "https://github.com/pytest-dev/pytest/issues/9236#issuecomment-962517594",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "h1": "C",
+            "h2": "C",
+            "h3": "C",
+            "h4": "N",
+            "h5": "II",
+            "h6": "N"
+          }
+        },
+        {
+          "id": "e7",
+          "text": "The commenter reports that in the call phase of test_other_test, the __exit__ methods of the two catching_logs contexts in _runtest_for are not called immediately, only when gc.collect() is called.",
+          "ref": "https://github.com/pytest-dev/pytest/issues/9236#issuecomment-962518815",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "h1": "CC",
+            "h2": "CC",
+            "h3": "CC",
+            "h4": "N",
+            "h5": "II",
+            "h6": "N"
+          }
+        },
+        {
+          "id": "t1",
+          "text": "PROPOSED: Run the unchanged MWE on pytest 6.2.5 under a newer Python (for example 3.10 or 3.11), on Linux as well. Outcome rated: the failure still occurs.",
+          "ref": "proposed: pytest test.py (python 3.11, pytest 6.2.5)",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "h1": "C",
+            "h2": "C",
+            "h3": "C",
+            "h4": "II",
+            "h5": "C",
+            "h6": "N"
+          }
+        },
+        {
+          "id": "t2",
+          "text": "PROPOSED: Change the conftest hookwrapper to only `yield` without calling outcome.get_result(). Outcome rated: the failure still occurs.",
+          "ref": "proposed: edit conftest.py, then pytest test.py",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "h1": "II",
+            "h2": "C",
+            "h3": "N",
+            "h4": "N",
+            "h5": "N",
+            "h6": "N"
+          }
+        },
+        {
+          "id": "t3",
+          "text": "PROPOSED: Replace the xfail test with a plain failing test (no xfail marker), keeping the hookwrapper and gc.collect(). Outcome rated: the earlier test is reported as a failure and caplog still ends up empty in the later test.",
+          "ref": "proposed: edit test.py, then pytest test.py",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "medium",
+          "ratings": {
+            "h1": "C",
+            "h2": "I",
+            "h3": "C",
+            "h4": "N",
+            "h5": "N",
+            "h6": "N"
+          }
+        },
+        {
+          "id": "t4",
+          "text": "PROPOSED: In the later test, call gc.set_debug(gc.DEBUG_SAVEALL), then gc.collect(), then inspect gc.garbage and gc.get_referrers for the frame of _runtest_for and for generator objects of the logging plugin's pytest_runtest_call. Outcome rated: gc.garbage contains a suspended generator or frame belonging to the logging plugin's hookwrapper, which holds the catching_logs contexts.",
+          "ref": "proposed: add gc.set_debug(gc.DEBUG_SAVEALL) and print gc.garbage in test_a_test_with_caplog",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "h1": "C",
+            "h2": "C",
+            "h3": "CC",
+            "h4": "N",
+            "h5": "II",
+            "h6": "I"
+          }
+        },
+        {
+          "id": "t5",
+          "text": "PROPOSED: Print id() of the handlers in logging.root.handlers during test_other_test's call phase and again in test_a_test_with_caplog. Outcome rated: the handlers removed at gc.collect() are the same objects that were installed for the earlier test, not new objects collected from memory.",
+          "ref": "proposed: print(id(h)) for h in logging.root.handlers in both tests",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "medium",
+          "ratings": {
+            "h1": "C",
+            "h2": "C",
+            "h3": "C",
+            "h4": "N",
+            "h5": "I",
+            "h6": "N"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "webpack-19394",
+    "issue": "https://github.com/webpack/webpack/issues/19394",
+    "analysis": {
+      "title": "webpack 5.99.0 regression: runtime ReferenceError ([something] not defined) that 5.98.0 does not show",
+      "question": "What change or condition in webpack 5.99.0 makes the built app throw a ReferenceError at runtime in both dev and prod, when the same app built with 5.98.0 runs correctly?",
+      "hypotheses": [
+        {
+          "id": "H1",
+          "text": "A change in 5.99.0 to module concatenation / scope hoisting renames or drops a top-level binding, so the emitted code references an identifier that is never declared.",
+          "catch_all": false
+        },
+        {
+          "id": "H2",
+          "text": "A new 5.99.0 optimization (e.g. export or constant inlining, or changed tree-shaking) removes a declaration while a reference to it is still emitted.",
+          "catch_all": false
+        },
+        {
+          "id": "H3",
+          "text": "A specific third-party library code pattern (a tanstack package was raised in the thread) is mishandled by the 5.99.0 parser or code generation, producing an undeclared reference.",
+          "catch_all": false
+        },
+        {
+          "id": "H4",
+          "text": "The minifier (e.g. terser) mangles or drops a binding, and the 5.99.0 output merely exposes it.",
+          "catch_all": false
+        },
+        {
+          "id": "H5",
+          "text": "A custom plugin, loader or configuration in the affected apps depends on webpack internals that changed in 5.99.0 and produces broken output.",
+          "catch_all": false
+        },
+        {
+          "id": "H6",
+          "text": "Something else (e.g. a changed runtime-requirement or chunk-graph behaviour not covered above).",
+          "catch_all": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "text": "Reporter says downgrading from 5.99.0 to 5.98.0 makes the app work as expected, so 5.99.0 is affected.",
+          "ref": "https://github.com/webpack/webpack/issues/19394",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "N",
+            "H5": "C",
+            "H6": "C"
+          }
+        },
+        {
+          "id": "E2",
+          "text": "Reporter says the build completes without errors and the ReferenceError appears only when running the app.",
+          "ref": "https://github.com/webpack/webpack/issues/19394",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "C",
+            "H5": "C",
+            "H6": "C"
+          }
+        },
+        {
+          "id": "E3",
+          "text": "Reporter says the behaviour is the same in production and development builds, including the hot-reload setup, and confirms dev and prod mode again after being asked whether it was production-only.",
+          "ref": "https://github.com/webpack/webpack/issues/19394#issuecomment-2784201092",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "II",
+            "H5": "C",
+            "H6": "C"
+          }
+        },
+        {
+          "id": "E4",
+          "text": "A second user (sgilberg) says they were investigating the same issue in their own app and reached the same conclusion.",
+          "ref": "https://github.com/webpack/webpack/issues/19394#issuecomment-2784165886",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "medium",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "N",
+            "H5": "I",
+            "H6": "C"
+          }
+        },
+        {
+          "id": "E5",
+          "text": "Reporter lists Node.js v22.14.0 and says the issue occurs on both MacOS and Ubuntu.",
+          "ref": "https://github.com/webpack/webpack/issues/19394",
+          "status": "observed",
+          "credibility": "medium",
+          "relevance": "low",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "C",
+            "H5": "C",
+            "H6": "C"
+          }
+        },
+        {
+          "id": "T1",
+          "text": "Proposed: build with 5.99.0 and optimization.concatenateModules set to false (dev and prod). Rated for the outcome that the ReferenceError still occurs.",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "II",
+            "H2": "C",
+            "H3": "C",
+            "H4": "C",
+            "H5": "C",
+            "H6": "C"
+          }
+        },
+        {
+          "id": "T2",
+          "text": "Proposed: git bisect webpack between v5.98.0 and v5.99.0 against the affected app, and inspect the first bad commit. Rated for the outcome that it touches export/constant inlining or tree-shaking code.",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "I",
+            "H2": "CC",
+            "H3": "N",
+            "H4": "II",
+            "H5": "I",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T3",
+          "text": "Proposed: build a minimal entry that imports only the suspected tanstack package(s) with 5.99.0 and run it. Rated for the outcome that the ReferenceError reproduces.",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "CC",
+            "H4": "N",
+            "H5": "II",
+            "H6": "N"
+          }
+        },
+        {
+          "id": "T4",
+          "text": "Proposed: build the affected app with 5.99.0 using a stripped-down config (no custom plugins or loaders, optimization.minimize false). Rated for the outcome that the ReferenceError still occurs.",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "C",
+            "H2": "C",
+            "H3": "C",
+            "H4": "II",
+            "H5": "II",
+            "H6": "C"
+          }
+        },
+        {
+          "id": "T5",
+          "text": "Proposed: diff the unminified 5.98.0 and 5.99.0 bundles for the undefined identifier named in the error. Rated for the outcome that its declaration is missing or renamed inside a concatenated module group in the 5.99.0 output.",
+          "status": "proposed",
+          "credibility": "high",
+          "relevance": "high",
+          "ratings": {
+            "H1": "CC",
+            "H2": "C",
+            "H3": "N",
+            "H4": "II",
+            "H5": "N",
+            "H6": "I"
+          }
+        }
+      ]
+    }
+  }
+]

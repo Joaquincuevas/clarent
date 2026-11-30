@@ -2,7 +2,7 @@ name: docs
 # Builds the MkDocs site (English and Spanish) and publishes it to GitHub Pages.
 on:
   push:
-    branches: [main, feat/playground]
+    branches: [main]
     paths: ["docs/**", "mkdocs.yml", "methods/**", "evals/ach/**", "pyproject.toml", "tools/build_playground.py", "tools/playground_smoke.py", "tests/*playground*", ".github/workflows/docs.yml"]
   pull_request:
     paths: ["docs/**", "mkdocs.yml", "methods/**", "evals/ach/**", "pyproject.toml", "tools/build_playground.py", "tools/playground_smoke.py", "tests/*playground*", ".github/workflows/docs.yml"]

@@ -12,6 +12,7 @@ has no evidence. No model runs inside the engines.
 | [`intent`](methods/intent.md) | US Army ADP 6-0 | Delegates with purpose and limits, then checks the change stayed inside them. |
 | [`rcf`](methods/rcf.md) | Kahneman & Tversky; Flyvbjerg | "How long will this take?" from your own PR history, outside view first. |
 | [`aar`](methods/aar.md) | US Army TC 25-20 | After Action Review with computed verdicts and no action without an owner. |
+| [`kt`](methods/kt.md) | Kepner-Tregoe | Specifies an intermittent CI failure as IS / IS NOT and hands the distinctions to `ach`. |
 | [`triz-matrix`](methods/triz-matrix.md) | Altshuller | Inventive principles for "improve X without worsening Y". |
 
 **Does it help?** Measured on real bugs and PRs, with the failures included: see [Evaluation](eval.md). In short:

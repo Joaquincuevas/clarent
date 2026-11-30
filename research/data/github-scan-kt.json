@@ -1,0 +1,557 @@
+{
+ "scanned_at": "2026-11-30",
+ "results": {
+  "kepner tregoe": {
+   "total_count": 9,
+   "items": [
+    {
+     "repo": "yousrariouch146/KepnerTregoe-wizard",
+     "stars": 0,
+     "pushed": "2026-09-01",
+     "archived": false,
+     "lang": "Python",
+     "desc": ""
+    },
+    {
+     "repo": "rlowrance/extending-kepner-tregoe",
+     "stars": 0,
+     "pushed": "2022-07-29",
+     "archived": false,
+     "lang": "Python",
+     "desc": ""
+    },
+    {
+     "repo": "KingaBurnejko/Kepner-Tregoe_Method_Calculator",
+     "stars": 0,
+     "pushed": "2023-02-04",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "Calculator for Kepner-Tregoe decision making method"
+    },
+    {
+     "repo": "KacicnikJan/Programiranje-KT-metod",
+     "stars": 0,
+     "pushed": "2021-01-06",
+     "archived": false,
+     "lang": "C#",
+     "desc": "WPF aplikacija metodo večkriterijskega odločanja Kepner Tregoe (K-T metoda)"
+    },
+    {
+     "repo": "MajorIncident/incidentmapping",
+     "stars": 0,
+     "pushed": "2026-08-19",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "A Visual Drag and Drop Incident Mapping Tool for Kepner-Tregoe"
+    },
+    {
+     "repo": "MajorIncident/Intake",
+     "stars": 0,
+     "pushed": "2026-11-30",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "Browser-first Kepner–Tregoe incident workbook for rapid facilitation, AI-assisted analysis, resilient state, and optional real-time collaboration."
+    },
+    {
+     "repo": "NolanKiwi/pm-system",
+     "stars": 0,
+     "pushed": "2026-05-01",
+     "archived": false,
+     "lang": "Python",
+     "desc": "AI-powered IT Problem Management System — masks sensitive data, applies Kepner-Tregoe analysis via Gemini/GPT, generates structured PM documents"
+    },
+    {
+     "repo": "MajorIncident/KT-ServiceNow",
+     "stars": 0,
+     "pushed": "2026-09-26",
+     "archived": false,
+     "lang": null,
+     "desc": "Kepner-Tregoe ServiceNow apps for Advanced Incident Management, Advanced Problem Management (RCA), and Advanced Case Management, with installation pac"
+    }
+   ]
+  },
+  "kepner-tregoe": {
+   "total_count": 10,
+   "items": [
+    {
+     "repo": "dx111ge/bykt",
+     "stars": 1,
+     "pushed": "2026-02-23",
+     "archived": false,
+     "lang": "PowerShell",
+     "desc": "BYKT ITSM"
+    },
+    {
+     "repo": "yousrariouch146/KepnerTregoe-wizard",
+     "stars": 0,
+     "pushed": "2026-09-01",
+     "archived": false,
+     "lang": "Python",
+     "desc": ""
+    },
+    {
+     "repo": "rlowrance/extending-kepner-tregoe",
+     "stars": 0,
+     "pushed": "2022-07-29",
+     "archived": false,
+     "lang": "Python",
+     "desc": ""
+    },
+    {
+     "repo": "KingaBurnejko/Kepner-Tregoe_Method_Calculator",
+     "stars": 0,
+     "pushed": "2023-02-04",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "Calculator for Kepner-Tregoe decision making method"
+    },
+    {
+     "repo": "KacicnikJan/Programiranje-KT-metod",
+     "stars": 0,
+     "pushed": "2021-01-06",
+     "archived": false,
+     "lang": "C#",
+     "desc": "WPF aplikacija metodo večkriterijskega odločanja Kepner Tregoe (K-T metoda)"
+    },
+    {
+     "repo": "MajorIncident/incidentmapping",
+     "stars": 0,
+     "pushed": "2026-08-19",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "A Visual Drag and Drop Incident Mapping Tool for Kepner-Tregoe"
+    },
+    {
+     "repo": "MajorIncident/Intake",
+     "stars": 0,
+     "pushed": "2026-11-30",
+     "archived": false,
+     "lang": "JavaScript",
+     "desc": "Browser-first Kepner–Tregoe incident workbook for rapid facilitation, AI-assisted analysis, resilient state, and optional real-time collaboration."
+    },
+    {
+     "repo": "NolanKiwi/pm-system",
+     "stars": 0,
+     "pushed": "2026-05-01",
+     "archived": false,
+     "lang": "Python",
+     "desc": "AI-powered IT Problem Management System — masks sensitive data, applies Kepner-Tregoe analysis via Gemini/GPT, generates structured PM documents"
+    }
+   ]
+  },
+  "is not analysis": {
+   "total_count": 5543,
+   "items": [
+    {
+     "repo": "VisActor/VTable",
+     "stars": 3689,
+     "pushed": "2026-11-30",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "VTable is not just a high-performance multidimensional data analysis table, but also a grid artist that creates art between rows and columns."
+    },
+    {
+     "repo": "NAalytics/Assemblies-of-putative-SARS-CoV2-spike-encoding-mRNA-sequences-for-vaccines-BNT-162b2-and-mRNA-1273",
+     "stars": 3352,
+     "pushed": "2021-12-14",
+     "archived": false,
+     "lang": null,
+     "desc": "RNA vaccines have become a key tool in moving forward through the challenges raised both in the current pandemic and in numerous other public health a"
+    },
+    {
+     "repo": "D-X-Y/Awesome-AutoDL",
+     "stars": 2351,
+     "pushed": "2022-09-26",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Automated Deep Learning: Neural Architecture Search Is Not the End (a curated list of AutoDL resources and an in-depth analysis)"
+    },
+    {
+     "repo": "rolling-panda-san/notebooks",
+     "stars": 787,
+     "pushed": "2026-11-30",
+     "archived": false,
+     "lang": "Jupyter Notebook",
+     "desc": "Analysis on systematic trading strategies (e.g., trend-following, carry and mean-reversion). The result is regularly updated. "
+    },
+    {
+     "repo": "intel/libxcam",
+     "stars": 616,
+     "pushed": "2025-05-05",
+     "archived": true,
+     "lang": "C++",
+     "desc": "libXCam is a project for extended camera(not limited in camera) features and focus on image quality improvement and video analysis. There are lots fea"
+    },
+    {
+     "repo": "ZrrSkywalker/Point-NN",
+     "stars": 539,
+     "pushed": "2024-04-09",
+     "archived": false,
+     "lang": "Python",
+     "desc": "[CVPR 2023] Parameter is Not All You Need: Starting from Non-Parametric Networks for 3D Point Cloud Analysis"
+    },
+    {
+     "repo": "uber-archive/sql-differential-privacy",
+     "stars": 402,
+     "pushed": "2019-12-03",
+     "archived": true,
+     "lang": "Scala",
+     "desc": "Dataflow analysis & differential privacy for SQL queries. This project is deprecated and not maintained."
+    },
+    {
+     "repo": "sayantann11/all-classification-templetes-for-ML",
+     "stars": 305,
+     "pushed": "2024-05-15",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Classification - Machine Learning This is ‘Classification’ tutorial which is a part of the Machine Learning course offered by Simplilearn. We will lea"
+    }
+   ]
+  },
+  "problem specification": {
+   "total_count": 505,
+   "items": [
+    {
+     "repo": "exercism/problem-specifications",
+     "stars": 361,
+     "pushed": "2026-11-26",
+     "archived": false,
+     "lang": "Ruby",
+     "desc": "Shared metadata for exercism exercises."
+    },
+    {
+     "repo": "Crell/ApiProblem",
+     "stars": 246,
+     "pushed": "2026-02-03",
+     "archived": false,
+     "lang": "PHP",
+     "desc": "A simple implementation of the api-problem specification. Includes PSR-15 support."
+    },
+    {
+     "repo": "sanusanth/c-basic-programs",
+     "stars": 83,
+     "pushed": "2021-07-24",
+     "archived": false,
+     "lang": null,
+     "desc": "What is C#? C# is pronounced \"C-Sharp\".  It is an object-oriented programming language created by Microsoft that runs on the .NET Framework.  C# has r"
+    },
+    {
+     "repo": "caowenhan/hhuthesis",
+     "stars": 81,
+     "pushed": "2022-02-11",
+     "archived": false,
+     "lang": "TeX",
+     "desc": "Aiming at the dissertations nonstandard format problems such as chart format, writing format and formula format, a simple and easy-to-use LaTeX templa"
+    },
+    {
+     "repo": "SvenGronauer/Bullet-Safety-Gym",
+     "stars": 71,
+     "pushed": "2023-07-07",
+     "archived": false,
+     "lang": "Python",
+     "desc": "An open-source framework to benchmark and assess safety specifications of Reinforcement Learning problems."
+    },
+    {
+     "repo": "sachin-duhan/COMPETITVE-PROGRAMMING",
+     "stars": 67,
+     "pushed": "2021-10-07",
+     "archived": false,
+     "lang": "C++",
+     "desc": "Competitive programming is a mind sport usually held over the Internet or a local network, involving participants trying to program according to provi"
+    },
+    {
+     "repo": "nilbuild/laravel-faulty",
+     "stars": 64,
+     "pushed": "2017-02-18",
+     "archived": false,
+     "lang": "PHP",
+     "desc": "Automatically turn your thrown exceptions to JSON response while conforming to API problem specification"
+    },
+    {
+     "repo": "ReenaS25/DESIGN_AND_SIMULATION_OF_BRANCH_LINE_COUPLER_USING_HFSS",
+     "stars": 50,
+     "pushed": "2024-05-03",
+     "archived": false,
+     "lang": null,
+     "desc": "Strong problem-solving abilities coupled with effective communication skills, enabling successful collaboration with cross-functional teams to achieve"
+    }
+   ]
+  },
+  "flaky matrix": {
+   "total_count": 10,
+   "items": [
+    {
+     "repo": "SuganyaNagarajan85/ci-flake-monitor",
+     "stars": 1,
+     "pushed": "2026-04-12",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Detect and report flaky pytest tests across GitHub Actions matrix runs"
+    },
+    {
+     "repo": "AKogut/playwright-ecommerce-framework",
+     "stars": 1,
+     "pushed": "2026-11-30",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Built a production Playwright + TypeScript E2E framework for SauceDemo with layered architecture (POM, fixtures, selectors), multi-browser CI matrix, "
+    },
+    {
+     "repo": "ejajmahmud/agent-flaky-test-quarantine-matrix",
+     "stars": 0,
+     "pushed": "2026-11-14",
+     "archived": false,
+     "lang": "Python",
+     "desc": ""
+    },
+    {
+     "repo": "Richargh/pipe-test-matrix",
+     "stars": 0,
+     "pushed": "2026-11-29",
+     "archived": false,
+     "lang": "Kotlin",
+     "desc": "Displays a matrix of test failures across recent pipeline runs. Helps identify flaky tests and patterns of failures."
+    },
+    {
+     "repo": "dkasozi/MATRIX",
+     "stars": 0,
+     "pushed": "2025-07-23",
+     "archived": false,
+     "lang": "Blade",
+     "desc": "At MATRIX, we bake happiness from scratch! Every day, we craft fresh, delicious bread, pastries, and desserts using the finest ingredients and a whole"
+    },
+    {
+     "repo": "qacodes-dev/qacodes-github-actions-ci-pipeline",
+     "stars": 0,
+     "pushed": "2026-07-05",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Reference CI pipeline for test automation - matrix runs, artifacts/reports, flaky-retry and fail-on-regression."
+    },
+    {
+     "repo": "ksycz/playwright-test-ai-inspector",
+     "stars": 0,
+     "pushed": "2026-11-30",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Playwright + TypeScript test framework for a demo shop, with offline AI tools for failure analysis, flaky-test detection, failure trends and PR summar"
+    },
+    {
+     "repo": "uzzeemog/CI-CD_Pipelines_QA",
+     "stars": 0,
+     "pushed": "2026-10-06",
+     "archived": false,
+     "lang": null,
+     "desc": "CI/CD test pipeline with GitHub Actions that runs automated UI and API tests on every push and pull request, across a browser matrix, with retries for"
+    }
+   ]
+  },
+  "flaky test analysis": {
+   "total_count": 99,
+   "items": [
+    {
+     "repo": "WithSecureOpenSource/flaky-tests-detection",
+     "stars": 26,
+     "pushed": "2022-12-15",
+     "archived": false,
+     "lang": "Python",
+     "desc": ""
+    },
+    {
+     "repo": "shakhov-dmitrii/pytest-test-observer",
+     "stars": 10,
+     "pushed": "2026-08-12",
+     "archived": false,
+     "lang": "Python",
+     "desc": "A pytest plugin that ships per-test results to ClickHouse for trend analysis, flakiness tracking, and CI observability."
+    },
+    {
+     "repo": "unlikelyzero/playwright-flakerfinder",
+     "stars": 6,
+     "pushed": "2026-08-12",
+     "archived": false,
+     "lang": "TypeScript",
+     "desc": "Find and fix flaky Playwright tests: repeat-each idempotency analysis, quarantine workflow, and diagnostic tooling"
+    },
+    {
+     "repo": "CopilotMe/fixsense-action",
+     "stars": 6,
+     "pushed": "2026-03-26",
+     "archived": false,
+     "lang": null,
+     "desc": "FixSense — AI-powered test failure analysis for your CI pipeline. Analyze flaky tests, detect app bugs vs test bugs, get fix suggestions."
+    },
+    {
+     "repo": "Intelligent-CAT-Lab/FlakyDoctor",
+     "stars": 5,
+     "pushed": "2024-09-10",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Artifact repository for the paper \"Neurosymbolic Repair of Test Flakiness\", In Proceedings of the 33rd ACM SIGSOFT International Symposium on Software"
+    },
+    {
+     "repo": "vidhyampp/MCP-Test-Framework",
+     "stars": 4,
+     "pushed": "2026-07-12",
+     "archived": false,
+     "lang": "Python",
+     "desc": "AI-augmented Playwright + pytest framework for testing MCP servers and UI flows, with optional self-healing, visual triage, fuzzing, and flaky-test an"
+    },
+    {
+     "repo": "Artem7898/flakydetector",
+     "stars": 4,
+     "pushed": "2026-11-22",
+     "archived": false,
+     "lang": "Python",
+     "desc": "FlakyDetector is a research-oriented tool designed to identify non-deterministic (flaky) tests in Python codebases. It bridges the gap between static "
+    },
+    {
+     "repo": "emoss08/assay",
+     "stars": 2,
+     "pushed": "2026-08-11",
+     "archived": false,
+     "lang": "Go",
+     "desc": "Test intelligence for Go — test impact analysis, line-level test selection, mutation testing, flaky-test detection, and coverage risk mapping in one s"
+    }
+   ]
+  },
+  "ci failure analysis": {
+   "total_count": 287,
+   "items": [
+    {
+     "repo": "caeser-org/caeser",
+     "stars": 39,
+     "pushed": "2026-11-27",
+     "archived": false,
+     "lang": "Go",
+     "desc": "CI failure investigation, starting with Go. Connects CI evidence to source code, narrows likely causes, and posts actionable PR reports. Optional AI a"
+    },
+    {
+     "repo": "Jordan-Jarvis/jenkins-mcp-enterprise",
+     "stars": 32,
+     "pushed": "2026-09-21",
+     "archived": false,
+     "lang": "Python",
+     "desc": "The most advanced Jenkins MCP server available - Enterprise debugging, multi-instance management, AI-powered failure analysis, vector search, and conf"
+    },
+    {
+     "repo": "Vasishtha15/ai-cicd-failure-triage-agent",
+     "stars": 23,
+     "pushed": "2026-07-16",
+     "archived": false,
+     "lang": "Python",
+     "desc": "AI-powered GitHub Actions agent that analyses CI/CD pipeline failures (tests, lint, dependencies, Docker) using Anthropic Claude and posts root cause "
+    },
+    {
+     "repo": "WithSecureOpenSource/failures-analysis",
+     "stars": 8,
+     "pushed": "2024-03-11",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Groupping automatically similar failures in the CI/CD pipeline"
+    },
+    {
+     "repo": "subhashkhileri/TestTriage",
+     "stars": 8,
+     "pushed": "2026-09-18",
+     "archived": false,
+     "lang": "Python",
+     "desc": "TestTriage is a RAG agent that analyzes nightly Playwright e2e and CI test failures from OpenShift CI pipelines in GCS. It uses AI vision on screensho"
+    },
+    {
+     "repo": "mustafaabasaran/planizer",
+     "stars": 7,
+     "pushed": "2026-08-30",
+     "archived": false,
+     "lang": "C#",
+     "desc": "SQL Server / T-SQL migration linter: validates and explains DDL before it runs — locking (Sch-M), table rewrite vs metadata-only, reversibility, idemp"
+    },
+    {
+     "repo": "renatoaf/llm-log-analyzer",
+     "stars": 6,
+     "pushed": "2026-07-09",
+     "archived": false,
+     "lang": "Python",
+     "desc": "A log analyzer for CI/CD pipelines that leverages Large Language Models to automatically detect and explain the root cause of failures"
+    },
+    {
+     "repo": "faultline-cli/faultline",
+     "stars": 6,
+     "pushed": "2026-06-05",
+     "archived": false,
+     "lang": "Go",
+     "desc": "Faultline is a deterministic CLI for CI failure diagnosis"
+    }
+   ]
+  },
+  "test failure correlation": {
+   "total_count": 22,
+   "items": [
+    {
+     "repo": "Bluezly/CIRadar",
+     "stars": 2,
+     "pushed": "2026-11-29",
+     "archived": false,
+     "lang": "Go",
+     "desc": "Self-hosted CI failure diagnostics, flaky-test intelligence, incident correlation, and automated repair workflows."
+    },
+    {
+     "repo": "cvijit/Hydraulic_System",
+     "stars": 2,
+     "pushed": "2021-01-13",
+     "archived": false,
+     "lang": "Jupyter Notebook",
+     "desc": "The key role in developing and successfully achieving high-quality results in business is by minimising the cost and maximising the profits. This is p"
+    },
+    {
+     "repo": "correlator-io/correlator",
+     "stars": 1,
+     "pushed": "2026-03-17",
+     "archived": false,
+     "lang": "Go",
+     "desc": "Incident correlation engine for data teams — connects test failures to job runs via OpenLineage"
+    },
+    {
+     "repo": "rajivpravinthanchristopher/RF_Semiconductor_Test_Analyzer",
+     "stars": 1,
+     "pushed": "2026-08-19",
+     "archived": false,
+     "lang": "Python",
+     "desc": "Python-based RF and semiconductor test-data analyzer for automated PASS/FAIL classification, yield analysis, failure detection, correlation analysis, "
+    },
+    {
+     "repo": "lore5g/Chronic_Kidney_Disease_Prediction",
+     "stars": 1,
+     "pushed": "2023-06-14",
+     "archived": false,
+     "lang": "Jupyter Notebook",
+     "desc": "Analysis of the data for a epidemiological study for the Chronic kidney disease. Identification of the correlation between blood test, urine test, age"
+    },
+    {
+     "repo": "correlator-io/correlator-demo",
+     "stars": 1,
+     "pushed": "2026-03-18",
+     "archived": false,
+     "lang": "Python",
+     "desc": "A walkthrough of Correlator — an incident correlation engine that connects test failures to producing job runs to downstream impact across your data s"
+    },
+    {
+     "repo": "Hanyyn/heart-failure-statistical-analysis",
+     "stars": 0,
+     "pushed": "2026-04-22",
+     "archived": false,
+     "lang": null,
+     "desc": "Exploratory data analysis with statistical testing and correlation analysis."
+    },
+    {
+     "repo": "correlator-io/correlator-dbt",
+     "stars": 0,
+     "pushed": "2026-06-08",
+     "archived": false,
+     "lang": "Python",
+     "desc": "dbt plugin that accelerates incident resolution with automated test failure correlation"
+    }
+   ]
+  }
+ }
+}

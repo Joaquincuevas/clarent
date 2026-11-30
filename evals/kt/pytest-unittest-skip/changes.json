@@ -1,0 +1,184 @@
+{
+ "changes": [
+  {
+   "id": "46478fad",
+   "at": "2026-05-22T19:18:01Z",
+   "text": "fix: assign conftest fixtures to Directory nodes during collection",
+   "ref": "https://github.com/pytest-dev/pytest/commit/46478fad53774fad76d829f51679824d0131a0b3"
+  },
+  {
+   "id": "121d7a42",
+   "at": "2026-05-22T19:21:49Z",
+   "text": "deprecate: string-based nodeid/baseid fixture APIs with legacy fallback",
+   "ref": "https://github.com/pytest-dev/pytest/commit/121d7a42a539cbda3fc1d0d53ba53901343a2e23"
+  },
+  {
+   "id": "e804b571",
+   "at": "2026-05-22T19:23:20Z",
+   "text": "docs: add deprecation entry for fixture baseid/nodeid string parameters",
+   "ref": "https://github.com/pytest-dev/pytest/commit/e804b571486b6a910198d647ac5ef0e0b2516a4a"
+  },
+  {
+   "id": "ad045be6",
+   "at": "2026-05-22T19:26:37Z",
+   "text": "test: cover deprecated fixture nodeid legacy paths",
+   "ref": "https://github.com/pytest-dev/pytest/commit/ad045be6d8bf05a1a0e48da589218d1a5dd5a84d"
+  },
+  {
+   "id": "bd001370",
+   "at": "2026-05-23T04:53:52Z",
+   "text": "Merge pull request #14098 from RonnyPfannschmidt/fix-14004-contest-nodeid-assingnment",
+   "ref": "https://github.com/pytest-dev/pytest/commit/bd001370538cf19cced79376a74a9e46ea0fdf68"
+  },
+  {
+   "id": "f15e1a83",
+   "at": "2026-05-23T12:18:03Z",
+   "text": "docs: link the current pytest-xdist newhooks.py from the hooks how-to (#14503)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/f15e1a834efec49250d8413453e9f4ee7b948610"
+  },
+  {
+   "id": "ec0f6d01",
+   "at": "2026-05-23T12:39:18Z",
+   "text": "Improve assertion diffs for mappings (#14504)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/ec0f6d01aef6f324b33be1ba64105edccf537c4b"
+  },
+  {
+   "id": "1d878d31",
+   "at": "2026-05-23T13:12:45Z",
+   "text": "Merge branch 'main' into dependabot/github_actions/hynek/build-and-inspect-python-package-2.18.0",
+   "ref": "https://github.com/pytest-dev/pytest/commit/1d878d31cd434fc26fdea28f0a60920cf9866910"
+  },
+  {
+   "id": "28c17004",
+   "at": "2026-05-23T13:14:59Z",
+   "text": "docs: document doctest fixture parametrization limit (#14487)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/28c1700408767f87e4cf3f10c02afb1ab21f9123"
+  },
+  {
+   "id": "b6c4d919",
+   "at": "2026-05-23T13:15:39Z",
+   "text": "docs: clarify stdlib monkeypatch guidance (#14486)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/b6c4d919f53cc2100da6eb6b74e3d700008f7c54"
+  },
+  {
+   "id": "0a4f8891",
+   "at": "2026-05-23T13:16:12Z",
+   "text": "docs: clarify hookimpl specname limitation (#14485)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/0a4f8891de22ae9bbf7f89252f64ba50080bbedb"
+  },
+  {
+   "id": "62ca6426",
+   "at": "2026-05-23T13:24:47Z",
+   "text": "Fix autouse fixtures running in @unittest.skip classes (#14210)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/62ca642621c0888b044ac5f663c78e86de063887"
+  },
+  {
+   "id": "fd90f701",
+   "at": "2026-05-23T13:29:38Z",
+   "text": "fix missing type annotations on `makepyfile` and `maketxtfile` methods (#14080)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/fd90f701b3356998fc0562a1fae3c52afcf8e0dc"
+  },
+  {
+   "id": "47ed628d",
+   "at": "2026-05-23T13:52:56Z",
+   "text": "Fix monkeypatch.setattr() teardown crash on failed setattr (#14161) (#14209)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/47ed628df2b39ff114c069e70a5cc4ccbdc89b97"
+  },
+  {
+   "id": "1abe84a2",
+   "at": "2026-05-23T13:59:34Z",
+   "text": "Improve error message for module-level __getattr__ issues (#14170)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/1abe84a29554e72f57ac2160d8fbaaafade3bb8c"
+  },
+  {
+   "id": "b8570390",
+   "at": "2026-05-23T14:04:06Z",
+   "text": "doc: Clarify conftest.py hooks unavailable during pytest_addoption (#13954)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/b857039035af33cc040b47a3da285d16acf9fa55"
+  },
+  {
+   "id": "73cbf35b",
+   "at": "2026-05-23T14:27:18Z",
+   "text": "fix: use node= instead of deprecated nodeid= in unittest skip fixture",
+   "ref": "https://github.com/pytest-dev/pytest/commit/73cbf35b59ffcb3963d6e6afde730954342e933a"
+  },
+  {
+   "id": "58d454a6",
+   "at": "2026-05-23T14:43:56Z",
+   "text": "Merge pull request #14505 from Pierre-Sassoulas/fix-unittest-skip-fixture-nodeid",
+   "ref": "https://github.com/pytest-dev/pytest/commit/58d454a6aedce3f57613e40556f474396123e0f2"
+  },
+  {
+   "id": "46ea2a3c",
+   "at": "2026-05-23T15:20:40Z",
+   "text": "Fix capteesys producing doubled output with --capture=no (#14205)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/46ea2a3cfc50ae42310c278387be49d165d71581"
+  },
+  {
+   "id": "ce2bc574",
+   "at": "2026-05-24T08:36:47Z",
+   "text": "fix: show correct program name in argparse help/errors",
+   "ref": "https://github.com/pytest-dev/pytest/commit/ce2bc5744dd712e3facc0a3fe51f51318e5b1842"
+  },
+  {
+   "id": "f3051d2b",
+   "at": "2026-05-24T08:37:58Z",
+   "text": "refactor: address review feedback on prog name implementation",
+   "ref": "https://github.com/pytest-dev/pytest/commit/f3051d2b763082b92253a8d84a8616d0223aec47"
+  },
+  {
+   "id": "438c01d8",
+   "at": "2026-05-24T08:38:37Z",
+   "text": "deprecate: pytest.console_main() for removal in pytest 10",
+   "ref": "https://github.com/pytest-dev/pytest/commit/438c01d8b0d4d42742aa9bc9ee1fef372fe242e6"
+  },
+  {
+   "id": "2134398d",
+   "at": "2026-05-24T10:05:51Z",
+   "text": "doc: Add pytest sprint",
+   "ref": "https://github.com/pytest-dev/pytest/commit/2134398d973c6baded50f2b5ae3c4ef81f37c466"
+  },
+  {
+   "id": "982672e0",
+   "at": "2026-05-24T10:23:53Z",
+   "text": "[refactor] Use match case in ``RaisesGroup._parse_excgroup`` (#14509)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/982672e01b2b820ddf1bd00e3f938d0343acd295"
+  },
+  {
+   "id": "722ef550",
+   "at": "2026-05-24T13:04:33Z",
+   "text": "[refactor] Use match case in ``_get_auto_indent`` (#14512)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/722ef550df48bd3154241b208ce9d11c181da6bb"
+  },
+  {
+   "id": "7c9dec04",
+   "at": "2026-05-24T13:31:50Z",
+   "text": "[automated] Update plugin list (#14507)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/7c9dec04b5c53abf6e83ca9a46069dbdbd9f8068"
+  },
+  {
+   "id": "24d6e24d",
+   "at": "2026-05-24T13:43:25Z",
+   "text": "Add regression test for get_user() OSError handling (#14506)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/24d6e24dfcd375f044304535b1cdec0cd20eaad8"
+  },
+  {
+   "id": "e2dbcb27",
+   "at": "2026-05-24T13:57:34Z",
+   "text": "Fix junitxml count for teardown errors (#14501)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/e2dbcb27f9d44ec510dae964672499c93f78bbc1"
+  },
+  {
+   "id": "9d0a8741",
+   "at": "2026-05-24T14:32:31Z",
+   "text": "[refactor] Avoid calling ``_as_numpy_array`` twice in ``approx`` (#14508)",
+   "ref": "https://github.com/pytest-dev/pytest/commit/9d0a874137c8d1a1286035765f149deb6706d2c5"
+  },
+  {
+   "id": "d84fccb8",
+   "at": "2026-05-24T17:51:03Z",
+   "text": "reduce gc_collect_harder default to 1 on CPython",
+   "ref": "https://github.com/pytest-dev/pytest/commit/d84fccb8a840641287b4873a411346d22591f02d"
+  }
+ ]
+}

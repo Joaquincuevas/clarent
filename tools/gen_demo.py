@@ -16,6 +16,8 @@ ENV = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "PYTHONIOENCODING": "utf-8
 
 # file -> (command, expected exit code). A demo that is supposed to be refused (exit 1) says so here.
 DEMOS = {
+    "kt-analyze.md": (["kt", "analyze", "evals/kt/pytest-unittest-skip/runs.csv", "--outcome", "failed", "--time", "started", "--when", "run,sha", "--dims", "job,os,python,variant,run,sha", "--changes", "evals/kt/pytest-unittest-skip/changes.json"], 0),
+    "kt-to-ach.json": (["kt", "to-ach", "evals/kt/pytest-unittest-skip/runs.csv", "--outcome", "failed", "--time", "started", "--when", "run,sha", "--dims", "job,os,python,variant,run,sha", "--changes", "evals/kt/pytest-unittest-skip/changes.json"], 0),
     "ach-score.md": (["ach", "score", "methods/ach/examples/flaky-test.json"], 0),
     "ach-next.txt": (["ach", "next", "methods/ach/examples/flaky-test.json"], 0),
     "triz-lookup.md": (["triz-matrix", "lookup", "latency", "Device complexity"], 0),

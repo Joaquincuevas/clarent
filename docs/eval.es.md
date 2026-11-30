@@ -27,6 +27,8 @@ Los otros métodos, con un caso real cada uno:
 - **rcf** en 400 PRs de pytest: pronósticos optimistas (66% bajo el P80); la similitud no aportó nada frente al
   historial completo.
 - **intent** con un subagente real: bloqueado una vez por un archivo prohibido, que el subagente luego borró.
+- **kt** en el CI de pytest (642 resultados de jobs): las 2 corridas que fallan, no específico del sistema ni de
+  python; el PR culpable está entre los 6 de 30 commits de la ventana y KT no puede distinguirlo de los otros cinco.
 - **aar** sobre la fuga de axios 1.15.1: veredictos e intervalos calculados; el primer borrador se rechazó por una
   causa faltante.
 

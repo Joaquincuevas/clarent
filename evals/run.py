@@ -23,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-for m in ("ach", "redteam", "spc", "rcf", "aar"):
+for m in ("ach", "redteam", "spc", "rcf", "aar", "kt"):
     sys.path.insert(0, str(REPO / "methods" / m))
 
 from clarent_ach import engine as ach_engine  # noqa: E402
@@ -41,6 +41,9 @@ from clarent_rcf.model import load as rcf_load  # noqa: E402
 from clarent_aar import cli as aar_cli  # noqa: E402
 from clarent_aar import engine as aar_engine  # noqa: E402
 from clarent_aar.model import load as aar_load  # noqa: E402
+from clarent_kt import engine as kt_engine  # noqa: E402
+from clarent_kt import render as kt_render  # noqa: E402
+from clarent_kt.model import load as kt_load, load_changes as kt_changes  # noqa: E402
 
 INVERT = {"CC": "II", "C": "I", "N": "N", "I": "C", "II": "CC"}
 
@@ -198,10 +201,26 @@ def aar_case(d: Path) -> dict:
             "followup_2026_11_28": [a for a, _ in aar_engine.followup(data, dt.date(2026, 11, 28))]}
 
 
+def kt_case(d: Path) -> dict:
+    """Specify real job failures and check the change window holds the change named as the cause afterwards."""
+    case = _load(d / "case.json")
+    res = kt_engine.analyze(kt_load(str(d / "runs.csv"), **case["options"]), changes=kt_changes(str(d / "changes.json")))
+    (HERE / "out").mkdir(exist_ok=True)
+    (HERE / "out" / f"kt-{d.name}.md").write_text(kt_render.markdown(res), encoding="utf-8")
+    truth = case["truth"]
+    window = [c.id for c in res.window_changes]
+    flagged = sorted({c.dim for c in res.distinctions})
+    j = res.joint
+    return {"id": d.name, "rows": res.n, "failures": res.failures, "distinctions": len(res.distinctions),
+            "dims_flagged": flagged, "spec": None if j is None else [j.f_is, j.n_is, j.f_not, j.n_not],
+            "changes_given": res.changes_given, "window": window, "truth_in_window": truth["change"] in window,
+            "not_specific_ok": not set(truth["not_specific_to"]) & set(flagged), "warnings": len(res.warnings)}
+
+
 def _cases(kind: str) -> list[Path]:
     base = HERE / kind
     need = {"ach": "analysis.json", "redteam": "findings.json", "spc": "runs.json", "rcf": "history.json",
-            "aar": "aar.json"}[kind]
+            "aar": "aar.json", "kt": "runs.csv"}[kind]
     return sorted(p for p in base.iterdir() if (p / need).is_file() and (p / "case.json").is_file())
 
 
@@ -211,6 +230,7 @@ def collect() -> dict:
     spc = [spc_case(d) for d in _cases("spc")]
     rcf = [rcf_case(d) for d in _cases("rcf")]
     aar = [aar_case(d) for d in _cases("aar")]
+    kt = [kt_case(d) for d in _cases("kt")]
     n = len(ach)
     summary = {
         "ach_cases": n,
@@ -226,7 +246,9 @@ def collect() -> dict:
     }
     summary["spc_cases"] = len(spc)
     summary["spc_signal_at_change"] = sum(r["signal_at_change"] for r in spc)
-    return {"summary": summary, "ach": ach, "redteam": rt, "spc": spc, "rcf": rcf, "aar": aar}
+    summary["kt_cases"] = len(kt)
+    summary["kt_truth_in_window"] = sum(r["truth_in_window"] for r in kt)
+    return {"summary": summary, "ach": ach, "redteam": rt, "spc": spc, "rcf": rcf, "aar": aar, "kt": kt}
 
 
 def table(res: dict) -> str:
@@ -255,6 +277,13 @@ def table(res: dict) -> str:
         out.append(f"| {r['id']} | {r['tested']} | {r['refused']} | {c['p50']:.0%} / {c['p80']:.0%} / {c['p90']:.0%} | "
                    f"{p['p50']:.2f} / {p['p80']:.2f} / {p['p90']:.2f} | {nc['p50']:.0%} / {nc['p80']:.0%} / {nc['p90']:.0%} | "
                    f"{np_['p50']:.2f} / {np_['p80']:.2f} / {np_['p90']:.2f} |")
+    out += ["", "| runs | rows | failures | spec (IS / IS NOT) | dims flagged | window / changes | truth in window | not specific ok |",
+            "|---|--:|--:|---|---|--:|:-:|:-:|"]
+    for r in res.get("kt", []):
+        sp = r["spec"]
+        out.append(f"| {r['id']} | {r['rows']} | {r['failures']} | {sp[0]}/{sp[1]} vs {sp[2]}/{sp[3]} | "
+                   f"{', '.join(r['dims_flagged']) or '-'} | {len(r['window'])} / {r['changes_given']} | "
+                   f"{y(r['truth_in_window'])} | {y(r['not_specific_ok'])} |")
     s = res["summary"]
     out += ["", "summary: " + ", ".join(f"{k}={v}" for k, v in s.items())]
     return "\n".join(out)

@@ -1,0 +1,29 @@
+{
+ "note": "SYNTHETIC EXAMPLE",
+ "changes": [
+  {
+   "id": "a41c9e0",
+   "at": "2026-10-30T15:02:00Z",
+   "text": "Bump requests to 2.33",
+   "ref": "git show a41c9e0"
+  },
+  {
+   "id": "image-2026-11-02",
+   "at": "2026-11-02T00:00:00Z",
+   "text": "Runner image ubuntu-24.04 2026-11-02 rolled out",
+   "ref": "runner-images release notes"
+  },
+  {
+   "id": "7be0d12",
+   "at": "2026-11-02T09:40:00Z",
+   "text": "Split integration tests across 5 shards by duration",
+   "ref": "git show 7be0d12"
+  },
+  {
+   "id": "c3f88aa",
+   "at": "2026-11-06T11:00:00Z",
+   "text": "Retry flaky upload step",
+   "ref": "git show c3f88aa"
+  }
+ ]
+}

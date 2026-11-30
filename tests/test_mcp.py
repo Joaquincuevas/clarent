@@ -39,6 +39,12 @@ class RunMethod(unittest.TestCase):
         m = next(m for m in mcp_server.registry.discover() if m.id == "spc")
         self.assertIn("chart", mcp_server.tool_description(m))
 
+    def test_kt_is_a_tool_with_its_subcommands(self):
+        m = next(m for m in mcp_server.registry.discover() if m.id == "kt")
+        desc = mcp_server.tool_description(m)
+        self.assertIn("analyze", desc)
+        self.assertIn("to-ach", desc)
+
 
 @unittest.skipUnless(HAVE_MCP, "the mcp extra is not installed")
 class Stdio(unittest.TestCase):

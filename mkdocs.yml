@@ -55,6 +55,7 @@ nav:
       - intent: methods/intent.md
       - rcf: methods/rcf.md
       - aar: methods/aar.md
+      - kt: methods/kt.md
       - triz-matrix: methods/triz-matrix.md
   - Integrations:
       - MCP server: integrations/mcp.md

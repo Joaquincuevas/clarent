@@ -1,0 +1,39 @@
+id = "kt"
+name = "Kepner-Tregoe Problem Analysis (IS / IS NOT)"
+version = "0.1.0"
+family = "decision"
+status = "beta"               # spec | beta | stable | reference
+summary = "Specify an intermittent CI failure as IS / IS NOT over what, where, when and magnitude: distinctions by Fisher exact test with Holm correction, the changes in the window before the first failure, and ACH evidence."
+
+[python]
+module = "clarent_kt"
+
+[surfaces]
+cli = true
+skill = true
+agent = false
+hook = false
+mcp = true
+action = false
+
+# verification: read = opened and read | exists = confirmed to exist | blocked = exists, server blocks scripts | unverified = from memory
+[[sources]]
+title = "Kepner-Tregoe, The New Rational Manager, chapters 1-2 (Problem Analysis), official excerpt"
+url = "https://kepner-tregoe.com/wp-content/uploads/2025/08/The-New-Rational-Manager-Chapters-1-2-PA.pdf"
+citation = "Located by search for research/catalog.md E06; a scripted download on 2026-11-30 returned an HTML page, not the PDF. Not read"
+verification = "blocked"
+
+[[sources]]
+title = "Kepner, C. H. and Tregoe, B. B., The Rational Manager (McGraw-Hill, 1965)"
+citation = "Bibliographic record, as recorded in research/catalog.md E06; not opened"
+verification = "exists"
+
+[[sources]]
+title = "Fisher exact test and Holm (1979) step-down correction"
+citation = "Standard statistics; implemented from the definitions and checked against R's fisher.test and p.adjust(method = 'holm') reference values in tests/test_kt.py. Holm, S. (1979), 'A simple sequentially rejective multiple test procedure', Scand. J. Statist. 6:65-70 was not opened"
+verification = "unverified"
+
+[novelty]
+checked_on = "2026-11-30"
+status = "exists-but-weak"    # none | exists-but-weak | exists-but-abandoned | well-covered
+evidence = "See research/data/github-scan-kt.json and CARD.md 'Prior art': KT worksheets and calculators exist (0-1 stars), flaky-test detectors exist; none found that computes IS / IS NOT distinctions over CI runs with a multiple-comparison correction and feeds them to a hypothesis matrix"

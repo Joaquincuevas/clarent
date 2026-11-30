@@ -1,0 +1,12 @@
+{
+  "id": "pytest-unittest-skip",
+  "source": "Jobs of pytest's test.yml runs on main, 2026-05-16..06-02 (from evals/spc/pytest-ci/runs.json, conclusion success or failure), via gh api repos/pytest-dev/pytest/actions/runs/<id>/jobs; build jobs only, one row per job. Changes: gh api repos/pytest-dev/pytest/commits?sha=main&since=2026-05-22&until=2026-05-25 (2026-11-30)",
+  "options": {"outcome": "failed", "time_col": "started", "when": "run,sha", "dims": "job,os,python,variant,run,sha"},
+  "truth": {
+    "change": "62ca6426",
+    "pr": "https://github.com/pytest-dev/pytest/pull/14210",
+    "fix": "https://github.com/pytest-dev/pytest/pull/14505",
+    "why": "PR #14505's description: 'main is red on every platform since #14210 landed'; #14210 registered the unittest skip fixture with the deprecated nodeid= path. Fixed by #14505, merged 2026-05-23T14:43:56Z; the next run on main passed.",
+    "not_specific_to": ["os", "python"]
+  }
+}

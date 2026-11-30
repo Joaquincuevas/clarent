@@ -1,6 +1,6 @@
 """Tercera pasada: consultas CORTAS (1-2 palabras, ver la corrección TRIZ de novelty.md).
 
-Uso: python tools/github_scan3.py OUT.json [a3-hazop|redteam|spc|intent|rcf|aar]      (por defecto: a3-hazop)
+Uso: python tools/github_scan3.py OUT.json [a3-hazop|redteam|spc|intent|rcf|aar|kt]      (por defecto: a3-hazop)
      p. ej. research/data/github-scan-a3-hazop.json, research/data/github-scan-redteam.json
 Requiere `gh` autenticado. No envía nada salvo las cadenas de búsqueda.
 """
@@ -29,6 +29,8 @@ QSETS = {
             "estimation history", "lead time forecast"],
     "aar": ["after action review", "after-action review", "aar", "postmortem", "post-mortem tool",
             "incident review", "retrospective git", "blameless postmortem"],
+    "kt": ["kepner tregoe", "kepner-tregoe", "is not analysis", "problem specification", "flaky matrix",
+           "flaky test analysis", "ci failure analysis", "test failure correlation"],
 }
 
 

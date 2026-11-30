@@ -128,6 +128,19 @@ history. A first comparison of mine showed the similarity winning; it compared 8
 disappeared once both used the same PRs. What is left of `rcf`: the outside view of the whole history, the refusal
 below 10 cases, and the log/score loop to measure your own calibration.
 
+## kt: pytest's main red for two runs (real jobs)
+
+[`kt/pytest-unittest-skip`](kt/pytest-unittest-skip/): 642 build-job results from 25 runs of pytest's `test.yml` on
+`main` (2026-05-23 to 06-02) and the 30 commits of 05-22 to 05-24. KT's specification: fails 48/54 on runs #9352
+and #9358 (the `run` and `sha` distinctions, flagged as confounded with each other), 0/588 elsewhere; not specific
+to `job`, `os`, `python` or `variant`. The window between the last pass and the first failure holds 6 of the 30
+commits, among them [pytest#14210](https://github.com/pytest-dev/pytest/pull/14210), which the fix
+[pytest#14505](https://github.com/pytest-dev/pytest/pull/14505) names as the cause ("main is red on every platform
+since #14210 landed"). `run.py` checks that the change is in the window (yes) and that `os` and `python` are not
+flagged (yes). What it does not show: KT cannot pick #14210 out of the six (four are docs-only, which a reader or
+`ach` can use; the table cannot), and this break was total, not intermittent. One case is an anecdote; the
+synthetic tests (a planted shard × image cause; pure noise) carry the rest.
+
 ## aar: the axios 1.15.1 listener leak (reconstructed real case)
 
 [`aar/axios-10576`](aar/axios-10576/): every observation cites the public PR, issue or release it comes from. The

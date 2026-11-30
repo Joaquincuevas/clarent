@@ -27,10 +27,11 @@ Clarent los convierte en comandos que calculan (un motor determinista, sin ning�
 | `clarent intent` | Intención del Comandante, Ejército de EE. UU. (ADP 6-0) | Delega con propósito, estado final y límites, y comprueba que el cambio se quedó dentro. |
 | `clarent rcf` | Pronóstico por clase de referencia (Kahneman y Tversky; Flyvbjerg) | "¿Cuánto tardará?" desde tu propio historial de PRs, vista externa primero. |
 | `clarent aar` | Revisión después de la acción, Ejército de EE. UU. (TC 25-20) | Revisa un despliegue o un incidente con veredictos calculados y ninguna acción sin dueño ni verificación. |
+| `clarent kt` | Análisis de Problemas de Kepner-Tregoe (ES / NO ES) | Especifica un fallo intermitente del CI: dónde falla y dónde podría pero no, desde cuándo, y los cambios previos; alimenta `ach`. |
 
 La diferencia: la IA propone; el motor puntúa, valida y rechaza lo que no tenga evidencia.
 
-> **Estado: v0.2 (beta).** Hay siete métodos implementados de punta a punta (`ach`, 30 pruebas; `redteam`, 82; `triz-matrix`, 38; `spc`, 15; `intent`, 16; `rcf`, 10; `aar`, 13; núcleo e integraciones, 34), evaluados en bugs y PRs reales: [mira qué funcionó y qué no](#sirve). Documentación: [https://joaquincuevas.github.io/clarent/es/](https://joaquincuevas.github.io/clarent/es/). Nada de lo que hay aquí afirma que tu agente corregirá más errores; véase [Lo que no afirmamos](#lo-que-no-afirmamos).
+> **Estado: v0.2 (beta).** Hay ocho métodos implementados de punta a punta (`ach`, 30 pruebas; `redteam`, 82; `triz-matrix`, 38; `spc`, 15; `intent`, 16; `rcf`, 10; `aar`, 13; `kt`, 21; núcleo e integraciones, 35), evaluados en bugs y PRs reales: [mira qué funcionó y qué no](#sirve). Documentación: [https://joaquincuevas.github.io/clarent/es/](https://joaquincuevas.github.io/clarent/es/). Nada de lo que hay aquí afirma que tu agente corregirá más errores; véase [Lo que no afirmamos](#lo-que-no-afirmamos).
 
 ## Instalación<!-- id: install -->
 
@@ -56,6 +57,7 @@ Medido en problemas reales ya resueltos, con los fallos incluidos ([`evals/RESUL
 | `rcf` | 400 PRs de pytest, backtest | Pronósticos optimistas (66% de las duraciones reales bajo el P80) y **la similitud no aportó nada** frente al historial completo; ahora es opcional. |
 | `intent` | un subagente real | Bloqueado una vez por escribir en una ruta prohibida; borró el archivo y pasó. |
 | `aar` | la fuga de listeners de axios 1.15.1 | Veredictos e intervalos calculados; el primer borrador se rechazó por una causa faltante. |
+| `kt` | CI de pytest, 642 resultados de jobs | Encontró las 2 corridas que fallan (48/54 frente a 0/588), no específico del sistema ni de python, y dejó el PR culpable entre 6 de 30 commits en la ventana; **no puede distinguirlo de los otros cinco**. |
 
 ## Integraciones<!-- id: integrations -->
 
@@ -206,6 +208,7 @@ El informe continúa con un recordatorio de que los principios son estímulos pa
 /clarent-methods:intent migrar el cliente HTTP a httpx
 /clarent-methods:rcf agregar paginación a /orders
 /clarent-methods:aar el despliegue 2.4
+/clarent-methods:kt test_upload falla en algunos jobs del CI
 ```
 
 Las skills son solo manuales (`disable-model-invocation`), así que no consumen contexto hasta que las invocas. `ach` hace que el agente liste primero las causas rivales, reúna evidencia ejecutando comandos, evalúe cada elemento contra *todas* las hipótesis y vuelva a puntuar hasta que sobreviva una explicación o el diagnóstico se declare sin resolver.
@@ -220,7 +223,7 @@ Las skills son solo manuales (`disable-model-invocation`), así que no consumen 
 | Control Estadístico de Procesos (Shewhart) en el CI | `spc` | **implementado** (beta) |
 | Intención del Comandante / Mission Command | `intent` | **implementado** (beta) |
 | Pronóstico por clase de referencia | `rcf` | **implementado** (beta) |
-| Kepner-Tregoe ES / NO ES | `kt` | especificación |
+| Kepner-Tregoe ES / NO ES | `kt` | **implementado** (beta) |
 | Catecismo de Heilmeier | `gate` | especificación |
 | Análisis de Árbol de Fallos | `fta` | especificación |
 | HAZOP (palabras guía sobre APIs y flujos de datos) | `hazop` | especificación |
@@ -236,7 +239,7 @@ El ranking es juicio del autor, no una medición; las puntuaciones, los criterio
 - Que todas las fuentes del catálogo estén verificadas. Cada una lleva su nivel de verificación.
 - Que los datos de la matriz TRIZ tengan una cadena de titularidad limpia. Sus licencias y vacíos están escritos en [`DATA_LICENSE.md`](methods/triz-matrix/clarent_triz/data/DATA_LICENSE.md); 29 de sus 1 248 celdas son discutidas entre transcripciones, y puedes aportar tu propia matriz con `--data`.
 - Que los ejemplos sean incidentes reales. Los archivos de `methods/*/examples/` son sintéticos y están rotulados como tales; los casos reales están en `evals/`, cada uno con sus enlaces de origen.
-- Que los métodos especificados existan. `kt`, `gate`, `fta` y `hazop` son especificaciones; no se promete nada sobre cuándo estarán disponibles.
+- Que los métodos especificados existan. `gate`, `fta` y `hazop` son especificaciones; no se promete nada sobre cuándo estarán disponibles.
 - Que los hallazgos del red team sean correctos. El motor rechaza los hallazgos que no están citados del texto o no están respaldados por evidencia; decidir si un ataque es acertado sigue siendo un juicio. Tres de sus seis clases de ataque (`scale`, `dependency`, `reversibility`) son propias de Clarent y no están en el manual de UFMCS en el que se basa.
 - Que funcione en agentes distintos de Claude Code. El plugin está validado con `claude plugin validate` y el servidor MCP se prueba con el cliente MCP oficial; Cursor, Codex y otros no se han probado.
 - Que el ranking de métodos sea una medición, ni que sus hallazgos de "no existe un repo equivalente" sean prueba de ausencia: son cotas inferiores obtenidas de búsquedas en GitHub.

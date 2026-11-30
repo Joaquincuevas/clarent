@@ -26,6 +26,8 @@ Other methods, one real case each:
 - **rcf** on 400 pytest PRs: forecasts optimistic (66% under P80); the similarity added nothing over the whole
   history.
 - **intent** with a real subagent: blocked once for a forbidden file, which the subagent then removed.
+- **kt** on pytest's CI (642 job results): the 2 failing runs, not specific to os or python; the culprit PR is
+  among the 6 of 30 commits in the window, and KT cannot pick it out of the six.
 - **aar** on the axios 1.15.1 leak: verdicts and intervals computed; the first draft refused for a missing cause.
 
 What this cannot show: that agents fix more bugs with Clarent, or that teams decide better. No such claim is made.

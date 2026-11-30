@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Method `kt` (Kepner-Tregoe IS / IS NOT over CI runs): Fisher exact test per value with Holm correction, refusal
+  below `min_n`, distinctions on the IS side only, changes between the last pass and the first failure, and
+  `kt to-ach` to seed an ACH analysis; a real case on pytest's CI in `evals/` (#4).
+
+### Fixed
+
+- CLI argument errors: `clarent list --format` accepts only `text` or `json` (exit 2 otherwise), an unknown method
+  gets the closest suggestion and the list of installed methods, and every method named without a subcommand
+  shows `<command>` and its choices, by [arin30](https://github.com/arin30) (#22, fixes #14).
+
+### Contributors
+
+- [arin30](https://github.com/arin30) — CLI argument validation and error messages (#22).
+
 ## [0.2.1] - 2026-11-29
 
 ### Changed
@@ -95,6 +113,7 @@ First public release, published on PyPI as `clarent-methods` (the CLI is still `
 - Standard-library-only runtime: no dependencies, Python >= 3.11.
 - Release workflow publishing to PyPI through Trusted Publishing (OIDC).
 
+[Unreleased]: https://github.com/Joaquincuevas/clarent/compare/v0.2.1...HEAD
 [0.2.1]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.1.1

@@ -1,19 +1,20 @@
 site_name: Clarent
 site_description: Classic decision and engineering methods as tools that compute, not prompts that sound smart.
 site_url: https://joaquincuevas.github.io/clarent/
-repo_url: https://github.com/Joaquincuevas/clarent
-repo_name: Joaquincuevas/clarent
-edit_uri: edit/main/docs/
+# No repo_url: Material's repository widget calls api.github.com from every page. The link is a static icon in
+# the footer instead (extra.social), so the site contacts no third party.
 docs_dir: docs
 exclude_docs: |
   demo/*.py
   demo/*.cast
   redteam/*.json
+  playground/bridge.py
   requirements.txt
 not_in_nav: |
   demo/*
 theme:
   name: material
+  font: false              # no Google Fonts: the site contacts no third party (Pyodide on /playground/ is the one exception)
   features: [navigation.sections, navigation.top, content.code.copy, search.highlight]
   palette:
     - media: "(prefers-color-scheme: light)"
@@ -41,6 +42,7 @@ plugins:
             Methods: Métodos
             Integrations: Integraciones
             Evaluation: Evaluación
+            Playground: Playground
             GitHub Action: GitHub Action
             Hooks: Hooks
 markdown_extensions: [admonition, tables, toc, pymdownx.superfences, pymdownx.details]
@@ -48,6 +50,7 @@ nav:
   - Home: index.md
   - Quick start: quickstart.md
   - Evaluation: eval.md
+  - Playground: playground/index.html
   - Methods:
       - ach: methods/ach.md
       - redteam: methods/redteam.md
@@ -61,3 +64,9 @@ nav:
       - MCP server: integrations/mcp.md
       - GitHub Action: integrations/github-action.md
       - Hooks: integrations/hooks.md
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/Joaquincuevas/clarent
+      name: Clarent on GitHub
+  generator: false

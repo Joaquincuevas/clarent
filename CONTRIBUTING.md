@@ -1,5 +1,49 @@
 # Contributing to Clarent
 
+## Playground development
+
+The static Playground lives at `docs/playground/index.html`, served at
+`/clarent/playground/` by the existing MkDocs deployment. It runs the unmodified
+ACH, TRIZ matrix, and redteam packages in Pyodide 0.27.7 in a Web Worker.
+There is no server-side execution or analytics. Runtime files download from
+jsDelivr (so the first visit needs a connection); analysis inputs are not sent
+to the CDN or persisted. The UI supports English and Spanish (`?lang=es`),
+light/dark mode, and narrow screens. Case text stays in its original language.
+
+After changing any bundled method, ACH eval, package version, or the browser
+adapter, regenerate and commit the assets:
+
+```bash
+python tools/build_playground.py
+python tools/build_playground.py --check
+```
+
+The reproducible archive contains the exact repository bytes, including TRIZ's
+data and license. Its manifest records the package version, each source hash,
+and the archive hash; the worker checks the archive hash before importing it.
+The check detects modified, added, and removed sources and stale cases.
+Only `bridge.py` adapts JSON transport and the browser's virtual filesystem;
+all validation, scoring, sensitivity, and principle lookup stay in the engines.
+For redteam, paste the real target file texts as a filename-to-text JSON map:
+quotes and `file:line` references cannot be checked from findings alone.
+The browser ignores the findings' host `root` and uses an isolated, freshly
+cleared virtual directory for every run.
+
+Run the browser smoke test with the same dependencies and site as CI:
+
+```bash
+python -m pip install -r docs/requirements.txt -r tests/playground-requirements.txt
+python -m playwright install --with-deps chromium
+mkdocs build --strict
+python tools/playground_smoke.py
+```
+
+The smoke test serves the built site under `/clarent/`, downloads real Pyodide,
+compares every real ACH case and the TRIZ/redteam reports to native Python,
+and checks CLI export, rejected findings, invalid input, mobile layout,
+language/theme controls, no analysis uploads, and runtime download failure.
+It does not mock the engines or depend on a deployed Pages site.
+
 Thanks for helping. Clarent grows by **one method at a time**, and each method is a self-contained folder.
 
 ## The house rules

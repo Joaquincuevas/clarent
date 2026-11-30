@@ -11,7 +11,9 @@
     "redteam_detected": 3,
     "redteam_in_top": 2,
     "spc_cases": 1,
-    "spc_signal_at_change": 1
+    "spc_signal_at_change": 1,
+    "kt_cases": 1,
+    "kt_truth_in_window": 1
   },
   "ach": [
     {
@@ -475,6 +477,36 @@
         "I2",
         "I3"
       ]
+    }
+  ],
+  "kt": [
+    {
+      "id": "pytest-unittest-skip",
+      "rows": 642,
+      "failures": 48,
+      "distinctions": 4,
+      "dims_flagged": [
+        "run",
+        "sha"
+      ],
+      "spec": [
+        48,
+        54,
+        0,
+        588
+      ],
+      "changes_given": 30,
+      "window": [
+        "1d878d31",
+        "28c17004",
+        "b6c4d919",
+        "0a4f8891",
+        "62ca6426",
+        "fd90f701"
+      ],
+      "truth_in_window": true,
+      "not_specific_ok": true,
+      "warnings": 1
     }
   ]
 }

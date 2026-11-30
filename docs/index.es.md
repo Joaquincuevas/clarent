@@ -12,6 +12,7 @@ valida y rechaza lo que no tiene evidencia. Dentro de los motores no corre ning�
 | [`intent`](methods/intent.md) | ADP 6-0, Ejército de EE. UU. | Delega con propósito y límites, y comprueba que el cambio se quedó dentro. |
 | [`rcf`](methods/rcf.md) | Kahneman y Tversky; Flyvbjerg | "¿Cuánto tardará?" desde tu propio historial de PRs, vista externa primero. |
 | [`aar`](methods/aar.md) | TC 25-20, Ejército de EE. UU. | Revisión después de la acción con veredictos calculados y ninguna acción sin dueño. |
+| [`kt`](methods/kt.md) | Kepner-Tregoe | Especifica un fallo intermitente del CI como ES / NO ES y entrega las distinciones a `ach`. |
 | [`triz-matrix`](methods/triz-matrix.md) | Altshuller | Principios inventivos para "mejorar X sin empeorar Y". |
 
 **¿Sirve?** Medido en bugs y PRs reales, con los fallos incluidos: ver [Evaluación](eval.md). En resumen: `ach`

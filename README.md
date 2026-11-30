@@ -27,10 +27,11 @@ Clarent turns them into commands that compute (a deterministic engine, no LLM in
 | `clarent intent` | Commander's Intent, US Army (ADP 6-0) | Delegates with purpose, end state and limits, then checks the change stayed inside them. |
 | `clarent rcf` | Reference Class Forecasting (Kahneman & Tversky; Flyvbjerg) | "How long will this take?" from your own PR history, outside view first. |
 | `clarent aar` | After Action Review, US Army (TC 25-20) | Reviews a release or incident with computed verdicts and no action without an owner and a check. |
+| `clarent kt` | Kepner-Tregoe Problem Analysis (IS / IS NOT) | Specifies an intermittent CI failure: where it fails and where it could but does not, since when, and the changes before it; feeds `ach`. |
 
 The difference: the AI proposes; the engine scores, validates and rejects whatever has no evidence.
 
-> **Status: v0.2 (beta).** Seven methods are implemented end-to-end (`ach`, 30 tests; `redteam`, 82; `triz-matrix`, 38; `spc`, 15; `intent`, 16; `rcf`, 10; `aar`, 13; core and integrations, 34), and evaluated on real bugs and PRs — [see what worked and what did not](#does-it-help). Documentation: [https://joaquincuevas.github.io/clarent/](https://joaquincuevas.github.io/clarent/). Nothing here claims to make your agent fix more bugs — see [What we do not claim](#what-we-do-not-claim).
+> **Status: v0.2 (beta).** Eight methods are implemented end-to-end (`ach`, 30 tests; `redteam`, 82; `triz-matrix`, 38; `spc`, 15; `intent`, 16; `rcf`, 10; `aar`, 13; `kt`, 21; core and integrations, 35), and evaluated on real bugs and PRs — [see what worked and what did not](#does-it-help). Documentation: [https://joaquincuevas.github.io/clarent/](https://joaquincuevas.github.io/clarent/). Nothing here claims to make your agent fix more bugs — see [What we do not claim](#what-we-do-not-claim).
 
 ## Install<!-- id: install -->
 
@@ -56,6 +57,7 @@ Measured on real, already-solved problems, with the failures included ([`evals/R
 | `rcf` | 400 pytest PRs, backtest | Forecasts were optimistic (66% of real durations under P80) and the **similarity added nothing** over the whole history; it is now optional. |
 | `intent` | a real subagent | Blocked once for writing a forbidden path; it deleted the file and passed. |
 | `aar` | the axios 1.15.1 listener leak | Verdicts and intervals computed; the first draft was refused for a missing cause. |
+| `kt` | pytest's CI, 642 job results | Found the 2 failing runs (48/54 vs 0/588), not specific to os or python, and put the culprit PR among 6 of 30 commits in the window; it **cannot pick it out of the six**. |
 
 ## Integrations<!-- id: integrations -->
 
@@ -206,6 +208,7 @@ The report goes on with a reminder that principles are prompts for ideas, not so
 /clarent-methods:intent migrate the HTTP client to httpx
 /clarent-methods:rcf add pagination to /orders
 /clarent-methods:aar the 2.4 release
+/clarent-methods:kt test_upload fails on some CI jobs
 ```
 
 The skills are manual-only (`disable-model-invocation`), so they cost no context until you call them. `ach` makes the agent list rival causes first, gather evidence by running commands, rate each item against *all* hypotheses, and re-score until one explanation survives or the diagnosis is declared unresolved.
@@ -220,7 +223,7 @@ The skills are manual-only (`disable-model-invocation`), so they cost no context
 | Statistical Process Control (Shewhart) on CI | `spc` | **implemented** (beta) |
 | Commander's Intent / Mission Command | `intent` | **implemented** (beta) |
 | Reference Class Forecasting | `rcf` | **implemented** (beta) |
-| Kepner-Tregoe IS / IS-NOT | `kt` | spec |
+| Kepner-Tregoe IS / IS-NOT | `kt` | **implemented** (beta) |
 | Heilmeier Catechism | `gate` | spec |
 | Fault Tree Analysis | `fta` | spec |
 | HAZOP (guide words on APIs and data flows) | `hazop` | spec |
@@ -236,7 +239,7 @@ The ranking is the author's judgment, not a measurement; scores, criteria and th
 - That the catalog's sources are all verified. Each one carries its verification level.
 - That the TRIZ matrix data has a clean chain of title. Its licenses and gaps are written down in [`DATA_LICENSE.md`](methods/triz-matrix/clarent_triz/data/DATA_LICENSE.md); 29 of its 1 248 cells are contested between transcriptions, and you can supply your own matrix with `--data`.
 - That the examples are real incidents. Files in `methods/*/examples/` are synthetic and labelled so; the real cases are in `evals/`, each with its source links.
-- That the specified methods exist. `kt`, `gate`, `fta` and `hazop` are specifications; nothing is promised about when they ship.
+- That the specified methods exist. `gate`, `fta` and `hazop` are specifications; nothing is promised about when they ship.
 - That the red team's findings are correct. The engine rejects findings that are not quoted from the text or not backed by evidence; whether an attack is right is still a judgment. Three of its six attack classes (`scale`, `dependency`, `reversibility`) are Clarent's own and are not in the UFMCS handbook it draws on.
 - That it works in agents other than Claude Code. The plugin is validated with `claude plugin validate` and the MCP server is tested with the official MCP client; Cursor, Codex and others have not been tested.
 - That the ranking of methods is a measurement, or that its "no existing repo" findings are proof of absence: they are lower bounds from GitHub search.

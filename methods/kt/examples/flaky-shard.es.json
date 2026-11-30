@@ -1,0 +1,1940 @@
+{
+"nota": "EJEMPLO SINTÉTICO",
+"runs": [
+{
+"corrida": "#1400",
+"inicio": "2026-10-23T19:00:00Z",
+"shard": "1",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1400",
+"inicio": "2026-10-23T19:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1400",
+"inicio": "2026-10-23T19:00:00Z",
+"shard": "3",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1400",
+"inicio": "2026-10-23T19:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1400",
+"inicio": "2026-10-23T19:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1401",
+"inicio": "2026-10-24T02:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1401",
+"inicio": "2026-10-24T02:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1401",
+"inicio": "2026-10-24T02:00:00Z",
+"shard": "3",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1401",
+"inicio": "2026-10-24T02:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1401",
+"inicio": "2026-10-24T02:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1402",
+"inicio": "2026-10-24T09:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1402",
+"inicio": "2026-10-24T09:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1402",
+"inicio": "2026-10-24T09:00:00Z",
+"shard": "3",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1402",
+"inicio": "2026-10-24T09:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1402",
+"inicio": "2026-10-24T09:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1403",
+"inicio": "2026-10-24T19:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1403",
+"inicio": "2026-10-24T19:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1403",
+"inicio": "2026-10-24T19:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1403",
+"inicio": "2026-10-24T19:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1403",
+"inicio": "2026-10-24T19:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1404",
+"inicio": "2026-10-25T01:00:00Z",
+"shard": "1",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1404",
+"inicio": "2026-10-25T01:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1404",
+"inicio": "2026-10-25T01:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1404",
+"inicio": "2026-10-25T01:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1404",
+"inicio": "2026-10-25T01:00:00Z",
+"shard": "5",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1405",
+"inicio": "2026-10-25T10:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1405",
+"inicio": "2026-10-25T10:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1405",
+"inicio": "2026-10-25T10:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1405",
+"inicio": "2026-10-25T10:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1405",
+"inicio": "2026-10-25T10:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1406",
+"inicio": "2026-10-25T18:00:00Z",
+"shard": "1",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1406",
+"inicio": "2026-10-25T18:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1406",
+"inicio": "2026-10-25T18:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1406",
+"inicio": "2026-10-25T18:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1406",
+"inicio": "2026-10-25T18:00:00Z",
+"shard": "5",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1407",
+"inicio": "2026-10-26T02:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1407",
+"inicio": "2026-10-26T02:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1407",
+"inicio": "2026-10-26T02:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1407",
+"inicio": "2026-10-26T02:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1407",
+"inicio": "2026-10-26T02:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1408",
+"inicio": "2026-10-26T10:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1408",
+"inicio": "2026-10-26T10:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1408",
+"inicio": "2026-10-26T10:00:00Z",
+"shard": "3",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1408",
+"inicio": "2026-10-26T10:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1408",
+"inicio": "2026-10-26T10:00:00Z",
+"shard": "5",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1409",
+"inicio": "2026-10-26T19:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1409",
+"inicio": "2026-10-26T19:00:00Z",
+"shard": "2",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1409",
+"inicio": "2026-10-26T19:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1409",
+"inicio": "2026-10-26T19:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1409",
+"inicio": "2026-10-26T19:00:00Z",
+"shard": "5",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1410",
+"inicio": "2026-10-27T03:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1410",
+"inicio": "2026-10-27T03:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1410",
+"inicio": "2026-10-27T03:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1410",
+"inicio": "2026-10-27T03:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1410",
+"inicio": "2026-10-27T03:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1411",
+"inicio": "2026-10-27T10:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1411",
+"inicio": "2026-10-27T10:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1411",
+"inicio": "2026-10-27T10:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1411",
+"inicio": "2026-10-27T10:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1411",
+"inicio": "2026-10-27T10:00:00Z",
+"shard": "5",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1412",
+"inicio": "2026-10-27T18:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1412",
+"inicio": "2026-10-27T18:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1412",
+"inicio": "2026-10-27T18:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1412",
+"inicio": "2026-10-27T18:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1412",
+"inicio": "2026-10-27T18:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1413",
+"inicio": "2026-10-28T02:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1413",
+"inicio": "2026-10-28T02:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1413",
+"inicio": "2026-10-28T02:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1413",
+"inicio": "2026-10-28T02:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1413",
+"inicio": "2026-10-28T02:00:00Z",
+"shard": "5",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1414",
+"inicio": "2026-10-28T09:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1414",
+"inicio": "2026-10-28T09:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1414",
+"inicio": "2026-10-28T09:00:00Z",
+"shard": "3",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1414",
+"inicio": "2026-10-28T09:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1414",
+"inicio": "2026-10-28T09:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1415",
+"inicio": "2026-10-28T18:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1415",
+"inicio": "2026-10-28T18:00:00Z",
+"shard": "2",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1415",
+"inicio": "2026-10-28T18:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1415",
+"inicio": "2026-10-28T18:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1415",
+"inicio": "2026-10-28T18:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1416",
+"inicio": "2026-10-29T01:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1416",
+"inicio": "2026-10-29T01:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1416",
+"inicio": "2026-10-29T01:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1416",
+"inicio": "2026-10-29T01:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1416",
+"inicio": "2026-10-29T01:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1417",
+"inicio": "2026-10-29T09:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1417",
+"inicio": "2026-10-29T09:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1417",
+"inicio": "2026-10-29T09:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1417",
+"inicio": "2026-10-29T09:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1417",
+"inicio": "2026-10-29T09:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1418",
+"inicio": "2026-10-29T18:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1418",
+"inicio": "2026-10-29T18:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1418",
+"inicio": "2026-10-29T18:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1418",
+"inicio": "2026-10-29T18:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1418",
+"inicio": "2026-10-29T18:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1419",
+"inicio": "2026-10-30T01:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1419",
+"inicio": "2026-10-30T01:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1419",
+"inicio": "2026-10-30T01:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1419",
+"inicio": "2026-10-30T01:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1419",
+"inicio": "2026-10-30T01:00:00Z",
+"shard": "5",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1420",
+"inicio": "2026-10-30T11:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1420",
+"inicio": "2026-10-30T11:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1420",
+"inicio": "2026-10-30T11:00:00Z",
+"shard": "3",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1420",
+"inicio": "2026-10-30T11:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1420",
+"inicio": "2026-10-30T11:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1421",
+"inicio": "2026-10-30T17:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1421",
+"inicio": "2026-10-30T17:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1421",
+"inicio": "2026-10-30T17:00:00Z",
+"shard": "3",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1421",
+"inicio": "2026-10-30T17:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1421",
+"inicio": "2026-10-30T17:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1422",
+"inicio": "2026-10-31T02:00:00Z",
+"shard": "1",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1422",
+"inicio": "2026-10-31T02:00:00Z",
+"shard": "2",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1422",
+"inicio": "2026-10-31T02:00:00Z",
+"shard": "3",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1422",
+"inicio": "2026-10-31T02:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1422",
+"inicio": "2026-10-31T02:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1423",
+"inicio": "2026-10-31T11:00:00Z",
+"shard": "1",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1423",
+"inicio": "2026-10-31T11:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1423",
+"inicio": "2026-10-31T11:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1423",
+"inicio": "2026-10-31T11:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1423",
+"inicio": "2026-10-31T11:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1424",
+"inicio": "2026-10-31T17:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1424",
+"inicio": "2026-10-31T17:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1424",
+"inicio": "2026-10-31T17:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1424",
+"inicio": "2026-10-31T17:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1424",
+"inicio": "2026-10-31T17:00:00Z",
+"shard": "5",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1425",
+"inicio": "2026-11-01T02:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1425",
+"inicio": "2026-11-01T02:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1425",
+"inicio": "2026-11-01T02:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1425",
+"inicio": "2026-11-01T02:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1425",
+"inicio": "2026-11-01T02:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1426",
+"inicio": "2026-11-01T09:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1426",
+"inicio": "2026-11-01T09:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1426",
+"inicio": "2026-11-01T09:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1426",
+"inicio": "2026-11-01T09:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1426",
+"inicio": "2026-11-01T09:00:00Z",
+"shard": "5",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1427",
+"inicio": "2026-11-01T18:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1427",
+"inicio": "2026-11-01T18:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1427",
+"inicio": "2026-11-01T18:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1427",
+"inicio": "2026-11-01T18:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1427",
+"inicio": "2026-11-01T18:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-10-12",
+"fallo": "no"
+},
+{
+"corrida": "#1428",
+"inicio": "2026-11-02T02:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1428",
+"inicio": "2026-11-02T02:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1428",
+"inicio": "2026-11-02T02:00:00Z",
+"shard": "3",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "sí"
+},
+{
+"corrida": "#1428",
+"inicio": "2026-11-02T02:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1428",
+"inicio": "2026-11-02T02:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1429",
+"inicio": "2026-11-02T10:00:00Z",
+"shard": "1",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1429",
+"inicio": "2026-11-02T10:00:00Z",
+"shard": "2",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1429",
+"inicio": "2026-11-02T10:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "sí"
+},
+{
+"corrida": "#1429",
+"inicio": "2026-11-02T10:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1429",
+"inicio": "2026-11-02T10:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1430",
+"inicio": "2026-11-02T17:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1430",
+"inicio": "2026-11-02T17:00:00Z",
+"shard": "2",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1430",
+"inicio": "2026-11-02T17:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "sí"
+},
+{
+"corrida": "#1430",
+"inicio": "2026-11-02T17:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1430",
+"inicio": "2026-11-02T17:00:00Z",
+"shard": "5",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1431",
+"inicio": "2026-11-03T03:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1431",
+"inicio": "2026-11-03T03:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1431",
+"inicio": "2026-11-03T03:00:00Z",
+"shard": "3",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "sí"
+},
+{
+"corrida": "#1431",
+"inicio": "2026-11-03T03:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1431",
+"inicio": "2026-11-03T03:00:00Z",
+"shard": "5",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1432",
+"inicio": "2026-11-03T11:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1432",
+"inicio": "2026-11-03T11:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1432",
+"inicio": "2026-11-03T11:00:00Z",
+"shard": "3",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "sí"
+},
+{
+"corrida": "#1432",
+"inicio": "2026-11-03T11:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1432",
+"inicio": "2026-11-03T11:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1433",
+"inicio": "2026-11-03T18:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1433",
+"inicio": "2026-11-03T18:00:00Z",
+"shard": "2",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1433",
+"inicio": "2026-11-03T18:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1433",
+"inicio": "2026-11-03T18:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1433",
+"inicio": "2026-11-03T18:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1434",
+"inicio": "2026-11-04T01:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1434",
+"inicio": "2026-11-04T01:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1434",
+"inicio": "2026-11-04T01:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "sí"
+},
+{
+"corrida": "#1434",
+"inicio": "2026-11-04T01:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1434",
+"inicio": "2026-11-04T01:00:00Z",
+"shard": "5",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1435",
+"inicio": "2026-11-04T10:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1435",
+"inicio": "2026-11-04T10:00:00Z",
+"shard": "2",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1435",
+"inicio": "2026-11-04T10:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "sí"
+},
+{
+"corrida": "#1435",
+"inicio": "2026-11-04T10:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1435",
+"inicio": "2026-11-04T10:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1436",
+"inicio": "2026-11-04T18:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1436",
+"inicio": "2026-11-04T18:00:00Z",
+"shard": "2",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1436",
+"inicio": "2026-11-04T18:00:00Z",
+"shard": "3",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "sí"
+},
+{
+"corrida": "#1436",
+"inicio": "2026-11-04T18:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1436",
+"inicio": "2026-11-04T18:00:00Z",
+"shard": "5",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1437",
+"inicio": "2026-11-05T03:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1437",
+"inicio": "2026-11-05T03:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1437",
+"inicio": "2026-11-05T03:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "sí"
+},
+{
+"corrida": "#1437",
+"inicio": "2026-11-05T03:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1437",
+"inicio": "2026-11-05T03:00:00Z",
+"shard": "5",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1438",
+"inicio": "2026-11-05T10:00:00Z",
+"shard": "1",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1438",
+"inicio": "2026-11-05T10:00:00Z",
+"shard": "2",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1438",
+"inicio": "2026-11-05T10:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "sí"
+},
+{
+"corrida": "#1438",
+"inicio": "2026-11-05T10:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1438",
+"inicio": "2026-11-05T10:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1439",
+"inicio": "2026-11-05T19:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1439",
+"inicio": "2026-11-05T19:00:00Z",
+"shard": "2",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1439",
+"inicio": "2026-11-05T19:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "sí"
+},
+{
+"corrida": "#1439",
+"inicio": "2026-11-05T19:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1439",
+"inicio": "2026-11-05T19:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1440",
+"inicio": "2026-11-06T02:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1440",
+"inicio": "2026-11-06T02:00:00Z",
+"shard": "2",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1440",
+"inicio": "2026-11-06T02:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "sí"
+},
+{
+"corrida": "#1440",
+"inicio": "2026-11-06T02:00:00Z",
+"shard": "4",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1440",
+"inicio": "2026-11-06T02:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1441",
+"inicio": "2026-11-06T09:00:00Z",
+"shard": "1",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1441",
+"inicio": "2026-11-06T09:00:00Z",
+"shard": "2",
+"sistema": "macos",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1441",
+"inicio": "2026-11-06T09:00:00Z",
+"shard": "3",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "sí"
+},
+{
+"corrida": "#1441",
+"inicio": "2026-11-06T09:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1441",
+"inicio": "2026-11-06T09:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1442",
+"inicio": "2026-11-06T19:00:00Z",
+"shard": "1",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1442",
+"inicio": "2026-11-06T19:00:00Z",
+"shard": "2",
+"sistema": "macos",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1442",
+"inicio": "2026-11-06T19:00:00Z",
+"shard": "3",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "sí"
+},
+{
+"corrida": "#1442",
+"inicio": "2026-11-06T19:00:00Z",
+"shard": "4",
+"sistema": "ubuntu",
+"python": "3.12",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+},
+{
+"corrida": "#1442",
+"inicio": "2026-11-06T19:00:00Z",
+"shard": "5",
+"sistema": "ubuntu",
+"python": "3.11",
+"imagen_runner": "2026-11-02",
+"fallo": "no"
+}
+]
+}

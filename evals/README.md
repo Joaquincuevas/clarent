@@ -25,6 +25,11 @@ with a note on each judgement). `run.py` scores the frozen matrix with the engin
   true hypotheses lead. This assumes each test is as informative as its ratings say: an upper bound, not a real run.
 - for comparison, how many comments the real thread needed after the cutoff to reach the cause.
 
+**KT (real job results).** `kt/<case>/runs.csv` holds one row per CI job copied from the GitHub API and
+`changes.json` the commits of those days; `case.json` names the change the fix later identified as the cause.
+`run.py` checks that the change falls in KT's window (last pass, first failure] and that the dimensions the fix
+says are irrelevant are not flagged. No model is involved.
+
 **Red team (5 merged PRs that later needed a revert, a fix or a docs change).** The model gets the `redteam` skill,
 the PR description and the diff (`description.md`, `change.diff`, both copied from GitHub) and writes
 `findings.json`. `case.json` records the assumption that really failed, the catalog class it belongs to, and which

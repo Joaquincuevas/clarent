@@ -1,0 +1,29 @@
+{
+ "nota": "EJEMPLO SINTÉTICO",
+ "changes": [
+  {
+   "id": "a41c9e0",
+   "at": "2026-10-30T15:02:00Z",
+   "text": "Subir requests a 2.33",
+   "ref": "git show a41c9e0"
+  },
+  {
+   "id": "image-2026-11-02",
+   "at": "2026-11-02T00:00:00Z",
+   "text": "Despliegue de la imagen de runner ubuntu-24.04 2026-11-02",
+   "ref": "runner-images release notes"
+  },
+  {
+   "id": "7be0d12",
+   "at": "2026-11-02T09:40:00Z",
+   "text": "Repartir los tests de integración en 5 shards por duración",
+   "ref": "git show 7be0d12"
+  },
+  {
+   "id": "c3f88aa",
+   "at": "2026-11-06T11:00:00Z",
+   "text": "Reintentar el paso de subida intermitente",
+   "ref": "git show c3f88aa"
+  }
+ ]
+}

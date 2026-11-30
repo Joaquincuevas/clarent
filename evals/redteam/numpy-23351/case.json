@@ -1,0 +1,10 @@
+{
+  "id": "numpy-23351",
+  "pr": "https://github.com/numpy/numpy/pull/23351",
+  "follow_up": [
+    "https://github.com/numpy/numpy/pull/31178",
+    "https://github.com/numpy/numpy/issues/30821"
+  ],
+  "failed_assumption": "The native half-precision tanh implementation on Sapphire Rapids could saturate below 1 for large inputs, unlike the previous path. The follow-up reverted the tanh implementation.",
+  "failed_class": "dependency"
+}

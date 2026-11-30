@@ -1,0 +1,12 @@
+{
+  "id": "typescript-56087",
+  "pr": "https://github.com/microsoft/TypeScript/pull/56087",
+  "follow_up": [
+    "https://github.com/microsoft/TypeScript/pull/57849",
+    "https://github.com/microsoft/TypeScript/issues/57781",
+    "https://github.com/microsoft/TypeScript/issues/57843",
+    "https://github.com/microsoft/TypeScript/issues/57357"
+  ],
+  "failed_assumption": "Using type alias symbols for declarations was not cost-free for real projects: a reporter bisected a slowdown from about 315 to 375 seconds to this change. Other follow-ups report invalid declaration output and a circular import alias diagnostic.",
+  "failed_class": "scale"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "helm-31643",
+  "issue": "https://github.com/helm/helm/issues/31643",
+  "repo": "helm/helm",
+  "number": 31643,
+  "cutoff": "2025-12-12T16:25:13Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/helm/helm/issues/31643#issuecomment-3647264029",
+  "truth": "Helm discarded explicit null values from the overriding map even when an empty default map had no keys to delete, rather than preserving the null entries.",
+  "kind": "Null override lost when merging values into an empty map.",
+  "fix": [
+    "https://github.com/helm/helm/pull/31644"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "The earlier values coalescing correction likely changed the behavior.",
+      "source": "https://github.com/helm/helm/issues/31643#issuecomment-3646911709"
+    },
+    {
+      "cause": "Schema-independent map coalescing needs to retain explicit null entries.",
+      "source": "https://github.com/helm/helm/issues/31643#issuecomment-3647071301"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 2,
+    "comments_to_cause": 3,
+    "hours_to_cause": 2.5
+  }
+}

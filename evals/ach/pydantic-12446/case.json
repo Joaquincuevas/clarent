@@ -1,0 +1,29 @@
+{
+  "id": "pydantic-12446",
+  "issue": "https://github.com/pydantic/pydantic/issues/12446",
+  "repo": "pydantic/pydantic",
+  "number": 12446,
+  "cutoff": "2026-01-10T17:25:14Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/pydantic/pydantic/issues/12446#issuecomment-3733254782",
+  "truth": "Rebuilding with prebuilt serializers and validators can hold on to earlier objects; another distinct stale-referent issue was investigated separately in pydantic-core.",
+  "kind": "Memory retention when rebuilding schemas.",
+  "fix": [
+    "https://github.com/pydantic/pydantic/pull/12689"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "Retained old schema objects are implicated.",
+      "source": "https://github.com/pydantic/pydantic/issues/12446#issuecomment-3466524015"
+    },
+    {
+      "cause": "Circular strong Arc references in definition storage may be the leak.",
+      "source": "https://github.com/pydantic/pydantic/issues/12446#issuecomment-3469449997"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 4,
+    "comments_to_cause": 5,
+    "hours_to_cause": 1877.5
+  }
+}

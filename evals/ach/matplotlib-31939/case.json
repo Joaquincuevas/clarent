@@ -1,0 +1,29 @@
+{
+  "id": "matplotlib-31939",
+  "issue": "https://github.com/matplotlib/matplotlib/issues/31939",
+  "repo": "matplotlib/matplotlib",
+  "number": 31939,
+  "cutoff": "2026-06-23T14:07:43Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/matplotlib/matplotlib/issues/31939#issuecomment-4780097424",
+  "truth": "A new strictly increasing check rejected duplicate colormap positions, which had represented a deliberate jump. Allowing monotonic positions with equality restores those colormaps.",
+  "fix": [
+    "https://github.com/matplotlib/matplotlib/pull/31943"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "Validation introduced in #29052 may be stricter than intended.",
+      "source": "https://github.com/matplotlib/matplotlib/issues/31939#issuecomment-4777984716"
+    },
+    {
+      "cause": "Repeated positions could be invalid by design if colormaps are required to be continuous.",
+      "source": "https://github.com/matplotlib/matplotlib/issues/31939#issuecomment-4779770625"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 4,
+    "comments_to_cause": 5,
+    "hours_to_cause": 4.3
+  },
+  "kind": "A new strictly increasing check rejected duplicate colormap positions, which had represented a deliberate jump."
+}

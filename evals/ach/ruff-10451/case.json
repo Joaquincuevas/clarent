@@ -1,0 +1,29 @@
+{
+  "id": "ruff-10451",
+  "issue": "https://github.com/astral-sh/ruff/issues/10451",
+  "repo": "astral-sh/ruff",
+  "number": 10451,
+  "cutoff": "2024-03-18T17:36:12Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/astral-sh/ruff/issues/10451#issuecomment-2004540439",
+  "truth": "Ruff had restricted forward references to annotations it classified as typing-only, even though annotations are deferred under the future import regardless of a class's runtime-required setting.",
+  "kind": "False undefined-name diagnostic for deferred annotations.",
+  "fix": [
+    "https://github.com/astral-sh/ruff/pull/10513"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "Actual SQLAlchemy installation might be required to reproduce the diagnostic.",
+      "source": "https://github.com/astral-sh/ruff/issues/10451#issuecomment-2004448501"
+    },
+    {
+      "cause": "Stale Ruff cache data may explain differing repros.",
+      "source": "https://github.com/astral-sh/ruff/issues/10451#issuecomment-2004467932"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 8,
+    "comments_to_cause": 9,
+    "hours_to_cause": 8.3
+  }
+}

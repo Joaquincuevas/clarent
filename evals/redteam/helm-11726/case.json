@@ -1,0 +1,10 @@
+{
+  "id": "helm-11726",
+  "pr": "https://github.com/helm/helm/pull/11726",
+  "follow_up": [
+    "https://github.com/helm/helm/pull/13327",
+    "https://github.com/helm/helm/issues/13324"
+  ],
+  "failed_assumption": "Skipping downloads and reusing loaded indexes was not representation-preserving: dependency updates encountered repository references in a format the subsequent resolution path rejected.",
+  "failed_class": "key-assumptions"
+}

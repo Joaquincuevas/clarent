@@ -1,0 +1,29 @@
+{
+  "id": "scipy-23469",
+  "issue": "https://github.com/scipy/scipy/issues/23469",
+  "repo": "scipy/scipy",
+  "number": 23469,
+  "cutoff": "2025-09-20T16:07:09Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/scipy/scipy/issues/23469#issuecomment-3315075276",
+  "truth": "The replacement multivariate normal CDF algorithm lacked the previous dedicated bivariate routine, running the generic integrator for 2-D inputs. The follow-up introduces a fast bivariate path.",
+  "fix": [
+    "https://github.com/scipy/scipy/pull/23815"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "Overhead in the generic replacement implementation might benefit from compiling it.",
+      "source": "https://github.com/scipy/scipy/issues/23469#issuecomment-3192682577"
+    },
+    {
+      "cause": "The missing bivariate special case may account for the slowdown.",
+      "source": "https://github.com/scipy/scipy/issues/23469#issuecomment-3192856601"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 2,
+    "comments_to_cause": 3,
+    "hours_to_cause": 860.3
+  },
+  "kind": "The replacement multivariate normal CDF algorithm lacked the previous dedicated bivariate routine, running the generic integrator for 2-D inputs."
+}

@@ -1,0 +1,29 @@
+{
+  "id": "pnpm-9177",
+  "issue": "https://github.com/pnpm/pnpm/issues/9177",
+  "repo": "pnpm/pnpm",
+  "number": 9177,
+  "cutoff": "2025-02-27T01:02:30Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/pnpm/pnpm/issues/9177#issuecomment-2686554835",
+  "truth": "The option parser began supplying global=false rather than leaving the option unset. Consequently config set no longer fell back to global scope, and a global install could not find the locally written global-bin-dir.",
+  "fix": [
+    "https://github.com/pnpm/pnpm/pull/9185"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "The configuration may be written to the wrong scope; explicitly writing it globally works.",
+      "source": "https://github.com/pnpm/pnpm/issues/9177#issuecomment-2684747739"
+    },
+    {
+      "cause": "The regression may be caused by the cliParams.length guard during install.",
+      "source": "https://github.com/pnpm/pnpm/issues/9177#issuecomment-2684924046"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 7,
+    "comments_to_cause": 8,
+    "hours_to_cause": 14.0
+  },
+  "kind": "The option parser began supplying global=false rather than leaving the option unset."
+}

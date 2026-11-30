@@ -1,0 +1,29 @@
+{
+  "id": "node-60507",
+  "issue": "https://github.com/nodejs/node/issues/60507",
+  "repo": "nodejs/node",
+  "number": 60507,
+  "cutoff": "2025-11-02T12:03:30Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/nodejs/node/issues/60507#issuecomment-3477905973",
+  "truth": "The EventEmitter async iterator drained a paused queue and called resume after the readline interface was closed; stricter validation made the invalid call throw.",
+  "fix": [
+    "https://github.com/nodejs/node/pull/60548"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "The similar terminal-related readline issue could share a cause with the non-terminal failure.",
+      "source": "https://github.com/nodejs/node/issues/60507"
+    },
+    {
+      "cause": "A stricter validation change for calls after close introduced the regression.",
+      "source": "https://github.com/nodejs/node/issues/60507#issuecomment-3477873801"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 2,
+    "comments_to_cause": 3,
+    "hours_to_cause": 50.6
+  },
+  "kind": "The EventEmitter async iterator drained a paused queue and called resume after the readline interface was closed; stricter validation made the invalid call throw."
+}

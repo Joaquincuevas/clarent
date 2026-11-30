@@ -1,0 +1,29 @@
+{
+  "id": "numpy-30445",
+  "issue": "https://github.com/numpy/numpy/issues/30445",
+  "repo": "numpy/numpy",
+  "number": 30445,
+  "cutoff": "2025-12-17T13:57:23Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/numpy/numpy/issues/30445#issuecomment-3665484402",
+  "truth": "Removing the abstract scalar class's static hash method caused type checkers to reject scalar families whose concrete instances are hashable. Restoring the declaration reflects the behavior of instantiable scalars.",
+  "fix": [
+    "https://github.com/numpy/numpy/pull/30456"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "The static rejection might be correct because the abstract base's runtime hash slot is None.",
+      "source": "https://github.com/numpy/numpy/issues/30445#issuecomment-3661444094"
+    },
+    {
+      "cause": "The static rejection might be a typing regression because concrete scalar subclasses such as float64 retain a hash method.",
+      "source": "https://github.com/numpy/numpy/issues/30445#issuecomment-3661485033"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 4,
+    "comments_to_cause": 5,
+    "hours_to_cause": 21.3
+  },
+  "kind": "Removing the abstract scalar class's static hash method caused type checkers to reject scalar families whose concrete instances are hashable."
+}

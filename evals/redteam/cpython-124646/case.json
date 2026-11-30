@@ -1,0 +1,10 @@
+{
+  "id": "cpython-124646",
+  "pr": "https://github.com/python/cpython/pull/124646",
+  "follow_up": [
+    "https://github.com/python/cpython/pull/124807",
+    "https://github.com/python/cpython/pull/124796#issuecomment-2384257157"
+  ],
+  "failed_assumption": "Shared immortal interned strings do not behave like ordinary interned strings for the reference bookkeeping the tracerefs build checks.",
+  "failed_class": "key-assumptions"
+}

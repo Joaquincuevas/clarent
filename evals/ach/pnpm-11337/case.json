@@ -1,0 +1,29 @@
+{
+  "id": "pnpm-11337",
+  "issue": "https://github.com/pnpm/pnpm/issues/11337",
+  "repo": "pnpm/pnpm",
+  "number": 11337,
+  "cutoff": "2026-04-23T10:16:09Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/pnpm/pnpm/issues/11337#issuecomment-4303574583",
+  "truth": "Selecting the package manager version from packageManager in an affected configuration could relaunch pnpm recursively. The fix prevents repeated package-manager-driven switching.",
+  "fix": [
+    "https://github.com/pnpm/pnpm/pull/11346"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "The newly updated bundled dependencies may be responsible.",
+      "source": "https://github.com/pnpm/pnpm/issues/11337#issuecomment-4299585572"
+    },
+    {
+      "cause": "The packageManager field may trigger the freeze.",
+      "source": "https://github.com/pnpm/pnpm/issues/11337#issuecomment-4303049698"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 4,
+    "comments_to_cause": 5,
+    "hours_to_cause": 22.8
+  },
+  "kind": "Selecting the package manager version from packageManager in an affected configuration could relaunch pnpm recursively."
+}

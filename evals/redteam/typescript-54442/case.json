@@ -1,0 +1,10 @@
+{
+  "id": "typescript-54442",
+  "pr": "https://github.com/microsoft/TypeScript/pull/54442",
+  "follow_up": [
+    "https://github.com/microsoft/TypeScript/pull/61955",
+    "https://github.com/microsoft/TypeScript/issues/61438"
+  ],
+  "failed_assumption": "The check added for the original error case can encounter another erroneous input without a resolved signature; it cannot assume every call in that path has one.",
+  "failed_class": "failure-modes"
+}

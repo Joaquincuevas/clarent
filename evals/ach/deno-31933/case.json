@@ -1,0 +1,29 @@
+{
+  "id": "deno-31933",
+  "issue": "https://github.com/denoland/deno/issues/31933",
+  "repo": "denoland/deno",
+  "number": 31933,
+  "cutoff": "2026-01-24T01:43:50Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/denoland/deno/issues/31933#issuecomment-3793379727",
+  "truth": "The deno x npm: path preferred npm resolution over the locally installed package and failed to forward unstable flags. Invoking the local prisma binary avoided the divergent resolution.",
+  "kind": "Regression in local package resolution and flag forwarding.",
+  "fix": [
+    "https://github.com/denoland/deno/pull/31942"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "The module-format diagnostic suggests CommonJS detection should fix the invocation.",
+      "source": "https://github.com/denoland/deno/issues/31933"
+    },
+    {
+      "cause": "Using a different node_modules mode with deno run avoids the failing path.",
+      "source": "https://github.com/denoland/deno/issues/31933#issuecomment-3792266526"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 6,
+    "comments_to_cause": 7,
+    "hours_to_cause": 21.1
+  }
+}

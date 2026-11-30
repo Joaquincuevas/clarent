@@ -1,0 +1,29 @@
+{
+  "id": "rust-155591",
+  "issue": "https://github.com/rust-lang/rust/issues/155591",
+  "repo": "rust-lang/rust",
+  "number": 155591,
+  "cutoff": "2026-04-28T01:49:13Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/rust-lang/rust/issues/155591#issuecomment-4331764613",
+  "truth": "The Windows MinGW dlltool misinterprets paths with spaces supplied as --temp-prefix even when Rust's command wrapper quotes the argument; running in the desired working directory avoids that argument.",
+  "kind": "A MinGW tool misinterprets a path with spaces.",
+  "fix": [
+    "https://github.com/rust-lang/rust/pull/155899"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "Rust's invocation of the MinGW binary may simply be unquoted.",
+      "source": "https://github.com/rust-lang/rust/issues/155591#issuecomment-4288705394"
+    },
+    {
+      "cause": "A space in TEMP or TMP might be the trigger instead of the project path.",
+      "source": "https://github.com/rust-lang/rust/issues/155591#issuecomment-4328792637"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 7,
+    "comments_to_cause": 8,
+    "hours_to_cause": 158.0
+  }
+}

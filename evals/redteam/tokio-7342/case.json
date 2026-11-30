@@ -1,0 +1,10 @@
+{
+  "id": "tokio-7342",
+  "pr": "https://github.com/tokio-rs/tokio/pull/7342",
+  "follow_up": [
+    "https://github.com/tokio-rs/tokio/pull/7699",
+    "https://github.com/tokio-rs/tokio/issues/7692"
+  ],
+  "failed_assumption": "Replacing manual RawWaker vtables with Wake was not performance-neutral: a downstream thread pool burned substantially more CPU under load, and the reporter verified that reverting the change mitigated it. The thread did not confirm a low-level mechanism.",
+  "failed_class": "scale"
+}

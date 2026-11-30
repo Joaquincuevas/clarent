@@ -1,0 +1,10 @@
+{
+  "id": "ruff-14615",
+  "pr": "https://github.com/astral-sh/ruff/pull/14615",
+  "follow_up": [
+    "https://github.com/astral-sh/ruff/pull/14726",
+    "https://github.com/astral-sh/ruff/issues/14698"
+  ],
+  "failed_assumption": "Disregarding annotations on no_type_check functions during lint analysis also hid uses of imports, so the unused-import autofix deleted names that were still referenced.",
+  "failed_class": "key-assumptions"
+}

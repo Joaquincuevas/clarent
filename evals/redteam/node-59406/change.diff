@@ -1,0 +1,13 @@
+diff --git a/lib/internal/streams/writable.js b/lib/internal/streams/writable.js
+index 1081db9ffcf6..67beef44142d 100644
+--- a/lib/internal/streams/writable.js
++++ b/lib/internal/streams/writable.js
+@@ -784,7 +784,7 @@ function clearBuffer(stream, state) {
+     if (i === buffered.length) {
+       resetBuffer(state);
+     } else if (i > 256) {
+-      buffered.splice(0, i);
++      state[kBufferedValue] = ArrayPrototypeSlice(buffered, i);
+       state.bufferedIndex = 0;
+     } else {
+       state.bufferedIndex = i;

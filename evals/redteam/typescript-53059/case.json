@@ -1,0 +1,10 @@
+{
+  "id": "typescript-53059",
+  "pr": "https://github.com/microsoft/TypeScript/pull/53059",
+  "follow_up": [
+    "https://github.com/microsoft/TypeScript/pull/54845",
+    "https://github.com/microsoft/TypeScript/issues/54522"
+  ],
+  "failed_assumption": "Making indexed-access constraints more permissive was not compatible with generic narrowing: a typeof function check stopped narrowing some valid generic types, and a union containing keyof a generic type was wrongly narrowed.",
+  "failed_class": "key-assumptions"
+}

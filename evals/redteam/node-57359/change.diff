@@ -1,0 +1,71 @@
+diff --git a/doc/api/test.md b/doc/api/test.md
+index 04747c80f850..a6cb00cd362e 100644
+--- a/doc/api/test.md
++++ b/doc/api/test.md
+@@ -418,12 +418,9 @@ By default, Node.js will run all files matching these patterns:
+ Unless [`--no-experimental-strip-types`][] is supplied, the following
+ additional patterns are also matched:
+ 
+-* `**/*.test.{cts,mts,ts}`
+-* `**/*-test.{cts,mts,ts}`
+-* `**/*_test.{cts,mts,ts}`
+-* `**/test-*.{cts,mts,ts}`
+-* `**/test.{cts,mts,ts}`
+-* `**/test/**/*.{cts,mts,ts}`
++* `**/test/**/*-test.{cts,mts,ts}`
++* `**/test/**/*.test.{cts,mts,ts}`
++* `**/test/**/*_test.{cts,mts,ts}`
+ 
+ Alternatively, one or more glob patterns can be provided as the
+ final argument(s) to the Node.js command, as shown below.
+diff --git a/lib/internal/test_runner/runner.js b/lib/internal/test_runner/runner.js
+index 43a62b5b4307..733a745a4941 100644
+--- a/lib/internal/test_runner/runner.js
++++ b/lib/internal/test_runner/runner.js
+@@ -108,7 +108,7 @@ let kResistStopPropagation;
+ function createTestFileList(patterns, cwd) {
+   const hasUserSuppliedPattern = patterns != null;
+   if (!patterns || patterns.length === 0) {
+-    patterns = [kDefaultPattern];
++    patterns = kDefaultPattern;
+   }
+   const glob = new Glob(patterns, {
+     __proto__: null,
+diff --git a/lib/internal/test_runner/utils.js b/lib/internal/test_runner/utils.js
+index 8e0a920ea775..6a2ded4cd53b 100644
+--- a/lib/internal/test_runner/utils.js
++++ b/lib/internal/test_runner/utils.js
+@@ -55,10 +55,10 @@ const kRegExpPattern = /^\/(.*)\/([a-z]*)$/;
+ 
+ const kPatterns = ['test', 'test/**/*', 'test-*', '*[._-]test'];
+ const kFileExtensions = ['js', 'mjs', 'cjs'];
++const kDefaultPattern = [`**/{${ArrayPrototypeJoin(kPatterns, ',')}}.{${ArrayPrototypeJoin(kFileExtensions, ',')}}`];
+ if (getOptionValue('--experimental-strip-types')) {
+-  ArrayPrototypePush(kFileExtensions, 'ts', 'mts', 'cts');
++  ArrayPrototypePush(kDefaultPattern, '**/test/**/*{-,.,_}test.{cts,mts,ts}');
+ }
+-const kDefaultPattern = `**/{${ArrayPrototypeJoin(kPatterns, ',')}}.{${ArrayPrototypeJoin(kFileExtensions, ',')}}`;
+ 
+ function createDeferredCallback() {
+   let calledCount = 0;
+@@ -290,7 +290,7 @@ function parseCommandLine() {
+     if (!coverageExcludeGlobs || coverageExcludeGlobs.length === 0) {
+       // TODO(pmarchini): this default should follow something similar to c8 defaults
+       // Default exclusions should be also exported to be used by other tools / users
+-      coverageExcludeGlobs = [kDefaultPattern];
++      coverageExcludeGlobs = kDefaultPattern;
+     }
+     coverageIncludeGlobs = getOptionValue('--test-coverage-include');
+ 
+diff --git a/test/fixtures/test-runner/matching-patterns/typescript-test.cts b/test/fixtures/test-runner/matching-patterns/test/typescript-test.cts
+similarity index 100%
+rename from test/fixtures/test-runner/matching-patterns/typescript-test.cts
+rename to test/fixtures/test-runner/matching-patterns/test/typescript-test.cts
+diff --git a/test/fixtures/test-runner/matching-patterns/typescript-test.mts b/test/fixtures/test-runner/matching-patterns/test/typescript-test.mts
+similarity index 100%
+rename from test/fixtures/test-runner/matching-patterns/typescript-test.mts
+rename to test/fixtures/test-runner/matching-patterns/test/typescript-test.mts
+diff --git a/test/fixtures/test-runner/matching-patterns/typescript-test.ts b/test/fixtures/test-runner/matching-patterns/test/typescript-test.ts
+similarity index 100%
+rename from test/fixtures/test-runner/matching-patterns/typescript-test.ts
+rename to test/fixtures/test-runner/matching-patterns/test/typescript-test.ts

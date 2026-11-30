@@ -1,0 +1,29 @@
+{
+  "id": "rust-analyzer-21315",
+  "issue": "https://github.com/rust-lang/rust-analyzer/issues/21315",
+  "repo": "rust-lang/rust-analyzer",
+  "number": 21315,
+  "cutoff": "2026-01-20T04:14:56Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/rust-lang/rust-analyzer/issues/21315#issuecomment-3770963033",
+  "truth": "Method probing incorrectly rejected types when they contained unresolved consts, conflating const errors with type errors. The fix checks for type errors separately.",
+  "fix": [
+    "https://github.com/rust-lang/rust-analyzer/pull/21497"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "The const may not be inferred and computed because the lowering and inference contexts are separate.",
+      "source": "https://github.com/rust-lang/rust-analyzer/issues/21315#issuecomment-3687937834"
+    },
+    {
+      "cause": "Method resolution may independently fail to handle a type whose const is not yet inferred.",
+      "source": "https://github.com/rust-lang/rust-analyzer/issues/21315#issuecomment-3687937834"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 4,
+    "comments_to_cause": 5,
+    "hours_to_cause": 711.6
+  },
+  "kind": "Method probing incorrectly rejected types when they contained unresolved consts, conflating const errors with type errors."
+}

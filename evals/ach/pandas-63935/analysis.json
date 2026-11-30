@@ -1,0 +1,241 @@
+{
+  "title": "pandas 3.0.0: rng.permutation(Series[string]) raises 'ValueError: array is read-only'",
+  "question": "Why does numpy's Generator.permutation raise 'array is read-only' for a pandas 3.0.0 string Series, when it works with pandas 2.3.3 and with an object-dtype Series?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "numpy bug or quirk: for inputs that are not ndarrays, permutation() converts via __array__ and shuffles in place, assuming the result is a private writable copy. It mishandles a read-only array whose .base is not a live object, so pandas is only the trigger."
+    },
+    {
+      "id": "H2",
+      "text": "pandas-specific, pyarrow-specific: the pyarrow-backed string array's __array__ returns a read-only 1D view of a 2D array made by ChunkedArray.to_numpy(), and that layout alone causes the failure. The numpy-backed python string array does not."
+    },
+    {
+      "id": "H3",
+      "text": "pandas CoW marks the array returned from __array__ as read-only (GH 63099). Any read-only result handed to numpy permutation fails, so pandas should return a writable array or a copy."
+    },
+    {
+      "id": "H4",
+      "text": "numpy cannot handle the new pandas 3.0 string dtype (StringDtype / str inference) itself, independent of the read-only flag."
+    },
+    {
+      "id": "H5",
+      "text": "pandas interprets copy=None in __array__ incorrectly for this case. numpy's permutation implicitly needs a copy, and pandas should copy when asked by permutation (copy=None -> copy)."
+    },
+    {
+      "id": "H6",
+      "text": "Something else (for example an interaction of numpy 2.4.1 with the Python 3.14 build, or another code path in pandas 3.0).",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "status": "observed",
+      "text": "With numpy 2.4.1 and Python 3.14.2, rng.permutation(pd.Series(['foo','bar','baz'])) works on pandas 2.3.3 and raises ValueError: array is read-only on 3.0.0.",
+      "ref": "https://github.com/pandas-dev/pandas/issues/63935",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "C",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "E2",
+      "status": "observed",
+      "text": "Setting the Series dtype to object makes the error go away.",
+      "ref": "https://github.com/pandas-dev/pandas/issues/63935#issuecomment-3817507163",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "status": "observed",
+      "text": "On a 3.0.0.dev0 build with numpy 2.3.5, a Series with dtype=pd.StringDtype('python') permutes without error and returns an object array. The reporter's default string dtype was presumably pyarrow-backed.",
+      "ref": "https://github.com/pandas-dev/pandas/issues/63935#issuecomment-3819473783",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "CC",
+        "H3": "I",
+        "H4": "I",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "status": "observed",
+      "text": "In a debugger on arrow/array.py __array__, the copy argument received from numpy is None.",
+      "ref": "https://github.com/pandas-dev/pandas/issues/63935#issuecomment-3819473783",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "status": "observed",
+      "text": "A plain read-only object ndarray (flags.writeable=False) passes through rng.permutation without error.",
+      "ref": "https://github.com/pandas-dev/pandas/issues/63935#issuecomment-3848430973",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "II",
+        "H4": "N",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "status": "observed",
+      "text": "np.asarray(s).flags.writeable is False for both the default (pyarrow-backed) StringDtype and StringDtype('python'). Per E3, only the former fails.",
+      "ref": "https://github.com/pandas-dev/pandas/issues/63935#issuecomment-3848430973",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E7",
+      "status": "observed",
+      "text": "Pure-numpy mock classes with __array__ returning a read-only view. MyArray1 keeps the base array alive on the object and does not fail. MyArray3 (view of row of a temporary 2D object array), MyArray4 (view of a temporary 1D object array) and the pyarrow-based MyArray2 all raise 'array is read-only'. MyArray3 and MyArray4 involve neither pandas nor pyarrow nor a string dtype.",
+      "ref": "https://github.com/pandas-dev/pandas/issues/63935#issuecomment-3848479268",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "II",
+        "H3": "I",
+        "H4": "II",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E8",
+      "status": "observed",
+      "text": "rng.permutation(s) fails for a StringDtype() Series, but rng.permutation(np.asarray(s)) succeeds, so permutation treats objects with __array__ differently from ndarrays.",
+      "ref": "https://github.com/pandas-dev/pandas/issues/63935#issuecomment-3848479268",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "I",
+        "H4": "II",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "status": "proposed",
+      "text": "Test: with pandas not imported, run rng.permutation on MyArray4 (read-only view of a temporary array) on numpy 2.4.1 and on 2.3.x. Predicted: fails on 2.4.1, which implicates numpy alone.",
+      "ref": "proposed: python -I -c with numpy only, run in a clean venv per numpy version",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "II",
+        "H3": "II",
+        "H4": "II",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "status": "proposed",
+      "text": "Test: on the released pandas 3.0.0 and numpy 2.4.1 (not the dev build used in comment 4), run rng.permutation on a Series with dtype=pd.StringDtype('python'). Predicted: succeeds under the pyarrow-layout and live-base explanations, fails under H3/H4/H5.",
+      "ref": "proposed: python -I with pandas==3.0.0 numpy==2.4.1",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "CC",
+        "H3": "II",
+        "H4": "II",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "status": "proposed",
+      "text": "Test: monkeypatch the pyarrow string __array__ to return a read-only view whose .base is a live array held on the object (like MyArray1). Predicted: the error disappears although the array stays read-only.",
+      "ref": "proposed: patch ArrowStringArray.__array__, then rng.permutation(s)",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "II",
+        "H4": "II",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "status": "proposed",
+      "text": "Test: monkeypatch __array__ to return a writable copy when copy=None. Predicted: the error disappears under every hypothesis that depends on the returned array, so this test does not discriminate and only confirms a workaround.",
+      "ref": "proposed: patch ArrowStringArray.__array__ to return arr.copy()",
+      "credibility": "medium",
+      "relevance": "low",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "CC",
+        "H4": "I",
+        "H5": "CC",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "status": "proposed",
+      "text": "Test: read numpy's Generator.permutation implementation and trace it with rng.shuffle and rng.choice(replace=False) on MyArray4, to see where the non-ndarray input path skips the copy or the writeability check. Predicted: the failing call is an in-place shuffle on the converted array.",
+      "ref": "proposed: inspect numpy/random/_generator.pyx permutation and shuffle",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "I",
+        "H4": "II",
+        "H5": "I",
+        "H6": "N"
+      }
+    }
+  ]
+}

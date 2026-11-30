@@ -1,0 +1,189 @@
+{
+  "title": "containerd >= 1.7.2: hcsshim::PrepareLayer failed (0x57) in nerdctl Windows CI",
+  "question": "Why does `hcsshim::PrepareLayer` fail with 'The parameter is incorrect (0x57)' for process-isolated containers in nerdctl's Windows CI (cirrus, windows-2019-core-for-containers) with containerd >= 1.7.2, when the same tests pass on a Windows Server 2022 machine with containerd 1.7.3?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "A generic regression introduced in containerd 1.7.2 by PR #8616 (as suggested in the issue body) breaks Windows snapshot layer preparation."
+    },
+    {
+      "id": "H2",
+      "text": "The failure depends on the Windows version: containerd >= 1.7.2 (hcsshim layer handling) behaves differently on Windows Server 2019 (ltsc2019) than on 2022, so it only fails on the ltsc2019 CI image."
+    },
+    {
+      "id": "H3",
+      "text": "nerdctl's run_mount.go passes inconsistent paths to Mount() and the unmounter (m.Source vs. a subfolder of tempDir). This latent bug is exposed by a containerd change and leaves the layer in a bad state, so PrepareLayer fails."
+    },
+    {
+      "id": "H4",
+      "text": "The failure is specific to the CI environment (VM image state, leftover snapshots or containerd root, disk or configuration) and not to the containerd version or Windows version alone."
+    },
+    {
+      "id": "H5",
+      "text": "Something else (e.g. an interaction of the hcsshim version bundled in 1.7.2+, the test ordering or a combination of the above).",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "nerdctl CI (Windows) fails with 'failed to prepare layer ...\\snapshots\\16 / \\17: hcsshim::PrepareLayer failed in Win32: The parameter is incorrect. (0x57)' in TestInspectProcessContainerContainsLabel and TestListProcessContainer; the Hyper-V test is skipped.",
+      "status": "observed",
+      "ref": "https://github.com/containerd/containerd/issues/8891",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "text": "The reporter states that containerd versions >= 1.7.2 fail and suspects PR #8616 (a suspicion, not a bisect result). By implication, earlier versions pass.",
+      "status": "observed",
+      "ref": "https://github.com/containerd/containerd/issues/8891",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "C",
+        "H4": "I",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "text": "On a Windows Server 2022 (ltsc2022) machine with containerd v1.7.3 and nerdctl v1.5.0, TestListProcessContainer, TestListProcessContainerWideMode and TestListProcessContainerWithLabels all PASS when run in isolation.",
+      "status": "observed",
+      "ref": "https://github.com/containerd/containerd/issues/8891#issuecomment-1658327801",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "I",
+        "H2": "CC",
+        "H3": "I",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "text": "The Cirrus CI image is 'windows-2019-core-for-containers' (Windows Server 2019 core), a different Windows version from the ltsc2022 machine where the tests passed.",
+      "status": "observed",
+      "ref": "https://github.com/containerd/containerd/issues/8891#issuecomment-1658478461",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "CC",
+        "H3": "C",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "text": "The failure happens consistently in CI, not as a flake.",
+      "status": "observed",
+      "ref": "https://github.com/containerd/containerd/issues/8891#issuecomment-1658478461",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "text": "From reading the code (not running it), a commenter notes that in nerdctl's run_mount.go (lines 181-184) the unmounter receives m.Source while Mount() receives a subfolder of tempDir, though tempDir should be used in both. Not yet tested.",
+      "status": "observed",
+      "ref": "https://github.com/containerd/containerd/issues/8891#issuecomment-1658713746",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "text": "PROPOSED: On a fresh, independent ltsc2019 host (not the Cirrus VM), run the same nerdctl tests with containerd v1.7.3. Prediction: they fail with 0x57 if the cause is the Windows version or containerd/nerdctl code; they pass if the cause is specific to the CI VM.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "CC",
+        "H3": "C",
+        "H4": "II",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "text": "PROPOSED: On ltsc2019, run the same tests with containerd 1.7.1 vs 1.7.2 vs 1.7.3, and with 1.7.3 built with PR #8616 reverted. Prediction: only builds containing #8616 fail, and the revert makes the tests pass.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "N",
+        "H4": "I",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "text": "PROPOSED: On ltsc2019 with containerd 1.7.3, run a plain process-isolated `nerdctl run` with no bind mounts or volumes (not touching run_mount.go). Prediction: it still fails with 0x57 if the cause is containerd or the OS; it passes only if the nerdctl mount/unmount path is the trigger.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "II",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "text": "PROPOSED: Enable containerd debug logging on the failing CI run and capture the arguments passed to hcsshim PrepareLayer (layer path and parent layer paths) for snapshot 16/17, checking whether those directories exist and are valid. Prediction: a bad or missing path points to the nerdctl mount/temp-dir handling.",
+      "status": "proposed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "text": "PROPOSED: Re-run the CI job on a freshly provisioned VM from the same image with an empty C:\\ProgramData\\containerd\\root before the first test. Prediction: it still fails if the cause is containerd/Windows version/nerdctl code; it passes if stale state or the environment is to blame.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "N"
+      }
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "title": "pandas #45412: astype to interval[float32] yields interval[float64]",
+  "question": "Why does IntervalIndex.astype(interval[float32, right]) return a dtype with float64 subtype even though IntervalDtype[float32] can be created?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "The pd.Index constructor path is the cause. IntervalIndex.astype goes through Index, and before 2.0 there was no float32 numeric Index, so the subtype is upcast to float64. Calling astype on the IntervalArray directly would keep float32."
+    },
+    {
+      "id": "H2",
+      "text": "A regression introduced by the commit that made 'closed' part of IntervalDtype (#38394, 839c1bd), which changed how the dtype is parsed or applied in astype."
+    },
+    {
+      "id": "H3",
+      "text": "IntervalArray.astype (or _from_sequence / from_arrays) ignores the requested subtype for interval-to-interval casts and rebuilds the array from float64 left/right, so the bug exists even without Index."
+    },
+    {
+      "id": "H4",
+      "text": "The subtype is lost in a dtype-resolution step (for example a common-type or result-type lookup for the int64 source from interval_range) that promotes int64 to float64 instead of honoring float32."
+    },
+    {
+      "id": "H5",
+      "text": "Something else not listed above.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "With dtype = pandas_dtype('interval[float32, right]') and ii = pd.interval_range(1, 10), ii.astype(dtype).dtype returns interval[float64, right]. The call is on an IntervalIndex, not an IntervalArray.",
+      "ref": "https://github.com/pandas-dev/pandas/issues/45412",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "C",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "text": "A bisect against 1.2.5 reports 839c1bd682591341a1be1018b0fac97facff73d0 (ENH: make 'closed' part of IntervalDtype, #38394) as the first bad commit.",
+      "ref": "https://github.com/pandas-dev/pandas/issues/45412#issuecomment-1014483273",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "text": "Before that commit the same call raised TypeError: data type 'interval[float32, right]' not understood, so the bisect may not be appropriate. Before that commit, interval[float32] did not raise and created a float32 dtype.",
+      "ref": "https://github.com/pandas-dev/pandas/issues/45412#issuecomment-1014495271",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "I",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "text": "A maintainer says they doubt this ever worked because it always went through pd.Index, and that it should work starting in 2.0. They suggest dispatching to NumericIndex in 1.5. This is an opinion, not a run result.",
+      "ref": "https://github.com/pandas-dev/pandas/issues/45412#issuecomment-1014739294",
+      "status": "observed",
+      "credibility": "low",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "I",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "text": "PROPOSED: call ii.array.astype(dtype).dtype (IntervalArray directly, bypassing Index). A float32 subtype implicates the Index path (H1). A float64 subtype implicates array-level logic (H3, H4).",
+      "ref": "proposed test",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "II",
+        "H4": "II",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "text": "PROPOSED: on pandas 1.2.5 (or the commit just before 839c1bd) run ii.astype('interval[float32]') and check the resulting subtype. If it is already float64, the commit is not the cause.",
+      "ref": "proposed test",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "II",
+        "H3": "C",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "text": "PROPOSED: on 1.x run pd.Index(np.array([1.0, 2.0], dtype='float32')).dtype. A float64 result confirms that Index upcasts float32 (H1).",
+      "ref": "proposed test",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "text": "PROPOSED: run the issue snippet on 2.0 or main (pre-fix). A float32 result means the Index change fixed it (H1). A float64 result means the bug is in array or dtype logic (H3, H4).",
+      "ref": "proposed test",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "II",
+        "H4": "II",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "text": "PROPOSED: build IntervalArray.from_arrays(np.array([1,2],dtype='float32'), np.array([2,3],dtype='float32')) and check .dtype, then .astype('interval[float32]'). This separates construction from the astype branch (H3).",
+      "ref": "proposed test",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N"
+      }
+    }
+  ]
+}

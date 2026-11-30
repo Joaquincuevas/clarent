@@ -1,0 +1,204 @@
+{
+  "title": "Hugo REF_NOT_FOUND for ref \"definitions/_\" since v0.153.0 (issue #14344)",
+  "question": "Why does the ref/relref shortcode fail to resolve the section path \"definitions/_\" in Hugo 0.153.0 and later, when it resolved in 0.152.x?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "The path parser added with the dimensions feature (parseIdentifier) treats a lone \"_\" path segment as a custom identifier. It strips the leading and trailing underscore and leaves an empty segment, so the page is registered or looked up under a different key. Any page lookup by that path then fails."
+    },
+    {
+      "id": "H2",
+      "text": "The change is in the ref/relref resolution code itself (for example how the ref argument is normalized or handed to the page finder) and not in how content paths are parsed. Page lookup by other APIs such as GetPage still works for \"definitions/_\"."
+    },
+    {
+      "id": "H3",
+      "text": "The failure is specific to the reporter's setup: the HBStack theme, the hugomods/shortcodes module, or the Homebrew build on macOS. Core Hugo resolves the ref correctly."
+    },
+    {
+      "id": "H4",
+      "text": "Since the dimensions work, the \"_\" section is assigned to a different dimension (language, version or role) than the one the homepage ref searches. The page is rendered and listed, but the ref lookup in the home page's dimension cannot see it."
+    },
+    {
+      "id": "H5",
+      "text": "Something else not covered by H1 to H4.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "Reporter says `{{< ref \"definitions/_\" >}}` in content/_index.md gives `REF_NOT_FOUND ... page not found`. They also say `hugo list all` shows definitions/_ as kind=section with the correct permalink /definitions/_/, and that the section is not draft, disabled or headless.",
+      "ref": "https://github.com/gohugoio/hugo/issues/14344",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "text": "Reporter says other refs such as `definitions/a` work, and that the problem appears only when the last path segment is `_`.",
+      "ref": "https://github.com/gohugoio/hugo/issues/14344",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "text": "Reporter says the literal URL /definitions/_/ works, and that the failure occurs both in Markdown `{{< ref >}}` and inside shortcodes that call ref internally.",
+      "ref": "https://github.com/gohugoio/hugo/issues/14344",
+      "credibility": "medium",
+      "relevance": "medium",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "text": "A commenter says the failure began in v0.153.0, not v0.154.1.",
+      "ref": "https://github.com/gohugoio/hugo/issues/14344#issuecomment-3708212778",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "text": "The reporter confirms the ref fails in 0.153.x and works in 0.152.2. They say they use `_` as the catch-all section for non-alphabetic entries in a dictionary-style site.",
+      "ref": "https://github.com/gohugoio/hugo/issues/14344#issuecomment-3708306281",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "text": "A commenter reproduces the failure with a minimal hugolib integration test (only hugo.toml, a home.html layout, content/_index.md with `{{% ref \"definitions/_\" %}}`, and content/definitions/_/_index.md). The test fails on v0.153.0 and later, with no theme or module involved.",
+      "ref": "https://github.com/gohugoio/hugo/issues/14344#issuecomment-3733030810",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "II",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E7",
+      "text": "A commenter attributes the regression to the dimensions-feature commit 264022a7 and says `parseIdentifier` interprets a single underscore in a path as a custom identifier, stripping the leading and trailing underscore and leaving nothing.",
+      "ref": "https://github.com/gohugoio/hugo/issues/14344#issuecomment-3908883641",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "I",
+        "H4": "N",
+        "H5": "I"
+      }
+    },
+    {
+      "id": "P1",
+      "text": "PROPOSED: In the minimal integration test from comment 3, add a template that calls `site.GetPage \"/definitions/_\"` and prints the result. Ratings assume the outcome that it returns nil, meaning lookup fails outside the ref shortcode too.",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "II",
+        "H3": "N",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "P2",
+      "text": "PROPOSED: In the same test, add sections `definitions/_a_/`, `definitions/_a/`, `definitions/a_/` and `definitions/a_b/`, and ref each. Ratings assume the outcome that names with leading and trailing underscores (such as `_a_`) fail while `a_b` resolves.",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "I"
+      }
+    },
+    {
+      "id": "P3",
+      "text": "PROPOSED: Patch parseIdentifier so a bare \"_\" is not treated as an identifier, then re-run the comment-3 integration test. Ratings assume the outcome that the test now passes.",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "proposed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "II",
+        "H3": "N",
+        "H4": "I",
+        "H5": "II"
+      }
+    },
+    {
+      "id": "P4",
+      "text": "PROPOSED: Build the integration test at commit 264022a7 and at its parent (git bisect between v0.152.2 and v0.153.0). Ratings assume the outcome that the test passes at the parent and fails at 264022a7.",
+      "credibility": "high",
+      "relevance": "medium",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "II",
+        "H4": "C",
+        "H5": "I"
+      }
+    },
+    {
+      "id": "P5",
+      "text": "PROPOSED: In a multi-language or multi-dimension version of the test, print the language, version and role of the `_` section and of the home page, and check whether `ref` with an explicit dimension finds it. Ratings assume the outcome that both pages are in the same dimension and the ref still fails.",
+      "credibility": "medium",
+      "relevance": "medium",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "II",
+        "H5": "N"
+      }
+    }
+  ]
+}

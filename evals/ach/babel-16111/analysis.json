@@ -1,0 +1,258 @@
+{
+  "title": "Babel drops parentheses after a leading type-cast comment (return /** @type {T} */ (expr))",
+  "question": "Which component change causes `return /** @type {T} */ (cond ? a : b)` to lose its parentheses (and sometimes become `return;`) in Babel 7.23.x output when it did not with @babel/parser 7.19.0?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "Regression in @babel/parser (somewhere between 7.19.0 and 7.23.x) in how parenthesized expressions preceded by a comment are parsed or have comments attached (e.g. extra.parenthesized or leadingComments placement)."
+    },
+    {
+      "id": "H2",
+      "text": "@babel/generator drops the parentheses when a leading comment is attached to the inner expression, and then prints `return;` as ASI protection; the AST from the parser is fine."
+    },
+    {
+      "id": "H3",
+      "text": "Behaviour follows from `createParenthesizedExpressions` defaulting to false, so the parens are legitimately not represented in the AST and the output is expected."
+    },
+    {
+      "id": "H4",
+      "text": "A transform plugin (plugin-transform-modules-commonjs / preset-env) rewrites the return statement or its comments and loses the parentheses."
+    },
+    {
+      "id": "H5",
+      "text": "The problem is specific to the reporter's environment or configuration (Windows 11, Node 18.6, local config) rather than to Babel's code."
+    },
+    {
+      "id": "H6",
+      "text": "The regression was introduced only by the most recent parser release (7.23.4, the version in the lockfile), not by earlier versions."
+    },
+    {
+      "id": "H7",
+      "text": "Something else (e.g. interaction of several packages' versions, or a change in @babel/types/traverse comment handling).",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "Input `return /** @type {SomeType} */ (bool ? something.a() : something.b())` is reported to output `return; /** @type {SomeType} */ bool ? ... : ...`, i.e. parentheses lost and return broken, using core 7.23.2 + commonjs plugin on Node 18.6 / Windows.",
+      "ref": "https://github.com/babel/babel/issues/16111",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "C",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "text": "A maintainer could not reproduce the problem in the REPL with Babel 7.23.3 and plugin-transform-modules-commonjs 7.23.3, using the reporter's input.",
+      "ref": "https://github.com/babel/babel/issues/16111#issuecomment-1818840949",
+      "credibility": "medium",
+      "relevance": "medium",
+      "status": "observed",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "I",
+        "H5": "C",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "text": "Another user shows in the REPL (7.23.3+pr.16104, no external plugins) that `return /** @type {number} */ (bool ? 1 : 2)` with a single-line cast comment outputs `return /** @type {number} */bool ? 1 : 2;`; the parentheses are lost without the commonjs plugin and without Windows/Node 18.",
+      "ref": "https://github.com/babel/babel/issues/16111#issuecomment-1819284539",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "I",
+        "H5": "II",
+        "H6": "I",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "text": "A maintainer states that losing the parens is unexpected even with `createParenthesizedExpressions: false`, because the AST is meant to differ from the CST only in representation, not in semantics.",
+      "ref": "https://github.com/babel/babel/issues/16111#issuecomment-1819122200",
+      "credibility": "medium",
+      "relevance": "medium",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "text": "In the independent reproduction repo (ol-issue-15358), editing the lockfile to use @babel/parser 7.19.0 (leaving the other Babel packages as they were) makes the problem go away.",
+      "ref": "https://github.com/babel/babel/issues/16111#issuecomment-1825348418",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "I",
+        "H4": "I",
+        "H5": "I",
+        "H6": "N",
+        "H7": "I"
+      }
+    },
+    {
+      "id": "E6",
+      "text": "The original reporter confirms that downgrading @babel/parser fixes the runtime behaviour (the return statement works) but says the type casts are still lost in the output.",
+      "ref": "https://github.com/babel/babel/issues/16111#issuecomment-1825496629",
+      "credibility": "medium",
+      "relevance": "medium",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "I",
+        "H6": "N",
+        "H7": "C"
+      }
+    },
+    {
+      "id": "E7",
+      "text": "A second person produced a separate reproduction (OpenLayers issue 15358, repo ol-issue-15358), showing the failure outside the original reporter's project.",
+      "ref": "https://github.com/babel/babel/issues/16111#issuecomment-1825331645",
+      "credibility": "medium",
+      "relevance": "medium",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "I",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "text": "PROPOSED: Bisect @babel/parser versions from 7.19.0 to 7.23.4 (keeping the rest fixed) on the minimal sample, and record the first version where output breaks. Ratings assume the outcome: it flips at one version earlier than 7.23.4.",
+      "ref": "proposed: install each @babel/parser version and run @babel/core transform on the sample",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "proposed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "II",
+        "H3": "II",
+        "H4": "II",
+        "H5": "II",
+        "H6": "II",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "text": "PROPOSED: Run @babel/parser alone on the sample with 7.19.0 and 7.23.4 and diff the ASTs (extra.parenthesized, location of leadingComments on ReturnStatement vs ConditionalExpression). Ratings assume the outcome: the ASTs differ in parenthesized flag or comment placement.",
+      "ref": "proposed: babel.parse(code) JSON diff between the two parser versions",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "proposed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "N",
+        "H4": "I",
+        "H5": "I",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "text": "PROPOSED: Feed the AST produced by the new parser into an older @babel/generator (from the era of parser 7.19.0), and the old parser's AST into the new generator. Ratings assume the outcome: output is wrong whenever the new parser is used, regardless of generator version.",
+      "ref": "proposed: parse with one version, generate with another, compare output",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "proposed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "II",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "text": "PROPOSED: Parse and generate the sample with `createParenthesizedExpressions: true` and with the default false, on the same versions. Ratings assume the outcome: the default still produces wrong output (so the default option alone is not the explanation).",
+      "ref": "proposed: babel.parse with parserOpts {createParenthesizedExpressions: true} then generate",
+      "credibility": "medium",
+      "relevance": "medium",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "II",
+        "H4": "N",
+        "H5": "N",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "text": "PROPOSED: Run transformSync on the sample with `configFile: false`, no presets and no plugins, and compare with the run including plugin-transform-modules-commonjs. Ratings assume the outcome: bug reproduces with no plugins.",
+      "ref": "proposed: babel.transformSync(code, {configFile:false, babelrc:false})",
+      "credibility": "high",
+      "relevance": "medium",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "II",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T6",
+      "text": "PROPOSED: Run the minimal sample on Linux or macOS with a current Node LTS and the same Babel versions. Ratings assume the outcome: bug reproduces there.",
+      "ref": "proposed: same script on a different OS/Node version",
+      "credibility": "high",
+      "relevance": "medium",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "II",
+        "H6": "C",
+        "H7": "N"
+      }
+    }
+  ]
+}

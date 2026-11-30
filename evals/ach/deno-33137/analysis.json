@@ -1,0 +1,225 @@
+{
+  "title": "napi_unwrap returns napi_invalid_arg for napi-rs class instances in Deno 2.7.x (Vite 8 / rolldown build)",
+  "question": "Why does napi_unwrap fail with napi_invalid_arg on a BindingCallableBuiltinPlugin instance during `vite build` on Deno 2.7.x, when the same call works on 2.6.10 and the maintainer could not reproduce it on macOS arm64?",
+  "hypotheses": [
+    {
+      "id": "h1",
+      "text": "Regression from the deno_core 0.385 -> 0.386 bump (cppgc inheritance rework in object_wrap.rs). It breaks how the napi_wrap private property is stored or resolved, so napi_unwrap fails on napi-rs instances.",
+      "catch_all": false
+    },
+    {
+      "id": "h2",
+      "text": "Dependency resolution differs between environments. npm:vite or rolldown resolves to a different version or native binding than the reporter assumes, so the maintainer's non-reproduction is not comparable and the failure is not a general Deno napi bug.",
+      "catch_all": false
+    },
+    {
+      "id": "h3",
+      "text": "A corrupted or wrong-platform rolldown native binary or cache entry produces the failure, independent of the Deno napi implementation.",
+      "catch_all": false
+    },
+    {
+      "id": "h4",
+      "text": "A project- or environment-specific trigger exposes a latent Deno napi issue. Examples are an unhandledrejection handler, a particular plugin or config combination, an object used from another context, or an object whose wrap was lost. The minimal vite project does not hit it.",
+      "catch_all": false
+    },
+    {
+      "id": "h5",
+      "text": "The failure is a pre-existing napi_unwrap problem that earlier Deno versions hid behind another error or code path. In 2.7.x a changed error or rejection path (e.g. unhandledrejection handling) only surfaces it, so it is not a regression in napi_wrap/unwrap.",
+      "catch_all": false
+    },
+    {
+      "id": "h6",
+      "text": "Something else not covered above (e.g. a napi-rs 3.8.x / rolldown-rc interaction with newer V8, or a Node-compat change in 2.7.x).",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e1",
+      "text": "Reporter states the Vite 8 build fails on Deno 2.7.0 through 2.7.11 (macOS arm64 and Linux x86_64 CI) and works on Deno 2.6.10.",
+      "ref": "https://github.com/denoland/deno/issues/33137",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "N",
+        "h3": "I",
+        "h4": "N",
+        "h5": "N",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e2",
+      "text": "Error text: 'Failed to unwrap exclusive reference of `BindingCallableBuiltinPlugin` type from napi value', thrown from makeBuiltinPluginCallable in rolldown. The reporter attributes it to napi_unwrap returning napi_invalid_arg inside napi-rs unwrap_raw, after construction (napi_wrap) succeeded.",
+      "ref": "https://github.com/denoland/deno/issues/33137",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "h1": "C",
+        "h2": "I",
+        "h3": "C",
+        "h4": "C",
+        "h5": "C",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e3",
+      "text": "Reporter says ext/napi/ had no code changes between 2.6.10 and 2.7.0. The only relevant change they list is deno_core 0.385.0 -> 0.386.0, which includes a cppgc inheritance rework rewriting object_wrap.rs.",
+      "ref": "https://github.com/denoland/deno/issues/33137",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "h1": "C",
+        "h2": "N",
+        "h3": "N",
+        "h4": "N",
+        "h5": "N",
+        "h6": "C"
+      }
+    },
+    {
+      "id": "e4",
+      "text": "A maintainer could not reproduce on macOS arm64 with Deno 2.7.0, 2.7.10, 2.7.11 and current main, using the exact repro steps (vite 8.0.3 / rolldown 1.0.0-rc.12), a create-vite React-TS build, and direct BindingCallableBuiltinPlugin construction plus getOrder(). All succeeded.",
+      "ref": "https://github.com/denoland/deno/issues/33137#issuecomment-4177811159",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "h1": "I",
+        "h2": "C",
+        "h3": "C",
+        "h4": "C",
+        "h5": "C",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e5",
+      "text": "A second user reports the same issue on Ubuntu 24.04.4 x86_64 with vite 8.0.5, and says it started on 2.7.6+.",
+      "ref": "https://github.com/denoland/deno/issues/33137#issuecomment-4199334996",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "h1": "N",
+        "h2": "I",
+        "h3": "I",
+        "h4": "C",
+        "h5": "N",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e6",
+      "text": "The same user later reports the issue also happens on 2.7.0, but is hidden behind an uncaught `TypeError: Cannot convert undefined or null to object`. The napi error appears if that error is handled by an `unhandledrejection` handler. They could not test 2.6.10 or lower because `node:utils` lacked the `parseEnv` export.",
+      "ref": "https://github.com/denoland/deno/issues/33137#issuecomment-4199531170",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "I",
+        "h3": "N",
+        "h4": "C",
+        "h5": "CC",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e7",
+      "text": "The same user says they cannot reproduce with the issue's repro code either. The failure occurs when building their own project, which is private, so a reliable repro will take time.",
+      "ref": "https://github.com/denoland/deno/issues/33137#issuecomment-4204643195",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "h1": "I",
+        "h2": "C",
+        "h3": "I",
+        "h4": "CC",
+        "h5": "C",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "t1",
+      "text": "PROPOSED: In the failing project, delete node_modules and the Deno npm cache, reinstall with `deno install`, and re-run the build. Outcome predicted by a project-specific or Deno-side cause: it still fails with the same napi_unwrap error.",
+      "status": "proposed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "N",
+        "h3": "II",
+        "h4": "CC",
+        "h5": "C",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "t2",
+      "text": "PROPOSED: Run the failing project's build under DENO_LOG=debug (grep napi), and print `deno info`, `deno run -A npm:vite --version`, and the resolved rolldown binding package, version and path. Outcome: Vite 8.x and a platform-matching binding of the same version as the maintainer's repro are loaded without errors.",
+      "status": "proposed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "h1": "N",
+        "h2": "II",
+        "h3": "II",
+        "h4": "C",
+        "h5": "N",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "t3",
+      "text": "PROPOSED: Run the failing project on Deno 2.6.10 with the parseEnv gap shimmed and the same unhandledrejection handler installed. Outcome: no napi_unwrap error appears on 2.6.10, and the build completes or fails for an unrelated reason.",
+      "status": "proposed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "h1": "CC",
+        "h2": "N",
+        "h3": "N",
+        "h4": "C",
+        "h5": "II",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "t4",
+      "text": "PROPOSED: Bisect Deno builds across 2.7.0..2.7.11 and the deno_core 0.385 -> 0.386 bump (the cppgc rework PR) using the failing project. Outcome: the napi_unwrap failure first appears at the deno_core bump or the cppgc rework commit.",
+      "status": "proposed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "h1": "CC",
+        "h2": "N",
+        "h3": "N",
+        "h4": "C",
+        "h5": "I",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "t5",
+      "text": "PROPOSED: Bisect the failing project itself, removing the unhandledrejection handler, plugins and config until the failure disappears, then build a minimal repro from the remaining trigger. Outcome: the failure depends on a specific project feature and disappears when it is removed, while a plain vite project stays green.",
+      "status": "proposed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "h1": "I",
+        "h2": "N",
+        "h3": "N",
+        "h4": "CC",
+        "h5": "C",
+        "h6": "N"
+      }
+    }
+  ]
+}

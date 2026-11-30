@@ -1,0 +1,209 @@
+{
+  "title": "artifact-dir was not locked panic in cargo check --workspace since nightly-2025-11-21 (rust-lang/cargo#16297)",
+  "question": "Why does `cargo check --workspace` panic with 'artifact-dir was not locked' at compilation_files.rs:467 on nightly-2025-11-21 but not on nightly-2025-11-20 in this reporter's workspace?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "The per-package codegen-backend (cranelift) profile overrides give some units a different config, so a code path under `check --workspace` creates or uplifts a unit with CompileMode::Build that was never locked. Prediction: removing the overrides makes the panic disappear."
+    },
+    {
+      "id": "H2",
+      "text": "A regression in cargo's artifact-dir/uplift locking logic, merged between the 2025-11-20 and 2025-11-21 nightlies, affects any multi-root `--workspace` check, independent of cranelift. Prediction: a minimal multi-member workspace without cranelift also panics, and bisecting cargo commits finds a change in this area."
+    },
+    {
+      "id": "H3",
+      "text": "A specific workspace member or target (build script, proc-macro, or a dependency unit that is also a root) is scheduled with CompileMode::Build during a check, so `uplift_to` is reached without the early return for check mode. Prediction: `cargo check -p <member>` panics only for that member."
+    },
+    {
+      "id": "H4",
+      "text": "Reporter-specific cargo configuration (custom artifact-dir/build-dir/target-dir settings or unstable flags in .cargo/config.toml) interacts badly with the new layout/locking code. Prediction: the panic disappears with a clean config and CARGO_* env overrides unset."
+    },
+    {
+      "id": "H5",
+      "text": "Something else (for example a toolchain packaging issue, or a bug in the mix of unstable features).",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "status": "observed",
+      "text": "After `cargo clean`, `cargo check --workspace` succeeds on nightly-2025-11-20 and panics with 'artifact-dir was not locked' at compilation_files.rs:467:18 on nightly-2025-11-21.",
+      "ref": "https://github.com/rust-lang/cargo/issues/16297",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "CC",
+        "H3": "C",
+        "H4": "N",
+        "H5": "C"
+      }
+    },
+    {
+      "id": "E2",
+      "status": "observed",
+      "text": "`cargo build`, `cargo run` and `cargo check` without --workspace are reported as unaffected; only `check --workspace` panics.",
+      "ref": "https://github.com/rust-lang/cargo/issues/16297",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "I",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "status": "observed",
+      "text": "The reproduction runs `cargo clean` before each toolchain switch, so the failure is not caused by stale target state from the other nightly.",
+      "ref": "https://github.com/rust-lang/cargo/issues/16297",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "status": "observed",
+      "text": "The reporter says the workspace is complex: it uses the unstable codegen-backend feature for cranelift, with per-package overrides because not all members are cranelift-compatible. They suspect this is related.",
+      "ref": "https://github.com/rust-lang/cargo/issues/16297#issuecomment-3574990357",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "CC",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "status": "observed",
+      "text": "A reading of the code shows that a few lines above the panic, the function returns early for check-mode builds (compilation_files.rs L427-430), so reaching L467 implies `uplift_to` was called with CompileMode::Build during `cargo check`.",
+      "ref": "https://github.com/rust-lang/cargo/issues/16297#issuecomment-3575718038",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "C",
+        "H3": "CC",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "status": "observed",
+      "text": "rust-analyzer in VS Code also crashes on launch for the reporter, which is consistent with it running a workspace-wide check.",
+      "ref": "https://github.com/rust-lang/cargo/issues/16297",
+      "credibility": "low",
+      "relevance": "low",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "status": "proposed",
+      "text": "Remove the per-package codegen-backend (cranelift) overrides and re-run `cargo check --workspace` on nightly-2025-11-21. If the panic disappears, cranelift is implicated.",
+      "ref": "proposed: edit profile.package.*.codegen-backend, then run cargo check --workspace",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "II",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "status": "proposed",
+      "text": "Re-run with RUST_BACKTRACE=1 (requested in comment 3) to see which caller invokes `uplift_to` with CompileMode::Build.",
+      "ref": "proposed: RUST_BACKTRACE=1 cargo check --workspace",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "status": "proposed",
+      "text": "Run `cargo check -p <member>` for each workspace member individually and see whether only one member (for example one with a build script or proc-macro) triggers the panic.",
+      "ref": "proposed: loop over `cargo metadata` members running cargo check -p",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "II",
+        "H3": "C",
+        "H4": "II",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "status": "proposed",
+      "text": "Create a minimal multi-member workspace (a library, a proc-macro and a crate with a build script) with no cranelift or other unstable config and run `cargo check --workspace` on nightly-2025-11-21.",
+      "ref": "proposed: scratch workspace on nightly-2025-11-21",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "II",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "status": "proposed",
+      "text": "Run `cargo check --workspace` with all .cargo/config.toml files and CARGO_* environment overrides neutralised (clean CARGO_HOME, no artifact-dir/build-dir settings).",
+      "ref": "proposed: CARGO_HOME=$(mktemp -d) cargo check --workspace --config 'build.target-dir=\"/tmp/t\"'",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T6",
+      "status": "proposed",
+      "text": "Bisect cargo commits between the 2025-11-20 and 2025-11-21 nightlies (for example with cargo-bisect-rustc) and inspect the culprit change for artifact-dir or uplift logic.",
+      "ref": "proposed: cargo bisect-rustc --start 2025-11-20 --end 2025-11-21 -- check --workspace",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N"
+      }
+    }
+  ]
+}

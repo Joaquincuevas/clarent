@@ -1,0 +1,225 @@
+{
+  "title": "readline async iterator throws ERR_USE_AFTER_CLOSE on inputs with more than 1025 lines since v24.2.0",
+  "question": "Why does `for await (const _ of readline.createInterface({ input }))` throw ERR_USE_AFTER_CLOSE on the last line when the input has more than 1025 lines, on Node v24.2.0 and later but not on v24.1.0 or v22?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "After PR #58283 the interface is marked closed when the input ends, while lines beyond the high-water mark are still queued in the async iterator. The iterator then drains the queue against a closed interface."
+    },
+    {
+      "id": "H2",
+      "text": "PR #58283 made Interface.resume() throw ERR_USE_AFTER_CLOSE on a closed interface. The async iterator's next() still calls resume() unconditionally once the queue drains below the low-water mark, so the guard fires on the last item."
+    },
+    {
+      "id": "H3",
+      "text": "The failure comes from the input shape, not a readline change: a single large chunk from Readable.from is split into lines in one synchronous burst. Chunked input would not trigger it."
+    },
+    {
+      "id": "H4",
+      "text": "The failure shares a root cause with #59431 (terminal handling or line-splitting in the terminal path), and the non-terminal case is a side effect of it."
+    },
+    {
+      "id": "H5",
+      "text": "The pause/resume backpressure logic of events.on (which backs the async iterator) misbehaves at its high-water mark of 1024 queued events, independently of readline's close handling."
+    },
+    {
+      "id": "H6",
+      "text": "Something else, such as a Readable stream, process.nextTick or close-ordering change, not covered by H1 to H5.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "A minimal script with no terminal (Readable.from of one chunk with 1e4 'Line\\n' lines, createInterface, for await) is reported to reproduce the problem. The benchmark variant throws ERR_USE_AFTER_CLOSE at Interface.resume.",
+      "ref": "https://github.com/nodejs/node/issues/60507",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "I",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "text": "Any line count above 1025 (highWaterMark + 1) reproduces the error, according to the reporter.",
+      "ref": "https://github.com/nodejs/node/issues/60507",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "I",
+        "H5": "CC",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "text": "v24.1.0 and v22 latest are fine. v24.2.0 is the first affected version, and v24 latest, v25 and main are affected.",
+      "ref": "https://github.com/nodejs/node/issues/60507",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "text": "The stack trace shows the throw at Interface.resume (interface:579), called from Object.next in node:events (events:1074).",
+      "ref": "https://github.com/nodejs/node/issues/60507",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "CC",
+        "H3": "N",
+        "H4": "I",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "text": "The reporter says #59431 may share a cause but involves a terminal, while this issue does not. The error differs between the two.",
+      "ref": "https://github.com/nodejs/node/issues/60507",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "I",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "text": "A bisect points to commit 462c4b0c2459110326f8e20c908a8e1c62e69825, from PR #58283.",
+      "ref": "https://github.com/nodejs/node/issues/60507#issuecomment-3477873801",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "I",
+        "H5": "I",
+        "H6": "I"
+      }
+    },
+    {
+      "id": "E7",
+      "text": "Iteration yields all lines except the last one, then throws on the last.",
+      "ref": "https://github.com/nodejs/node/issues/60507#issuecomment-3477899945",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "text": "PROPOSED: feed the same 1e4 lines as many small chunks (Readable.from of an array of lines) and run the for-await loop on v24.10. Outcome rated here: it still throws, so chunking does not matter.",
+      "ref": "proposed: node repro.mjs with input = Readable.from(Array(1e4).fill('Line\\n'))",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "II",
+        "H4": "N",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "text": "PROPOSED: drive events.on(emitter, 'x') over a plain EventEmitter that emits 2000 events and then a close signal, on v24.10, with no readline involved. Outcome rated here: it completes without error, so events.on is not at fault.",
+      "ref": "proposed: node script using events.on with an AbortSignal or close event over 2000 emits",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "text": "PROPOSED: log rl.closed and the 'close' event timestamp against each iteration of the repro. Outcome rated here: 'close' fires and rl.closed is true while more than 1 line is still unconsumed.",
+      "ref": "proposed: add console.log(rl.closed) in the loop body and a rl.on('close') logger",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "text": "PROPOSED: locally patch Interface.resume to return early when closed, then run the repro. Outcome rated here: no error, but the last line is silently dropped, so the lost line points to close happening before the queue drained.",
+      "ref": "proposed: patch lib/internal/readline/interface.js near line 579 and count the lines yielded",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "text": "PROPOSED: run the #59431 reproduction on a build with PR #58283 reverted and see whether it also changes. Outcome rated here: #59431 is unchanged, so the two issues have different causes.",
+      "ref": "proposed: revert 462c4b0 on main, build, and run the #59431 repro",
+      "status": "proposed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "II",
+        "H5": "N",
+        "H6": "N"
+      }
+    }
+  ]
+}

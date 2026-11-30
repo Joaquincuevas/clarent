@@ -1,0 +1,149 @@
+{
+  "title": "Helm 3.18.6 schema validation fails with 'no URLLoader registered'",
+  "question": "Why does `helm template` fail in 3.18.5 and 3.18.6, but not in 3.18.4, with 'no URLLoader registered' for a urn:example:helm:schemas:... reference in the values schema of subchart dependency-a?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "The schema-validation change in commit b9180e674fccb57e6ea6934ed7deb4448a3c9ddb (shipped in 3.18.5) altered how schema references are loaded, so references that used to be skipped or resolved now fail."
+    },
+    {
+      "id": "H2",
+      "text": "dependency-a's values.schema.json contains a $id/$ref with a urn: scheme that points to a schema not embedded in the chart. Only http(s)/file loaders are registered, so the reference cannot be resolved. 3.18.4 did not resolve or enforce it."
+    },
+    {
+      "id": "H3",
+      "text": "A jsonschema library version bump in 3.18.5 changed the default loader behaviour, so non-http schemes such as urn no longer resolve."
+    },
+    {
+      "id": "H4",
+      "text": "The failure comes from the reporters' environment (CI wrapper, plugin, or pre-processing of the chart) and not from Helm itself."
+    },
+    {
+      "id": "H5",
+      "text": "Something else not listed above.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "status": "observed",
+      "text": "`helm template ./mychart` on v3.18.6 fails with: values don't meet the specifications of the schema(s) in chart dependency-a: failing loading \"urn:example:helm:schemas:v1:helm-schema-validation-conditions:v1/helmSchemaValidation-true\": no URLLoader registered for that URN. The failure is in a dependency, not the parent chart.",
+      "ref": "https://github.com/helm/helm/issues/31170",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "CC",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "status": "observed",
+      "text": "The reporter says the same chart worked in 3.18.4 and expected the same behaviour. The chart is private and no minimal reproduction exists.",
+      "ref": "https://github.com/helm/helm/issues/31170",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "I",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "status": "observed",
+      "text": "A second user reports the same error in helm 3.18.6 and 3.18.5, with 3.18.4 working fine. The reporter says 3.18.5 failed because of issue #31136, which may be a different error.",
+      "ref": "https://github.com/helm/helm/issues/31170#issuecomment-3245674664",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "status": "proposed",
+      "text": "Build helm at b9180e6^ and at b9180e6 and run `helm template` on a chart that triggers the error. Expected outcome tested: it fails only at b9180e6 and later.",
+      "ref": "proposed: git checkout b9180e6^ && make build; repeat at b9180e6",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "I",
+        "H4": "II",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "status": "proposed",
+      "text": "Inspect dependency-a's values.schema.json for $id or $ref values starting with urn:example:helm:schemas and check whether the referenced schema is defined inside the chart. Expected outcome tested: an external urn $ref that is not embedded in the chart.",
+      "ref": "proposed: grep -rn 'urn:' charts/dependency-a/values.schema.json",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "CC",
+        "H3": "C",
+        "H4": "N",
+        "H5": "I"
+      }
+    },
+    {
+      "id": "T3",
+      "status": "proposed",
+      "text": "Create a minimal chart with a subchart whose schema has a $ref to a urn: identifier. Run it on 3.18.4, 3.18.5 and 3.18.6. Expected outcome tested: it passes on 3.18.4 and fails on 3.18.5 and 3.18.6 with the same error.",
+      "ref": "proposed: minimal repro chart, helm template with each release binary",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "CC",
+        "H3": "C",
+        "H4": "II",
+        "H5": "I"
+      }
+    },
+    {
+      "id": "T4",
+      "status": "proposed",
+      "text": "Diff go.mod/go.sum between v3.18.4 and v3.18.5 for a jsonschema library version change. Expected outcome tested: a bump of the jsonschema dependency is present.",
+      "ref": "proposed: git diff v3.18.4..v3.18.5 -- go.mod go.sum",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "CC",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "status": "proposed",
+      "text": "Run the same chart with the plain 3.18.6 binary on a clean machine, without wrappers or plugins. Expected outcome tested: the error still appears.",
+      "ref": "proposed: helm template ./mychart on a clean environment with the official 3.18.6 binary",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "N"
+      }
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "title": "Deno 2.7.12 regression breaks Wrangler asset uploads in GitHub Actions (denoland/deno#33266)",
+  "question": "Why does `deno run -A npm:wrangler deploy` fail with `TypeError: fetch failed` during the asset upload POST on GitHub Actions with Deno 2.7.12 and 2.7.13, while 2.7.11 works?",
+  "hypotheses": [
+    {
+      "id": "h1",
+      "text": "A regression in Deno's node:http / node:net / node:http2 layer (used by undici/fetch inside Wrangler) breaks requests on reused or keep-alive connections after a few uploads succeed. PR #33208 did not cover this case."
+    },
+    {
+      "id": "h2",
+      "text": "A regression in Deno 2.7.12 in how fetch/undici handles request bodies (multipart or base64 upload payloads) makes the `workers/assets/upload?base64=true` POST fail."
+    },
+    {
+      "id": "h3",
+      "text": "A Wrangler-side bug in asset upload (concurrency, retry or undici usage) exists in 4.82.x/4.83.0. Deno only exposes it, so upgrading Wrangler would fix it."
+    },
+    {
+      "id": "h4",
+      "text": "The cause is the GitHub Actions runner network or the Cloudflare API (firewall, proxy, throttling or an outage on the upload endpoint), not Deno."
+    },
+    {
+      "id": "h5",
+      "text": "Deno 2.7.12+ mishandles server-initiated connection close or reset (for example the Cloudflare edge closing a socket) and surfaces it as `fetch failed` instead of reconnecting."
+    },
+    {
+      "id": "h6",
+      "text": "Something else (for example TLS/ALPN or HTTP/2 negotiation, a dependency/cache interaction in setup-deno, or an interaction with the worker config).",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e1",
+      "text": "Reporter states that GET /workers/services, GET .../deployments and asset upload session creation succeed, and only the POST to .../workers/assets/upload?base64=true fails repeatedly with `TypeError: fetch failed`.",
+      "ref": "https://github.com/denoland/deno/issues/33266",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "C",
+        "h3": "C",
+        "h4": "I",
+        "h5": "C",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e2",
+      "text": "Reporter says that in the linked Cloudflare issue thread they confirmed Deno 2.7.11 works and 2.7.12 fails (Wrangler 4.82.1 in the shared log). The comparison itself is not shown in this thread.",
+      "ref": "https://github.com/denoland/deno/issues/33266",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "h1": "CC",
+        "h2": "CC",
+        "h3": "I",
+        "h4": "II",
+        "h5": "CC",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e3",
+      "text": "Reporter says DNS resolution for api.cloudflare.com succeeds in the runner and `curl -I https://api.cloudflare.com` succeeds.",
+      "ref": "https://github.com/denoland/deno/issues/33266",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "h1": "N",
+        "h2": "N",
+        "h3": "N",
+        "h4": "I",
+        "h5": "N",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e4",
+      "text": "With canary build f43b025e (after the maintainer said PR #33208 should fix it) and Wrangler 4.83.0, the upload still fails: 'Uploaded 3 of 8', 'Uploaded 5 of 8', then 5 retries each failing with `TypeError: fetch failed`.",
+      "ref": "https://github.com/denoland/deno/issues/33266#issuecomment-4273542959",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "h1": "N",
+        "h2": "N",
+        "h3": "N",
+        "h4": "N",
+        "h5": "N",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e5",
+      "text": "In that log the first batches of assets upload successfully (3 of 8, then 5 of 8) before every later attempt fails. That is partial success within a single run, not an immediate failure.",
+      "ref": "https://github.com/denoland/deno/issues/33266#issuecomment-4273542959",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "N",
+        "h3": "C",
+        "h4": "N",
+        "h5": "C",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e6",
+      "text": "With stable Deno 2.7.13 and Wrangler 4.83.0 the same pattern recurs (3 of 8, 5 of 8, then 5 failed retries). The log notes a newer Wrangler (4.84.1) exists, but the reporter does not say they tried it.",
+      "ref": "https://github.com/denoland/deno/issues/33266#issuecomment-4300821615",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "C",
+        "h3": "C",
+        "h4": "I",
+        "h5": "C",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "e7",
+      "text": "A maintainer says they have trouble isolating the issue but keep fixing things around node:net, node:http and node:http2, and asks the reporter to retry with 2.7.13. This is the maintainer's activity and suspicion, not a confirmed cause.",
+      "ref": "https://github.com/denoland/deno/issues/33266#issuecomment-4298245199",
+      "status": "observed",
+      "credibility": "low",
+      "relevance": "medium",
+      "ratings": {
+        "h1": "C",
+        "h2": "N",
+        "h3": "N",
+        "h4": "N",
+        "h5": "C",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "p1",
+      "text": "PROPOSED: run the identical workflow step on the same runner using Node (`npx wrangler deploy --env canary`). Rated for the outcome 'succeeds under Node'.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "C",
+        "h3": "II",
+        "h4": "II",
+        "h5": "C",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "p2",
+      "text": "PROPOSED: run Deno 2.7.13 with Wrangler upgraded to 4.84.1 or later. Rated for the outcome 'still fails'.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "C",
+        "h3": "II",
+        "h4": "C",
+        "h5": "C",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "p3",
+      "text": "PROPOSED: on Deno 2.7.12 with NODE_DEBUG=net,http (or --log-level debug), print `error.cause` of the failing fetch. Rated for the outcome 'cause is a socket reset/closed-connection error (ECONNRESET or UND_ERR_SOCKET) on a reused connection'.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "I",
+        "h3": "N",
+        "h4": "C",
+        "h5": "CC",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "p4",
+      "text": "PROPOSED: on Deno 2.7.12 versus 2.7.11, send the same multipart/base64 batches (about 8 files, a few hundred KiB) to a local echo HTTP server. Rated for the outcome 'fails on 2.7.12 even against the local server, passes on 2.7.11'.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "h1": "C",
+        "h2": "CC",
+        "h3": "II",
+        "h4": "II",
+        "h5": "I",
+        "h6": "N"
+      }
+    },
+    {
+      "id": "p5",
+      "text": "PROPOSED: bisect Deno between 2.7.11 and 2.7.12 (canary builds or commits) while running the upload. Rated for the outcome 'first bad commit touches node:http/node:net/node:http2 connection handling'.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "h1": "CC",
+        "h2": "I",
+        "h3": "II",
+        "h4": "II",
+        "h5": "C",
+        "h6": "N"
+      }
+    }
+  ]
+}

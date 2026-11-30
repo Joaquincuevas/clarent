@@ -1,0 +1,194 @@
+{
+  "title": "Regression in matplotlib 3.11.0: LinearSegmentedColormap.from_list rejects repeated positions (0.80 twice)",
+  "question": "Why does LinearSegmentedColormap.from_list accept (value, color) pairs with a repeated value (0.80, 0.80) in matplotlib 3.10.8 but raise 'must increase monotonically from 0 to 1' in 3.11.0?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "Intentional stricter validation added in 3.11 (PR #29052, commit d9b8020): from_list now requires strictly increasing positions, so the repeated 0.80 is rejected by design, and the omission from the API-change notes is only a documentation gap."
+    },
+    {
+      "id": "H2",
+      "text": "Unintended over-strict check: the validation was meant to catch decreasing positions (diff < 0), but is implemented as diff <= 0, so equal neighbouring positions are rejected as a side effect."
+    },
+    {
+      "id": "H3",
+      "text": "A changed input-parsing path in from_list in 3.11 mishandles lists of (value, color) pairs whose colors are tuples, so even strictly increasing pairs would fail, and the repeated 0.80 is incidental."
+    },
+    {
+      "id": "H4",
+      "text": "An environment or dependency change (e.g. a newer numpy pulled in alongside 3.11.0) changes how the pairs are converted or compared, independent of matplotlib's own validation logic."
+    },
+    {
+      "id": "H5",
+      "text": "Something else not listed above.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "status": "observed",
+      "text": "The reporter states the same script prints 'Done' on matplotlib 3.10.8 and raises ValueError ('the values passed in the (value, color) pairs must increase monotonically from 0 to 1') on 3.11.0.",
+      "ref": "https://github.com/matplotlib/matplotlib/issues/31939",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "status": "observed",
+      "text": "The reproduction input contains the position 0.80 twice (GREY then DULL_BLUE); all other positions (0.00, 0.95, 1.00) are strictly increasing.",
+      "ref": "https://github.com/matplotlib/matplotlib/issues/31939",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "CC",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "status": "observed",
+      "text": "The traceback shows a TypeError in to_rgba (comparing int with tuple) inside a try block at colors.py:1218, and while handling it the ValueError is raised from from_list at colors.py:1229. The final error is the monotonic-increase message.",
+      "ref": "https://github.com/matplotlib/matplotlib/issues/31939",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "status": "observed",
+      "text": "The reporter says it failed on macOS and on Linux via CI, with Python 3.11, 3.12 and 3.13, installed via pip.",
+      "ref": "https://github.com/matplotlib/matplotlib/issues/31939",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "I",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "status": "observed",
+      "text": "A commenter reports that the change appears to have been made in commit d9b8020 on PR #29052 (stricter validation) and was not documented in the API changes.",
+      "ref": "https://github.com/matplotlib/matplotlib/issues/31939#issuecomment-4777984716",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "I",
+        "H4": "I",
+        "H5": "I"
+      }
+    },
+    {
+      "id": "E6",
+      "status": "observed",
+      "text": "A maintainer says that making the check strictly monotonic does not appear to have been the main aim of the PR that introduced the restriction, and suggests checking diffs < 0 rather than <= 0.",
+      "ref": "https://github.com/matplotlib/matplotlib/issues/31939#issuecomment-4778582089",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "I",
+        "H2": "CC",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E7",
+      "status": "observed",
+      "text": "Another commenter says 3.11 requiring strictly increasing values makes sense because a jump discontinuity has no single right color at 0.8, and that 3.10.x returned GREY at 0.8 for this colormap.",
+      "ref": "https://github.com/matplotlib/matplotlib/issues/31939#issuecomment-4779770625",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "status": "proposed",
+      "text": "On 3.11.0, call from_list with a strictly increasing list of (value, color) tuple pairs, e.g. [(0, GREY), (0.5, WHITE), (1, DULL_RED)]. Success is expected if only the repeated position is rejected; failure would point to a parsing problem with tuple pairs.",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "II",
+        "H4": "I",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "status": "proposed",
+      "text": "On 3.11.0, change the second 0.80 in the reproduction to 0.8000001 and re-run. Success is expected if equality of neighbouring positions is the trigger.",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "II",
+        "H4": "I",
+        "H5": "I"
+      }
+    },
+    {
+      "id": "T3",
+      "status": "proposed",
+      "text": "Read the monotonicity check in from_list in the 3.11.0 source (around colors.py:1229) and in d9b8020 on PR #29052, and note whether the comparison is <= 0 or < 0, and whether the PR discussion or tests mention duplicate positions deliberately.",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "II",
+        "H4": "II",
+        "H5": "I"
+      }
+    },
+    {
+      "id": "T4",
+      "status": "proposed",
+      "text": "Install matplotlib 3.11.0 with the same numpy version that was used with 3.10.8 and re-run the original reproduction. If it still raises the ValueError, the environment explanation is refuted.",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "status": "proposed",
+      "text": "Run git bisect between v3.10.8 and v3.11.0 using the reproduction as the test. If the first bad commit is d9b8020 (PR #29052), the leaders are supported; any other commit points to the catch-all or to a different mechanism.",
+      "ratings": {
+        "H1": "CC",
+        "H2": "CC",
+        "H3": "I",
+        "H4": "II",
+        "H5": "I"
+      }
+    }
+  ]
+}

@@ -1,0 +1,259 @@
+{
+  "title": "Prettier markdown: blank line inserted between a list item and its nested list when a blank line separates top-level items (prettier/prettier#8004)",
+  "question": "Why does Prettier's markdown formatter add a blank line between a list item's text and its nested sub-list when a blank line is placed after that sub-list, before the next top-level item?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "Parser-side flag: the markdown parser (remark) marks the list item as spread/loose because of the blank (or whitespace-only) line that follows its content. The printer trusts that flag and separates all of the item's children with blank lines. Predicts that the mdast for item 1 differs in spread/loose depending on the blank-line content."
+    },
+    {
+      "id": "H2",
+      "text": "Printer-side heuristic: the printer decides looseness itself, from the item's source end position (e.g. whether the character at the end offset is a newline) or from spread/loose, instead of from the item's actual children. A trailing blank line therefore makes the item 'loose', and the separator before its nested list becomes a blank line. Predicts that the looseness code in printer-markdown reads original text or end offsets, and that the fix lives in the printer."
+    },
+    {
+      "id": "H3",
+      "text": "Indentation handling: list-item content offsets and tab-width are handled with hard-coded or mismatched assumptions (e.g. width 2, marker-column alignment). A whitespace-only line is therefore read as inside or outside the item depending on its width, and the item's extent and looseness change. Predicts that the result varies with the number of spaces on the blank line and with --tab-width / input indentation."
+    },
+    {
+      "id": "H4",
+      "text": "Intended normalization: Prettier treats a list with blank lines between items as loose and prints a blank line after each loose item's paragraph, by design and consistent with CommonMark list semantics. The output is not a defect. Predicts that the result does not depend on invisible whitespace and that blank lines never leak up from nested lists."
+    },
+    {
+      "id": "H5",
+      "text": "Something else: a cause not covered by H1-H4 (e.g. an interaction with sibling-list detection, a version-specific regression, or the markdown AST position bookkeeping).",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "status": "observed",
+      "text": "The issue author reports that for a top-level item with a nested list followed by a blank line and another top-level item, the output gets an extra blank line between 'Top level item 1' and its nested items. The input has no blank line there.",
+      "ref": "https://github.com/prettier/prettier/issues/8004",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "status": "observed",
+      "text": "A commenter reports that the bug happens to all such top-level items except the last one in the list.",
+      "ref": "https://github.com/prettier/prettier/issues/8004#issuecomment-624581252",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "status": "observed",
+      "text": "The same commenter reports that with two blank lines between top-level lists, the second list is printed with '*' instead of '-', and with more than two blank lines every other list gets '*'.",
+      "ref": "https://github.com/prettier/prettier/issues/8004#issuecomment-624581252",
+      "credibility": "medium",
+      "relevance": "low",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "status": "observed",
+      "text": "A commenter reports that in the playground from an earlier comment, behavior changes depending on whether the blank line after '- Nested Item 2' contains trailing whitespace.",
+      "ref": "https://github.com/prettier/prettier/issues/8004#issuecomment-660713410",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "status": "observed",
+      "text": "A commenter reports that the build from PR #8140 formats their playground example without the spurious newline ('I think?').",
+      "ref": "https://github.com/prettier/prettier/issues/8004#issuecomment-645183377",
+      "credibility": "low",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "status": "observed",
+      "text": "A commenter reports that the #8140 build only avoids the extra newline when trailing whitespace is left on the otherwise empty line. With the whitespace stripped (as many editors do on save) the extra newline reappears.",
+      "ref": "https://github.com/prettier/prettier/issues/8004#issuecomment-665576153",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E7",
+      "status": "observed",
+      "text": "A commenter reports that for a 3-level nested list (4-space indent) where a blank line sits only between the last two innermost items, the output also has blank lines between 'A' and its child 'B' and between 'B' and its child 'C'. The blank before the last item is kept.",
+      "ref": "https://github.com/prettier/prettier/issues/8004#issuecomment-797139878",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "I",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E8",
+      "status": "observed",
+      "text": "A commenter reports that for the same nested example, the number of spaces on the blank line changes the output. 3 or 4 spaces removes the blank after 'A', 7 spaces removes another, and 8 spaces collapses the blank line entirely. With 2-space input the trigger values are 3, 5 and 6. The commenter notes that the thresholds track the position of the '-' at each nesting level. The comment is truncated in the provided text.",
+      "ref": "https://github.com/prettier/prettier/issues/8004#issuecomment-797139878",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "CC",
+        "H4": "II",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E9",
+      "status": "observed",
+      "text": "The same commenter reports that comparing ASTs with and without the two-space whitespace on the blank line, the main differences are the boolean 'spread' and 'loose' values (plus an extra 'loose: true' on a final object). They state that the markdown printer only handles 'loose'.",
+      "ref": "https://github.com/prettier/prettier/issues/8004#issuecomment-797139878",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E10",
+      "status": "observed",
+      "text": "The same commenter states that printer-markdown.js (around lines 782-817 at commit 1ce6b8d) makes assumptions with a hard-coded tab width of 2, which they suspect causes the odd indentation behavior. This is their reading of the source, not a run.",
+      "ref": "https://github.com/prettier/prettier/issues/8004#issuecomment-797139878",
+      "credibility": "low",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E11",
+      "status": "observed",
+      "text": "A commenter states that after experimenting in a playground they concluded the behavior is 'consistent'. The playground content is not readable in the thread, so the reasoning is unknown.",
+      "ref": "https://github.com/prettier/prettier/issues/8004#issuecomment-772162256",
+      "credibility": "low",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "P1",
+      "status": "proposed",
+      "text": "Proposed test: dump the mdast (remark-parse as bundled with the affected Prettier version) for the issue's input, and for the same input with whitespace on the blank line. Check whether item 1's spread/loose differs even though item 1's own children (paragraph + nested list) have no blank line between them. Rated for the outcome 'parser flags differ and track the trailing blank line'.",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "P2",
+      "status": "proposed",
+      "text": "Proposed test: format the issue's input with the blank line holding 0, 1, 2, 3, 4, 6, 8 spaces and with a tab, using the current Prettier release. Record for each whether the spurious blank line appears. Rated for the outcome 'results change at thresholds tied to the marker column / indentation width, not just empty vs. non-empty'.",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "CC",
+        "H4": "II",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "P3",
+      "status": "proposed",
+      "text": "Proposed test: read the list-item looseness and separator logic in src/language-markdown/printer-markdown.js (the region linked in the thread, and the current equivalent). Check whether looseness is computed from options.originalText at node.position.end.offset or only from node.spread/node.loose. Rated for the outcome 'printer derives looseness from source text / end position'.",
+      "relevance": "high",
+      "ratings": {
+        "H1": "I",
+        "H2": "CC",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "P4",
+      "status": "proposed",
+      "text": "Proposed test: run the issue's input and the 4-space nested example with --tab-width 2, 4 and --use-tabs, using whitespace-free blank lines. Compare where the extra blank lines appear. Rated for the outcome 'placement of the spurious blank lines changes with tab width / useTabs'.",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "I",
+        "H2": "I",
+        "H3": "C",
+        "H4": "I",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "P5",
+      "status": "proposed",
+      "text": "Proposed test: bisect Prettier history (including the commit of PR #8140) with the issue's input, once with and once without whitespace on the blank line, and inspect which files the behavior-changing commit touches. Rated for the outcome 'the behavior-changing commit modifies printer-markdown.js rather than the parser dependency or its version'.",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "I",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N"
+      }
+    }
+  ]
+}

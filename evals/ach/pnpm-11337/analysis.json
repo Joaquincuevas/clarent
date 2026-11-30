@@ -1,0 +1,246 @@
+{
+  "title": "pnpm 10.33.1 freezes with high CPU on install in Docker (pnpm/pnpm#11337)",
+  "question": "Why does the npm-published pnpm@10.33.1 hang at 100% CPU in a Docker build, when 10.33.0, v11 release candidates, and source builds of v10.33.1 do not?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "A dependency bundled into the published pnpm@10.33.1 tarball (picomatch, tinyglobby, brace-expansion, tar) regressed and spins on some input. Raised by the maintainer in comment 1.",
+      "catch_all": false
+    },
+    {
+      "id": "H2",
+      "text": "pnpm 10.33.1 hangs when the project's packageManager field names a different pnpm version (10.33.0), probably in the version-switch or self-management path.",
+      "catch_all": false
+    },
+    {
+      "id": "H3",
+      "text": "A user-supplied glob pattern (workspace packages entries or files arrays) triggers picomatch ReDoS, and something in 10.33.1 now feeds it to the matcher.",
+      "catch_all": false
+    },
+    {
+      "id": "H4",
+      "text": "The hang depends on the Docker/Linux environment (network, private registry token, git rewrites, or the node:24-trixie image) and is not a pnpm version issue.",
+      "catch_all": false
+    },
+    {
+      "id": "H5",
+      "text": "The publish or bundle pipeline for the npm tarball of 10.33.1 produced an artifact that behaves differently from the same commit built from source.",
+      "catch_all": false
+    },
+    {
+      "id": "H6",
+      "text": "Something else not listed above.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "Reporter says npm install -g pnpm@10.33.0 works, while pnpm@10.33.1 freezes the Docker build and uses a lot of CPU.",
+      "ref": "https://github.com/pnpm/pnpm/issues/11337",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "text": "Reporter says building pnpm from source works, both from the v10.33.1 tag and from the exact commit found on npm (89e3ac5...), when run with pnpm 10.33.0 as bootstrap and a node wrapper script.",
+      "ref": "https://github.com/pnpm/pnpm/issues/11337",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "I",
+        "H4": "I",
+        "H5": "CC",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "text": "Reporter says the failure occurs only in Docker builds: a teammate hit it too, it fails on GitHub Actions and on the stable branch, while local installs on macOS work.",
+      "ref": "https://github.com/pnpm/pnpm/issues/11337#issuecomment-4299319508",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "I",
+        "H4": "C",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "text": "Reporter says pnpm@11.0.0-rc.0, rc.3, rc.4 and rc.5 all pass in the same Dockerfile, while pnpm@10.33.1 fails.",
+      "ref": "https://github.com/pnpm/pnpm/issues/11337#issuecomment-4299319508",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "I",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "text": "Reporter says pinning overrides in the project's pnpm-workspace.yaml to either picomatch 4.0.4 / brace-expansion 2.1.0 / tar 7.5.13 / tinyglobby 0.2.16, or to 4.0.3 / 2.0.2 / 7.5.12 / 0.2.15, did not fix the Docker build. These overrides apply to the project's dependencies, not to the dependencies bundled inside pnpm.",
+      "ref": "https://github.com/pnpm/pnpm/issues/11337#issuecomment-4299319508",
+      "status": "observed",
+      "credibility": "low",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "text": "Reporter says the freezing step is `pnpm install --frozen-lockfile`, not the `npm i -g pnpm@10.33.1` line.",
+      "ref": "https://github.com/pnpm/pnpm/issues/11337#issuecomment-4299319508",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E7",
+      "text": "Reporter gives a minimal Dockerfile (FROM node:25, global pnpm@10.33.1, a package.json containing only a packageManager field, an empty pnpm-workspace.yaml, then `pnpm -v`). With packageManager pnpm@10.33.0 it fails to complete. With pnpm@10.33.1 it works. No dependencies, globs or lockfile are involved.",
+      "ref": "https://github.com/pnpm/pnpm/issues/11337#issuecomment-4303049698",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "II",
+        "H2": "CC",
+        "H3": "II",
+        "H4": "I",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E8",
+      "text": "Maintainer reports fuzzing picomatch 4.0.4 and finding ReDoS on patterns like +(a)+(a)+(a)... against long non-matching input (100% CPU). The same applies to picomatch 4.0.3, so this is not a new regression by itself.",
+      "ref": "https://github.com/pnpm/pnpm/issues/11337#issuecomment-4296382440",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "low",
+      "ratings": {
+        "H1": "I",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "text": "PROPOSED: In the minimal repro of E7 (packageManager pnpm@10.33.0, global 10.33.1), set manage-package-manager-versions=false (env npm_config_manage_package_manager_versions=false) and run `pnpm -v`. Ratings assume the hang disappears.",
+      "ref": "",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "I",
+        "H2": "CC",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "text": "PROPOSED: In the minimal repro, try other mismatches (packageManager pnpm@10.32.0 or 11.0.0-rc.5 under global 10.33.1, and packageManager 10.33.1 under global 10.33.0). Ratings assume any mismatch involving 10.33.1 hangs while matching versions do not.",
+      "ref": "",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "I",
+        "H2": "CC",
+        "H3": "II",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "text": "PROPOSED: Run the minimal repro on macOS or a non-Docker Linux host with the npm-published 10.33.1. Ratings assume it also hangs there, which shows Docker is not required.",
+      "ref": "",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "C",
+        "H3": "N",
+        "H4": "II",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "text": "PROPOSED: Run the minimal repro with the source-built 10.33.1 (node /opt/pnpm-src/pnpm/dist/pnpm.cjs) instead of the npm tarball. Ratings assume the source build does not hang, which points at the published artifact.",
+      "ref": "",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "CC",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "text": "PROPOSED: Run the hanging minimal repro under `node --cpu-prof` or `strace -f`, or send SIGUSR1 and attach a debugger, and read the hot stack. Ratings assume the hot loop is in the package-manager switch or resolve code, not in a regex or glob matcher.",
+      "ref": "",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "I",
+        "H2": "CC",
+        "H3": "II",
+        "H4": "I",
+        "H5": "N",
+        "H6": "N"
+      }
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "title": "Helm v4 drops null-valued keys from user map values (regression vs v3)",
+  "question": "Why does helm v4.0.2 omit keys with null values from a user-supplied map when the chart default for that map is `{}`, while v3.19.3 keeps them and v4 also keeps them when the chart default is `~`?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "The coalesce change in PR #30777 removes null-valued user keys that have no counterpart in the chart defaults (e.g. chart `data: {}`), treating null as 'delete'. When the chart default is itself null there is no merge, so the keys survive."
+    },
+    {
+      "id": "H2",
+      "text": "The v4 coalesce removes null-valued user keys whenever the user map is merged into an existing chart map, including keys that exist in the chart defaults (a broader null-means-delete rule)."
+    },
+    {
+      "id": "H3",
+      "text": "The v4 values-file loading or YAML parsing drops null entries in nested maps before merging."
+    },
+    {
+      "id": "H4",
+      "text": "Template rendering or `quote` formatting changed in v4 and hides nil map entries when printing."
+    },
+    {
+      "id": "H5",
+      "text": "The behavior is an intentional, documented v4 change (null deletes keys) and not a regression."
+    },
+    {
+      "id": "H6",
+      "text": "Something else (for example another v4 change in value merging, or a Go or library version effect).",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "With helm v4.0.2, chart values `data: {}` and user values `data: {foo: bar, baz: ~}`, `helm template` renders `data: \"map[foo:bar]\"`; the `baz` key is missing.",
+      "ref": "https://github.com/helm/helm/issues/31643",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "C",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "E2",
+      "text": "With helm v3.19.3, the same chart and values render `data: \"map[baz:<nil> foo:bar]\"`; the null key is kept.",
+      "ref": "https://github.com/helm/helm/issues/31643",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "N",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "E3",
+      "text": "With helm v4.0.2, chart values changed to `data: ~` and the same user values, the output is `data: \"map[baz:<nil> foo:bar]\"`. The null key survives parsing and rendering.",
+      "ref": "https://github.com/helm/helm/issues/31643",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "II",
+        "H4": "II",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "text": "A participant states the change was introduced by the fix in PR #30777 and says they will look into a fix.",
+      "ref": "https://github.com/helm/helm/issues/31643#issuecomment-3646911709",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "CC",
+        "H3": "I",
+        "H4": "II",
+        "H5": "I",
+        "H6": "I"
+      }
+    },
+    {
+      "id": "E5",
+      "text": "A participant says the case where chart `data: {foo: bar, baz: tree}` and user `baz: ~` should also leave `baz` as null after coalesce, and that they will update unit tests in this area. This is a stated expectation, not an observed result.",
+      "ref": "https://github.com/helm/helm/issues/31643#issuecomment-3647071301",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "text": "PROPOSED: read the diff of PR #30777 in the coalesce code. Predicted outcome: it deletes nil-valued keys from the user map during merge. Ratings assume this outcome.",
+      "ref": "https://github.com/helm/helm/pull/30777",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "CC",
+        "H3": "I",
+        "H4": "II",
+        "H5": "C",
+        "H6": "I"
+      }
+    },
+    {
+      "id": "T2",
+      "text": "PROPOSED: on helm v4.0.2, run `helm template` with chart `data: {foo: bar, baz: tree}` and user `data: {baz: ~}`. Outcome assumed: `baz` is absent from the output. This separates H1 (only keys absent from the chart defaults are dropped) from H2 (any null user key is dropped when merged into a chart map).",
+      "ref": "https://github.com/helm/helm/issues/31643",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "I",
+        "H2": "CC",
+        "H3": "C",
+        "H4": "I",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "text": "PROPOSED: build helm at the parent commit of the PR #30777 merge and at the merge commit, then run the issue's repro on both. Outcome assumed: baz is kept at the parent and missing at the merge commit.",
+      "ref": "https://github.com/helm/helm/pull/30777",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "CC",
+        "H3": "II",
+        "H4": "II",
+        "H5": "C",
+        "H6": "I"
+      }
+    },
+    {
+      "id": "T4",
+      "text": "PROPOSED: search the v4 release notes, changelog and upgrade docs for an intentional change to null handling in values merging. Outcome assumed: no such change is documented.",
+      "ref": "https://github.com/helm/helm/issues/31643",
+      "status": "proposed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "text": "PROPOSED: with helm v4.0.2, run `helm template --debug` using chart `data: {}` and the user values, then compare COMPUTED VALUES with the rendered output. Outcome assumed: COMPUTED VALUES already lacks `baz`, so the loss happens before rendering.",
+      "ref": "https://github.com/helm/helm/issues/31643",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "C",
+        "H6": "N"
+      }
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "title": "pnpm 10.5: global install ignores global-bin-dir set with plain `pnpm config set` (ERR_PNPM_NO_GLOBAL_BIN_DIR)",
+  "question": "Why does `pnpm install --global` fail with ERR_PNPM_NO_GLOBAL_BIN_DIR in pnpm 10.5.x when global-bin-dir was set via `pnpm config set` (without -g) while the working directory is /, even though it works in the home directory and worked in 10.4.1?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "A 10.5 change in config/.npmrc loading means a project-level .npmrc located in the filesystem root (cwd=/) is no longer read when resolving global-bin-dir."
+    },
+    {
+      "id": "H2",
+      "text": "A 10.5 change means `pnpm install --global` only reads user/global config and no longer merges the cwd .npmrc, so the value written by `pnpm config set` (without -g) lands in a file that is not consulted. It only appears to work in $HOME because cwd .npmrc and ~/.npmrc are the same file there."
+    },
+    {
+      "id": "H3",
+      "text": "The commit b352d2a (the `cliParams.length === 0` check in main.ts, related to `link`) changed how `install --global` resolves the global bin dir."
+    },
+    {
+      "id": "H4",
+      "text": "The cause is not pnpm's own source diff between 10.4.1 and 10.5.0 but dependency or build drift (e.g. a transitive config/rc-parsing dependency resolved at a newer version), which would explain why a locally compiled 10.4.1 also fails."
+    },
+    {
+      "id": "H5",
+      "text": "The cause is the environment (node:latest image drift, Node version, PATH or filesystem layout in the container) rather than anything in pnpm."
+    },
+    {
+      "id": "H6",
+      "text": "Something else not covered by H1-H5.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "Reporter: on node:latest (Debian 12, Node 23.8.0), pnpm 10.5.0 fails with ERR_PNPM_NO_GLOBAL_BIN_DIR after `pnpm config set global-bin-dir /usr/local/bin`; pnpm 10.4.1 completes the same steps successfully.",
+      "status": "observed",
+      "ref": "https://github.com/pnpm/pnpm/issues/9177",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "text": "Maintainer reports that `pnpm -g config set global-bin-dir /usr/local/bin` (global flag) works.",
+      "status": "observed",
+      "ref": "https://github.com/pnpm/pnpm/issues/9177#issuecomment-2684747739",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "CC",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "text": "A commenter removed line 100 of main.ts from commit b352d2a and the error was still not explained; they conclude this is probably not the cause.",
+      "status": "observed",
+      "ref": "https://github.com/pnpm/pnpm/issues/9177#issuecomment-2684924046",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "text": "Maintainer states that the b352d2a change is only related to the `link` command and `install` should not be affected.",
+      "status": "observed",
+      "ref": "https://github.com/pnpm/pnpm/issues/9177#issuecomment-2684952011",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "text": "On node:alpine with pnpm 10.5.1, running `cd && ... pnpm config set global-bin-dir /usr/local/bin && pnpm install --global gulp-cli` succeeds and /usr/local/bin/gulp exists.",
+      "status": "observed",
+      "ref": "https://github.com/pnpm/pnpm/issues/9177#issuecomment-2685267335",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "text": "On node:alpine the same command chain fails with 10.5 when run in / (no `cd`) and works with `cd` (in /root); pnpm 10.4 works both with and without `cd`.",
+      "status": "observed",
+      "ref": "https://github.com/pnpm/pnpm/issues/9177#issuecomment-2685337597",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "CC",
+        "H3": "I",
+        "H4": "N",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E7",
+      "text": "A commenter reports that even a locally compiled v10.4.1 produces the same error (details of cwd and build not given).",
+      "status": "observed",
+      "ref": "https://github.com/pnpm/pnpm/issues/9177#issuecomment-2685763021",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "I",
+        "H2": "I",
+        "H3": "I",
+        "H4": "CC",
+        "H5": "C",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "T1",
+      "text": "PROPOSED: In a fresh container with 10.5.1, run `mkdir /tmp/x && cd /tmp/x && pnpm config set global-bin-dir /usr/local/bin && pnpm install -g gulp-cli`. Ratings assume the outcome 'fails' (cwd is neither / nor $HOME). H1 predicts it works, since only the filesystem root is special; H2 predicts it fails.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "II",
+        "H2": "CC",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "text": "PROPOSED: In / with 10.5.1, run `pnpm config set global-bin-dir /usr/local/bin`, then `cat /.npmrc` and `pnpm config get global-bin-dir`, then `pnpm install -g gulp-cli`. Ratings assume the outcome 'file contains the value, config get returns it, install still fails' (the value is written but not consulted by install -g).",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "CC",
+        "H3": "N",
+        "H4": "N",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "text": "PROPOSED: Run the failing sequence in / with the env var npm_config_global_bin_dir=/usr/local/bin (or `--global-bin-dir` on the CLI) instead of a config file. Ratings assume the outcome 'works' (the setting is honored when not read from the cwd .npmrc).",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "C",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "text": "PROPOSED: Build v10.4.1 and v10.5.0 from source with `pnpm install --frozen-lockfile` and git-bisect the commits between them, running the failing sequence in / each time. Ratings assume the outcome 'bisect lands on a single source commit and the frozen-lockfile 10.4.1 build works in /'.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "CC",
+        "H3": "C",
+        "H4": "II",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "text": "PROPOSED: Run the failing sequence in / with the npm-published pnpm@10.4.1 and 10.5.1 on node:23.8.0 pinned by digest, and on the current node:latest. Ratings assume the outcome 'results depend only on the pnpm version, not on the image'.",
+      "status": "proposed",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "II",
+        "H6": "N"
+      }
+    }
+  ]
+}

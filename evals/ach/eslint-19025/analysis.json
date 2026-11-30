@@ -1,0 +1,267 @@
+{
+  "title": "ESLint 9.12.0 is 20-30% slower than 9.11.1 on a large project (eslint/eslint#19025)",
+  "question": "Why does linting a ~7M LOC, >30K-file project take 20-30% longer with ESLint 9.12.0 than with 9.11.1, when the time returns to normal with the unstable_config_lookup_from_file flag?",
+  "key_assumptions": [
+    "The slowdown comes from ESLint or its configuration resolution, not from the project's code changing between runs.",
+    "The reporter's pipeline metrics compare like with like (same runner type, same lockfile, same commit).",
+    "The flag unstable_config_lookup_from_file changes only how configs are located, not how rules run."
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "The config lookup change in 9.12.0 (PR #18742, suspected by a participant) adds per-file overhead in the default lookup mode. This is most visible with many deeply nested files.",
+      "catch_all": false
+    },
+    {
+      "id": "H2",
+      "text": "A plugin (for example eslint-plugin-import or eslint-plugin-react) interacts badly with a 9.12.0 change, such as cwd, settings or caching behaviour, and slows rule execution in general.",
+      "catch_all": false
+    },
+    {
+      "id": "H3",
+      "text": "A core Linter or rule-runner regression in 9.12.0, unrelated to config lookup, slows rule execution.",
+      "catch_all": false
+    },
+    {
+      "id": "H4",
+      "text": "The difference is measurement noise or CI runner variance in the pipeline metrics, not a real regression.",
+      "catch_all": false
+    },
+    {
+      "id": "H5",
+      "text": "Environment or dependency drift between the compared runs (transitive dependencies, runner image, cache state) explains the slowdown.",
+      "catch_all": false
+    },
+    {
+      "id": "H6",
+      "text": "Something else not listed above.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "status": "observed",
+      "text": "Reporter says upgrading from 9.11.1 to 9.12.0 caused a 20-30% slowdown, about 5-6 minutes on a ~7M LOC project (Node 20.17.0, yarn 1.22.22, Ubuntu 22.04).",
+      "ref": "https://github.com/eslint/eslint/issues/19025",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "I",
+        "H5": "N",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "E2",
+      "status": "observed",
+      "text": "Reporter's preliminary rule-timing analysis found no specific rule responsible. All rules are on average slower.",
+      "ref": "https://github.com/eslint/eslint/issues/19025",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "I",
+        "H3": "I",
+        "H4": "N",
+        "H5": "C",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "E3",
+      "status": "observed",
+      "text": "A participant reports that on their own repository `npx eslint --flag unstable_config_lookup_from_file .` is relatively faster than the default on 9.12.0 (image only, no numbers in the text).",
+      "ref": "https://github.com/eslint/eslint/issues/19025#issuecomment-2419898891",
+      "credibility": "low",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "E4",
+      "status": "observed",
+      "text": "Reporter says that at first glance, and then confirmed after continued monitoring, linting time with `unstable_config_lookup_from_file` is back to the 9.11.1 level.",
+      "ref": "https://github.com/eslint/eslint/issues/19025#issuecomment-2422706135",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "N",
+        "H3": "I",
+        "H4": "I",
+        "H5": "I",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "E5",
+      "status": "observed",
+      "text": "A maintainer states that the unstable flag approach does more file system lookups than the stable approach, so they cannot explain why it would be faster. This is reasoning, not a measurement.",
+      "ref": "https://github.com/eslint/eslint/issues/19025#issuecomment-2422740463",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "I",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "E6",
+      "status": "observed",
+      "text": "Reporter says the project has >30K files with large nesting depth, and they could not reproduce the problem with simple setups. They guess a large number of deeply nested files is needed.",
+      "ref": "https://github.com/eslint/eslint/issues/19025#issuecomment-2422872805",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "E7",
+      "status": "observed",
+      "text": "Reporter says the same eslint-plugin-import version is specified in the lock file for both cases.",
+      "ref": "https://github.com/eslint/eslint/issues/19025#issuecomment-2422872805",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E8",
+      "status": "observed",
+      "text": "The graphs come from collected GitHub job performance metrics from an internal pipeline monitoring system, not from a controlled benchmark.",
+      "ref": "https://github.com/eslint/eslint/issues/19025#issuecomment-2429689826",
+      "credibility": "low",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "C",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P1",
+      "status": "proposed",
+      "text": "Run 9.11.1 and 9.12.0 alternately at least 5 times each on the same machine and commit, with and without the flag, and compare the distributions. Outcome predicted if the slowdown is real and tied to config lookup: 9.12.0 default is consistently slower, and the flag removes the gap.",
+      "ref": "proposed: repeated alternating `npx eslint .` runs per version/flag",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "I",
+        "H4": "II",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P2",
+      "status": "proposed",
+      "text": "Run 9.12.0 with an explicit config (`eslint -c eslint.config.js .`), which skips the config file lookup, and compare to default 9.12.0 and 9.11.1. Outcome predicted if lookup is the cause: the explicit-config run is as fast as 9.11.1.",
+      "ref": "proposed: `eslint -c eslint.config.js .` on 9.12.0",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "II",
+        "H3": "II",
+        "H4": "N",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P3",
+      "status": "proposed",
+      "text": "Profile 9.12.0 with `node --cpu-prof` and compare inclusive time in config-lookup and file-path code against rule execution and plugin code. Outcome predicted if lookup is the cause: extra time sits in lookup and stat calls, and rule time is unchanged.",
+      "ref": "proposed: node --cpu-prof node_modules/eslint/bin/eslint.js .",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P4",
+      "status": "proposed",
+      "text": "Run with `TIMING=1` on both versions and compare per-rule times, then repeat with the plugin set reduced (for example without eslint-plugin-import). Outcome predicted if a plugin is the cause: the gap shrinks or disappears when that plugin is removed.",
+      "ref": "proposed: TIMING=1 npx eslint . with plugin subsets",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "I",
+        "H2": "CC",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P5",
+      "status": "proposed",
+      "text": "Install ESLint at the commit that merged PR #18742 and at its parent, with the same lockfile and machine, and time both. Outcome predicted if that PR is the cause: the regression appears exactly at that commit.",
+      "ref": "proposed: git bisect between v9.11.1 and v9.12.0",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "II",
+        "H4": "II",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P6",
+      "status": "proposed",
+      "text": "Synthesize a repo with >30K files nested 10+ directories deep and time 9.11.1 against 9.12.0, with and without the flag. Outcome predicted if lookup depth is the cause: the gap grows with nesting depth and file count, and is absent on a shallow repo.",
+      "ref": "proposed: generated deep-tree benchmark repo",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "CC",
+        "H2": "N",
+        "H3": "I",
+        "H4": "I",
+        "H5": "I",
+        "H6": "N"
+      }
+    }
+  ]
+}

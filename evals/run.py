@@ -224,6 +224,13 @@ def _cases(kind: str) -> list[Path]:
     return sorted(p for p in base.iterdir() if (p / need).is_file() and (p / "case.json").is_file())
 
 
+def _curated_without_inputs() -> int:
+    """Curated cases (case.json) that have no generated input yet, so they are not scored."""
+    need = {"ach": "analysis.json", "redteam": "findings.json"}
+    return sum(1 for kind, f in need.items() for d in (HERE / kind).iterdir()
+               if (d / "case.json").is_file() and not (d / f).is_file())
+
+
 def collect() -> dict:
     ach = [ach_case(d) for d in _cases("ach")]
     rt = [rt_case(d) for d in _cases("redteam")]
@@ -243,6 +250,7 @@ def collect() -> dict:
         "redteam_cases": len(rt),
         "redteam_detected": sum(r["detected"] for r in rt),
         "redteam_in_top": sum(r["in_top"] for r in rt),
+        "curated_without_inputs": _curated_without_inputs(),
     }
     summary["spc_cases"] = len(spc)
     summary["spc_signal_at_change"] = sum(r["signal_at_change"] for r in spc)
@@ -285,6 +293,8 @@ def table(res: dict) -> str:
                    f"{', '.join(r['dims_flagged']) or '-'} | {len(r['window'])} / {r['changes_given']} | "
                    f"{y(r['truth_in_window'])} | {y(r['not_specific_ok'])} |")
     s = res["summary"]
+    if res["summary"].get("curated_without_inputs"):
+        out += ["", f"{res['summary']['curated_without_inputs']} curated cases without generated inputs (not scored yet)"]
     out += ["", "summary: " + ", ".join(f"{k}={v}" for k, v in s.items())]
     return "\n".join(out)
 

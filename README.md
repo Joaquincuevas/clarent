@@ -13,6 +13,10 @@ English | [Español](https://github.com/Joaquincuevas/clarent/blob/main/README.e
 
 **Classic decision, optimization and engineering methods — as tools that compute, not prompts that sound smart.**
 
+### ▶ [Try it in your browser](https://joaquincuevas.github.io/clarent/playground/)<!-- id: try-it -->
+
+ACH, TRIZ and red team run on the real Python engines inside your browser tab (Pyodide): ten real bugs from the eval are preloaded, nothing is installed and nothing is uploaded.
+
 ## What is Clarent?<!-- id: what-is -->
 
 People and AI agents tend to anchor on the first plausible hypothesis. Proven methods exist (CIA, army, Toyota, NASA, Soviet TRIZ), but they live in manuals.

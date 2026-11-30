@@ -251,6 +251,7 @@ El ranking es juicio del autor, no una medición; las puntuaciones, los criterio
 ## Colaboradores<!-- id: contributors -->
 
 - [mamoun123121314](https://github.com/mamoun123121314): traducción al español del ejemplo de red team sobre un PR ([#15](https://github.com/Joaquincuevas/clarent/pull/15)).
+- [arin30](https://github.com/arin30): validación de argumentos y mensajes de error del CLI ([#22](https://github.com/Joaquincuevas/clarent/pull/22)).
 
 ## Contribuir<!-- id: contributing -->
 

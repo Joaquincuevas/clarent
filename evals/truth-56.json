@@ -1,0 +1,1125 @@
+{
+ "schema": "clarent.eval-truth/1",
+ "written": "2026-11-30, by four independent agents before any input for these cases was generated",
+ "protocol": "Each agent saw only the case id and URLs (ACH: issue, cause comment, fix; red team: PR and follow-ups), read them with gh, and was forbidden to open any repository file. Frozen: do not edit after commit; disagreements found in review go to truth-review.md.",
+ "ach": [
+  {
+   "id": "babel-16111",
+   "cause": "In @babel/generator's printer, the parenthesis-on-newline guard (_parenPushNewlineState) that wraps an argument of `return` in parentheses when a line break would follow was only triggered by printed newlines; with `compact: true`, a leading multi-line block comment (JSDoc) between `return` and the function expression contains a newline but did not trigger the opening paren, so the parentheses were dropped and ASI turned it into a bare `return`.",
+   "identifying_phrases": [
+    "@babel/generator printer",
+    "compact: true option",
+    "multi-line block comment after return",
+    "_parenPushNewlineState not triggered",
+    "missing parentheses around return argument",
+    "automatic semicolon insertion"
+   ],
+   "not_the_cause": [
+    "@babel/parser (the parser output is the same; only the generator version changes the result)"
+   ],
+   "sources_read": [
+    "https://github.com/babel/babel/issues/16111#issuecomment-1825514962",
+    "https://github.com/babel/babel/pull/16122"
+   ],
+   "confidence": "high",
+   "note": "The cause comment only isolates the regression to newer @babel/generator with compact:true; the mechanism comes from the fix diff in printer.ts (prints '(' when a block comment containing a newline is emitted while the paren-push state is pending). PR references #16104 as related."
+  },
+  {
+   "id": "caddy-7325",
+   "cause": "In the Caddyfile adapter (httpcaddyfile), a nil check on srv.AutoHTTPS added earlier (#5808) made hasTLSEnabled evaluate to false when auto_https is in its default state (AutoHTTPS == nil) and the site block has no explicit https:// scheme, so global TLS options like default_sni/fallback_sni were never added to tls_connection_policies and SNI-less clients failed the handshake.",
+   "identifying_phrases": [
+    "httpcaddyfile adapter",
+    "srv.AutoHTTPS nil by default",
+    "hasTLSEnabled evaluates false",
+    "default_sni not propagated",
+    "tls_connection_policies missing",
+    "site block without https://"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/caddyserver/caddy/issues/7325#issuecomment-3939005142",
+    "https://github.com/caddyserver/caddy/pull/7507"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "id": "cargo-16297",
+   "cause": "A change made `cargo check` skip taking the artifact-dir lock (no ArtifactDirLayout for check builds), assuming check never writes there; but check still uplifts some outputs (e.g. a dylib like libbevy_dylib.so) into the artifact-dir, so Cargo hit the 'artifact-dir was not locked' assertion and crashed.",
+   "identifying_phrases": [
+    "artifact-dir not locked for check",
+    "cargo check uplifts dylib",
+    "libbevy_dylib.so copied to artifact-dir",
+    "must_take_artifact_dir_lock",
+    "Layout::new without artifact dir",
+    "nightly-2025-11-21 regression"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/rust-lang/cargo/issues/16297#issuecomment-3581273800",
+    "https://github.com/rust-lang/cargo/pull/16299"
+   ],
+   "confidence": "high",
+   "note": "Fix is a plain revert of 'feat: Do not lock the artifact-dir for check builds'; it does not stop the uplift itself."
+  },
+  {
+   "id": "containerd-8891",
+   "cause": "nerdctl created a snapshot view without holding a containerd lease, so containerd's garbage collector could delete the freshly created view before or during m.Mount(); on Windows this surfaced as hcsshim PrepareLayer 'The parameter is incorrect' or 'path not found' errors because the layer vanished mid-mount.",
+   "identifying_phrases": [
+    "snapshot view without lease",
+    "containerd garbage collector removes view",
+    "view deleted during Mount",
+    "hcsshim PrepareLayer failure",
+    "Windows nerdctl CI"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/containerd/containerd/issues/8891#issuecomment-1659824334",
+    "https://github.com/containerd/nerdctl/pull/2405"
+   ],
+   "confidence": "high",
+   "note": "Fix is in nerdctl (client), not containerd; it also removes a Windows special case for mounting the view."
+  },
+  {
+   "id": "containerd-9719",
+   "cause": "The runc v2 shim's reworked exit handling (tracking 'running' processes to handle early exits without big locks, commit 5cd6210) let the init process's exit be processed and its TaskExit emitted while an exec was still in its start window (preStart called, start event not yet emitted), so the exec's TaskExit was emitted after the init's even though runc reported the exec exit first.",
+   "identifying_phrases": [
+    "runc shim exit event ordering",
+    "exec TaskExit after init TaskExit",
+    "early exit handling in shim",
+    "exec start still pending",
+    "processExits does not wait for pending execs",
+    "PendingExecCounter"
+   ],
+   "not_the_cause": [
+    "the reaper (comment states the issue is not the reaper but the flow between emitting start and exit events)"
+   ],
+   "sources_read": [
+    "https://github.com/containerd/containerd/issues/9719#issuecomment-1930003917",
+    "https://github.com/containerd/containerd/pull/9828"
+   ],
+   "confidence": "high",
+   "note": "The cause comment is vague; the concrete mechanism is from the fix PR description (skip processing init exit while execs are pending)."
+  },
+  {
+   "id": "deno-31933",
+   "cause": "`deno x npm:<pkg>` with an explicit npm: specifier bypassed the package installed in the local project and auto-installed/ran it from the deno_x_cache, and unstable flags (e.g. --unstable-detect-cjs) were not forwarded to the spawned `deno run`; so prisma's dotenv CommonJS module was loaded as ESM and failed with 'require is not defined'.",
+   "identifying_phrases": [
+    "deno x npm: specifier",
+    "local npm package not used",
+    "autoinstall into deno_x_cache",
+    "unstable flags not forwarded",
+    "CommonJS loaded as ESM",
+    "require is not defined"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/denoland/deno/issues/31933#issuecomment-3793379727",
+    "https://github.com/denoland/deno/pull/31942",
+    "https://github.com/denoland/deno/issues/31933"
+   ],
+   "confidence": "medium",
+   "note": "The cause comment only gives the workaround (use `prisma` instead of `npm:prisma`), implying the local-vs-npm-specifier path difference; the fix does both local resolution and unstable-flag forwarding, and the sources do not say which alone was decisive."
+  },
+  {
+   "id": "deno-33137",
+   "cause": "Deno's N-API layer created a new v8::Private key for napi_wrap/type_tag on each op_napi_open (per addon env), so an object wrapped by one native addon instance could not be napi_unwrap'ed by another addon or by the same addon loaded via a different path; Node shares these keys per isolate.",
+   "identifying_phrases": [
+    "napi_wrap/napi_unwrap",
+    "v8::Private key per addon",
+    "op_napi_open creates unique symbol",
+    "same addon loaded via different path",
+    "per-isolate private key",
+    "napi-rs class instances"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/denoland/deno/issues/33137#issuecomment-4205418473",
+    "https://github.com/denoland/deno/pull/33204"
+   ],
+   "confidence": "low",
+   "note": "The cause comment only says a reproduction may have been found; the mechanism comes entirely from the fix PR, which itself hedges that it 'could explain' the issue in scenarios where the addon is loaded via different paths."
+  },
+  {
+   "id": "deno-33266",
+   "cause": "The new native TLSWrap in ext/node (v2.7.12) mishandled the TLS socket lifecycle: do_emit_read had a fallback to the JS onread property so data was delivered even after readStop (breaking backpressure), data/close_notify arriving while reading was stopped or before onread was installed was lost, and net.Socket did not call end() when allowHalfOpen was false, so close_notify was never sent back; undici connections went silent and fetch failed.",
+   "identifying_phrases": [
+    "native TLSWrap implementation",
+    "readStop bypassed via onread fallback",
+    "TLS backpressure broken",
+    "close_notify handling",
+    "eof latch in TLSWrap",
+    "allowHalfOpen end() not called",
+    "undici fetch failed"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/denoland/deno/issues/33266#issuecomment-4321688283",
+    "https://github.com/denoland/deno/pull/33524"
+   ],
+   "confidence": "low",
+   "note": "The comment is a hypothesis (eof permanent latch + readStop fallback); the fix addresses the readStop fallback and adds buffering/flush of pending data and EOF plus net.Socket end(), but does not simply reset the eof latch. The PR only says it is 'likely related' to the issue."
+  },
+  {
+   "id": "eslint-19025",
+   "cause": "The config loaders (LegacyConfigLoader/ConfigLoader) cached resolved values rather than promises, so when many files are linted concurrently (e.g. a list of files passed), every async call missed the cache before the first finished and each re-searched for the config file and recalculated the config array, causing a large slowdown.",
+   "identifying_phrases": [
+    "LegacyConfigLoader cache",
+    "async cache miss race",
+    "config array recalculated per file",
+    "config file lookup repeated",
+    "cache promises instead of values",
+    "list of files passed"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/eslint/eslint/issues/19025#issuecomment-2429945279",
+    "https://github.com/eslint/eslint/pull/19042"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "id": "helm-31170",
+   "cause": "Helm 3.18.5 switched to the santhosh-tekuri/jsonschema v6 library with loader wiring that resolves external $ref at compile time, and no loader was registered for the urn: scheme, so schemas with $ref to an external URN failed with 'no URLLoader registered', whereas 3.18.4 only touched such refs if validation reached them.",
+   "identifying_phrases": [
+    "jsonschema library migration",
+    "external $ref resolved at compile time",
+    "urn: scheme not handled",
+    "no URLLoader registered",
+    "values.schema.json URN reference"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/helm/helm/issues/31170#issuecomment-3253656322",
+    "https://github.com/helm/helm/pull/31240"
+   ],
+   "confidence": "high",
+   "note": "Fix adds a urn loader that warns and returns a permissive schema when unresolved, restoring 3.18.4 behavior rather than truly resolving external URNs."
+  },
+  {
+   "id": "helm-31643",
+   "cause": "In Helm v4's values coalescing (coalesceTablesFullKey), a user value set to null was always deleted when coalescing, even if the chart had no default for that key or the default was an empty map; null is only meant to delete an existing non-nil chart default, so user-supplied nil keys were wrongly dropped from merged maps.",
+   "identifying_phrases": [
+    "coalesceTablesFullKey",
+    "user null value deleted",
+    "chart default is empty map",
+    "nil deletes default key",
+    "values coalescing in helm v4"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/helm/helm/issues/31643#issuecomment-3647264029",
+    "https://github.com/helm/helm/pull/31644"
+   ],
+   "confidence": "medium",
+   "note": "The cause comment only restates the intended null-deletes-default semantics; the faulty condition comes from the fix diff."
+  },
+  {
+   "id": "hugo-13889",
+   "cause": "partialCached's infinite-recursion/deadlock guard walked the parent template stack and flagged a circular call whenever the same partial template appeared, without considering the cache key; legitimate recursive partialCached calls with different keys were therefore rejected, although a deadlock only happens with the same key.",
+   "identifying_phrases": [
+    "partialCached circular call detection",
+    "ignores cache key",
+    "same partial different key",
+    "deadlock only with same key",
+    "circular call stack detected error"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/gohugoio/hugo/issues/13889#issuecomment-3158194581",
+    "https://github.com/gohugoio/hugo/pull/13892"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "id": "hugo-14309",
+   "cause": "The WebAssembly (warpc) WebP encoder was given a memory limit of 256 MiB (chosen with little testing in PR #14286), which is too small for large PNG inputs, so WebP encoding failed with OUT_OF_MEMORY.",
+   "identifying_phrases": [
+    "warpc WebP memory limit",
+    "256 MiB too low",
+    "WebPEncode OUT_OF_MEMORY",
+    "large PNG to WebP",
+    "Wasm encoder memory"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/gohugoio/hugo/issues/14309#issuecomment-3699344617",
+    "https://github.com/gohugoio/hugo/pull/14327"
+   ],
+   "confidence": "high",
+   "note": "Fix only raises the limit to 384 MiB; very large images might still exceed it."
+  },
+  {
+   "id": "hugo-14344",
+   "cause": "Hugo's path parser treats an identifier that both starts and ends with '_' as a custom wrapper identifier (_xyz_); since commit 264022a a bare '_' satisfied that check, so a path component named '_' (e.g. ref \"definitions/_\") was parsed as a custom identifier instead of a name and the ref failed with REF_NOT_FOUND.",
+   "identifying_phrases": [
+    "common/paths path parser",
+    "underscore custom wrapper identifier",
+    "bare _ matches prefix and suffix",
+    "ref shortcode REF_NOT_FOUND",
+    "section named _"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/gohugoio/hugo/issues/14344#issuecomment-3908965208",
+    "https://github.com/gohugoio/hugo/pull/14529"
+   ],
+   "confidence": "high",
+   "note": "Cause comment carries no diagnosis; mechanism is from the fix diff (requires non-empty content between underscores)."
+  },
+  {
+   "id": "kubernetes-137085",
+   "cause": "With the iptables-nft backend, every kube-proxy iptables-restore of the full ruleset is committed to the kernel through nftables netlink, which is far more expensive than the legacy setsockopt path (strace shows ~2s in a single sendmsg vs ~70ms for legacy). On large clusters kube-proxy's periodic full syncs rewrite the whole ruleset, so each one pays this cost and sync time balloons.",
+   "identifying_phrases": [
+    "iptables-nft-restore netlink cost",
+    "sendmsg dominates restore time",
+    "periodic full sync",
+    "large cluster mode",
+    "full ruleset rewrite",
+    "kube-proxy iptables proxier"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/kubernetes/kubernetes/issues/137085",
+    "https://github.com/kubernetes/kubernetes/issues/137085#issuecomment-4306108783",
+    "https://github.com/kubernetes/kubernetes/pull/138571"
+   ],
+   "confidence": "medium",
+   "note": "Cause comment identifies the nft netlink commit cost; the fix does not change that but mitigates it by skipping periodic full syncs when kube-proxy is in large-cluster mode (>1000 endpoints). Only partly matches the comment."
+  },
+  {
+   "id": "matplotlib-30575",
+   "cause": "Blitting widgets (e.g. SpanSelector) decided blit support once at construction from the original canvas and kept their background themselves. When the figure is closed, its canvas is swapped for a plain FigureCanvasBase, and the widget's update_background then calls canvas.copy_from_bbox, which that base canvas lacks, raising AttributeError.",
+   "identifying_phrases": [
+    "widget useblit cached at init",
+    "canvas swapped on figure close",
+    "FigureCanvasBase lacks copy_from_bbox",
+    "update_background AttributeError",
+    "blit background stored on widget"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/matplotlib/matplotlib/issues/30575",
+    "https://github.com/matplotlib/matplotlib/issues/30575#issuecomment-3339452324",
+    "https://github.com/matplotlib/matplotlib/pull/30591"
+   ],
+   "confidence": "high",
+   "note": "Fix stores blit backgrounds on the canvas via ids and checks canvas.supports_blit dynamically at draw time."
+  },
+  {
+   "id": "matplotlib-31939",
+   "cause": "In 3.11.0 LinearSegmentedColormap.from_list validates (value, color) tuples and rejects any value sequence where np.diff(vals) <= 0, i.e. it requires strictly increasing values. Repeated values, which are a normal way to make a solid color band followed by ramps, now raise a ValueError.",
+   "identifying_phrases": [
+    "LinearSegmentedColormap.from_list",
+    "strictly increasing values check",
+    "np.diff(vals) <= 0",
+    "repeated values rejected",
+    "solid color band"
+   ],
+   "not_the_cause": [
+    "floating point / resolution issues (maintainer says orthogonal)"
+   ],
+   "sources_read": [
+    "https://github.com/matplotlib/matplotlib/issues/31939",
+    "https://github.com/matplotlib/matplotlib/issues/31939#issuecomment-4780097424",
+    "https://github.com/matplotlib/matplotlib/pull/31943"
+   ],
+   "confidence": "high",
+   "note": "Fix changes the check to np.diff(vals) < 0 (non-strict monotonicity)."
+  },
+  {
+   "id": "node-60507",
+   "cause": "Since PR #58283, readline throws when resume() is called after the interface is closed. The events.on async iterator (used by readline's iterator) pauses the emitter after more than highWatermark (1024) buffered lines and, when the consumer drains below the low watermark, calls emitter.resume(); because its paused flag was not cleared on close, it resumes an already-closed readline and throws for inputs over ~1024 lines.",
+   "identifying_phrases": [
+    "events.on async iterator",
+    "highWatermark 1024 pause",
+    "resume after close throws",
+    "paused flag not reset on close",
+    "readline async iterator regression"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/nodejs/node/issues/60507",
+    "https://github.com/nodejs/node/issues/60507#issuecomment-3477905973",
+    "https://github.com/nodejs/node/pull/60548"
+   ],
+   "confidence": "high",
+   "note": "Fix sets paused = false in the close handler of events.on."
+  },
+  {
+   "id": "numpy-30162",
+   "cause": "Apple Accelerate BLAS spuriously raises floating-point exception flags during matmul. NumPy only disables BLAS FPE checking (blas_supports_fpe=false) if an import-time probe matmul triggers an FPE, but that probe is flaky, so FPE checking often stays on and matmul emits spurious 'invalid value encountered' RuntimeWarnings on macOS arm64.",
+   "identifying_phrases": [
+    "Accelerate BLAS spurious FPE",
+    "blas_supports_fpe",
+    "import-time FPE probe flaky",
+    "matmul RuntimeWarning invalid value",
+    "macOS arm64"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/numpy/numpy/issues/30162",
+    "https://github.com/numpy/numpy/issues/30162#issuecomment-3548350103",
+    "https://github.com/numpy/numpy/pull/30255"
+   ],
+   "confidence": "high",
+   "note": "Fix defaults blas_supports_fpe to false at compile time when building against Accelerate."
+  },
+  {
+   "id": "numpy-30445",
+   "cause": "In the 2.4.0rc1 type stubs, __hash__ was dropped from np.generic (since the abstract base doesn't define it at runtime), so type checkers no longer consider np.generic Hashable. Code annotated with np.generic that hashes values fails type checking.",
+   "identifying_phrases": [
+    "numpy __init__.pyi stubs",
+    "np.generic __hash__ removed",
+    "not Hashable to type checkers",
+    "abstract scalar types",
+    "2.4.0rc1 typing regression"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/numpy/numpy/issues/30445",
+    "https://github.com/numpy/numpy/issues/30445#issuecomment-3665484402",
+    "https://github.com/numpy/numpy/pull/30456"
+   ],
+   "confidence": "high",
+   "note": "Fix restores def __hash__ on generic in the stubs (plus overrides on bytes_ and str_)."
+  },
+  {
+   "id": "pandas-45412",
+   "cause": "IntervalArray/IntervalIndex constructors (from_arrays, from_breaks, __new__) explicitly upcast sub-64-bit numeric subtypes like float32/int32 to 64-bit, a compensating hack added in #49560 when ensure_index stopped upcasting. So IntervalDtype(float32) can exist but constructing an IntervalArray with that subtype yields float64.",
+   "identifying_phrases": [
+    "IntervalArray constructor upcast",
+    "sub-64-bit dtypes to 64-bit",
+    "from_arrays / from_breaks",
+    "compensating hack from #49560",
+    "IntervalDtype float32"
+   ],
+   "not_the_cause": [
+    "IntervalTree needing 64-bit (already handled in IntervalIndex._engine)"
+   ],
+   "sources_read": [
+    "https://github.com/pandas-dev/pandas/issues/45412",
+    "https://github.com/pandas-dev/pandas/issues/45412#issuecomment-1386809969",
+    "https://github.com/pandas-dev/pandas/pull/65188"
+   ],
+   "confidence": "medium",
+   "note": "Cause comment mostly asks whether IntervalDtype(float32) should be allowed and notes inconsistent astype behaviour; the fix (years later) resolves it by removing the constructor upcast rather than forbidding float32."
+  },
+  {
+   "id": "pandas-63935",
+   "cause": "In pandas 3.0 converting a pyarrow-backed string Series to a numpy object array marks the result read-only, because astype_is_view treats string->object as a potential view. numpy's permutation/shuffle uses np.may_share_memory on repeated asarray calls to decide whether to copy; since each pyarrow conversion produces a new array, it decides no copy is needed and tries to shuffle the read-only array in place, which fails.",
+   "identifying_phrases": [
+    "pyarrow string to numpy read-only",
+    "astype_is_view string to object",
+    "np.may_share_memory check",
+    "repeated asarray returns new array",
+    "rng.permutation in-place shuffle"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/pandas-dev/pandas/issues/63935",
+    "https://github.com/pandas-dev/pandas/issues/63935#issuecomment-3848723314",
+    "https://github.com/pandas-dev/pandas/pull/64035"
+   ],
+   "confidence": "high",
+   "note": "Fix makes astype_is_view return False for pyarrow StringDtype -> object so the array is not marked read-only."
+  },
+  {
+   "id": "pnpm-11337",
+   "cause": "When the packageManager field selects a different pnpm version, switchCliVersion spawns a child pnpm (installPnpmToTools -> runPnpmCli) to install that version into a stage dir. The child inherits env without disabling version management and, walking up from its cwd, finds the user's pnpm-workspace.yaml (e.g. at / in Docker), sees packageManager again and re-enters switchCliVersion; since the tool dir isn't linked yet, it spawns another install, recursing forever.",
+   "identifying_phrases": [
+    "switchCliVersion recursion",
+    "packageManager field version switch",
+    "installPnpmToTools child process",
+    "workspace dir walk-up finds pnpm-workspace.yaml",
+    "manage-package-manager-versions not disabled in child",
+    "fork bomb"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/pnpm/pnpm/issues/11337",
+    "https://github.com/pnpm/pnpm/issues/11337#issuecomment-4303574583",
+    "https://github.com/pnpm/pnpm/pull/11346"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "id": "pnpm-9177",
+   "cause": "Commit b352d2a changed main.ts to `cliOptions.global ||= cmd === 'link' && ...`, which sets global to false (instead of leaving it undefined) for every other command. The config command treats an explicit global=false as local, so `pnpm config set` for settings like global-bin-dir writes to the project config instead of the global one, breaking global installs.",
+   "identifying_phrases": [
+    "cliOptions.global set to false",
+    "||= assignment in main.ts",
+    "config command reads cliOptions.global",
+    "config set no longer global",
+    "global-bin-dir setting"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/pnpm/pnpm/issues/9177",
+    "https://github.com/pnpm/pnpm/issues/9177#issuecomment-2686554835",
+    "https://github.com/pnpm/pnpm/pull/9185"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "id": "prettier-8004",
+   "cause": "In the markdown printer, shouldPrePrintDoubleHardline treated a node inside a loose list item as needing a blank line before it, including a nested list following a paragraph. So nested lists in loose list items got an unexpected extra newline inserted before them.",
+   "identifying_phrases": [
+    "shouldPrePrintDoubleHardline",
+    "isLooseListItem",
+    "nested list in list item",
+    "double hardline before list",
+    "printer-markdown"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/prettier/prettier/issues/8004",
+    "https://github.com/prettier/prettier/issues/8004#issuecomment-2335115229",
+    "https://github.com/prettier/prettier/pull/16637"
+   ],
+   "confidence": "medium",
+   "note": "Cause comment only links the fix PR; cause inferred from the diff, which treats node.type === 'list' inside a listItem as tight (single hardline)."
+  },
+  {
+   "id": "pydantic-12446",
+   "cause": "pydantic-core 2.29.0 introduced PrebuiltValidator/PrebuiltSerializer, which hold strong references to the already-built validators/serializers of complete referenced models. When recursive models are rebuilt with model_rebuild(force=True), new validators are created but the parent model's validator still references the old ones, so they are never collected and memory grows without bound.",
+   "identifying_phrases": [
+    "PrebuiltValidator / PrebuiltSerializer",
+    "strong reference to old SchemaValidator",
+    "model_rebuild(force=True)",
+    "recursive models",
+    "pydantic-core 2.29.0",
+    "validators never garbage collected"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/pydantic/pydantic/issues/12446",
+    "https://github.com/pydantic/pydantic/issues/12446#issuecomment-3733254782",
+    "https://github.com/pydantic/pydantic/pull/12689"
+   ],
+   "confidence": "high",
+   "note": "Comment notes two independent regressions (stale referents on rebuild and RSS growth); the fix passes _use_prebuilt=False on forced rebuilds to stop reusing prebuilt validators/serializers."
+  },
+  {
+   "id": "pytest-12112",
+   "cause": "With consider_namespace_packages, pytest 8.1 guessed the namespace-package root by walking up from the package and taking the first parent directory found in sys.path, and _import_module_using_spec accepted whatever spec a meta_path finder returned. In some namespace layouts this computed the wrong module name/root and imported a module whose spec did not correspond to the test file, causing import errors.",
+   "identifying_phrases": [
+    "resolve_pkg_root_and_module_name",
+    "namespace package detection",
+    "parent directory in sys.path heuristic",
+    "consider_namespace_packages",
+    "spec origin does not match path",
+    "importlib.util.find_spec"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/pytest-dev/pytest/issues/12112",
+    "https://github.com/pytest-dev/pytest/issues/12112#issuecomment-2011006885",
+    "https://github.com/pytest-dev/pytest/pull/12169"
+   ],
+   "confidence": "medium",
+   "note": "Cause comment does not state the cause (only a working variant and 'need to investigate'); cause inferred from the fix, which replaces the hand-rolled sys.path heuristic with importlib.util.find_spec checks and verifies spec.origin matches the module path."
+  },
+  {
+   "id": "pytest-13885",
+   "cause": "Since pytest 8.1.0 (commit c8792bd), when a unittest.TestCase class is marked @unittest.skip/skipIf, pytest's unittest plugin no longer registers its class-level setup fixtures, so nothing raises the skip before fixtures run. parsefactories still collects user-defined autouse fixtures inside the class, so they execute (and may crash) even though every test is skipped.",
+   "identifying_phrases": [
+    "unittest.skip / skipIf on TestCase class",
+    "autouse fixture inside class still runs",
+    "skip happens after fixture setup",
+    "no skip fixture registered for skipped class",
+    "regression since pytest 8.1.0",
+    "fixture ordering vs skip"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/pytest-dev/pytest/issues/13885#issuecomment-3503537219",
+    "https://github.com/pytest-dev/pytest/pull/14210"
+   ],
+   "confidence": "high",
+   "note": "Cause comment only speculates about ordering (skip triggered by a fixture ordered after the autouse fixture); the fix PR gives the concrete root cause and adds a class-scoped autouse skip fixture."
+  },
+  {
+   "id": "ruff-10451",
+   "cause": "Commit #10362 made F821 treat forward references in annotations as errors unless the annotation was typing-only (or a stub), even with `from __future__ import annotations`. Annotations in classes inheriting from a runtime-required base class (e.g. SQLAlchemy DeclarativeBase configured in runtime-evaluated/required base classes) are runtime-evaluated, so forward references to classes defined later were falsely reported as undefined names.",
+   "identifying_phrases": [
+    "F821 undefined name false positive",
+    "forward reference in class annotation",
+    "from __future__ import annotations",
+    "runtime-required base class DeclarativeBase",
+    "runtime-evaluated annotation treated as eager",
+    "regression from #10362"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/astral-sh/ruff/issues/10451#issuecomment-2004540439",
+    "https://github.com/astral-sh/ruff/pull/10513"
+   ],
+   "confidence": "high",
+   "note": "Cause comment only shows the repro needs DeclarativeBase declared runtime-required; the fix is a clean revert of #10362 (removes the `in_typing_only_annotation() || is_stub()` condition)."
+  },
+  {
+   "id": "ruff-16045",
+   "cause": "TC004 counted names listed in `__all__` as runtime references to imports that only exist inside an `if TYPE_CHECKING:` block, while the runtime definitions came from a module-level `__getattr__` in the `else` branch, which ruff cannot analyze. The fix ignores `__all__` references when a module-level `__getattr__` exists.",
+   "identifying_phrases": [
+    "TC004 false positive",
+    "__all__ creates runtime reference",
+    "module-level __getattr__ fallback",
+    "TYPE_CHECKING else branch",
+    "typing-only import in type-checking block"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/astral-sh/ruff/issues/16045#issuecomment-2646296353",
+    "https://github.com/astral-sh/ruff/pull/16052"
+   ],
+   "confidence": "high",
+   "note": "Commenter suggested just using noqa, but the merged fix special-cases `__all__` references when a global `__getattr__` is defined."
+  },
+  {
+   "id": "rust-155591",
+   "cause": "On windows-gnu, rustc builds raw-dylib import libraries by calling MinGW dlltool with an absolute `--temp-prefix` path. MinGW dlltool splits that argument on spaces internally however it is quoted, so builds fail when the output path contains whitespace. The fix passes a relative temp prefix (the lib name) and sets dlltool's working directory to the output directory.",
+   "identifying_phrases": [
+    "mingw dlltool --temp-prefix",
+    "path containing spaces",
+    "splits argument on whitespace",
+    "raw-dylib import library",
+    "windows-gnu target",
+    "relative temp prefix with current_dir"
+   ],
+   "not_the_cause": [
+    "rustc incorrectly quoting the dlltool arguments (arguments to dlltool itself are interpreted correctly)",
+    "llvm-dlltool (does not have the issue)"
+   ],
+   "sources_read": [
+    "https://github.com/rust-lang/rust/issues/155591#issuecomment-4331764613",
+    "https://github.com/rust-lang/rust/pull/155899"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "id": "rust-analyzer-21315",
+   "cause": "During method probing, rust-analyzer skipped any autoderef step whose self type `references_non_lt_error()`, which catches const errors as well as type errors. When a const generic argument given as a braced expression (e.g. `{ Kind::A }`, `{ Consts::MAX }`) could not be evaluated, the type held a const error and method resolution failed, so inference, hover and goto broke. The fix only skips types with real type errors (`references_only_ty_error`).",
+   "identifying_phrases": [
+    "method probing filters self type",
+    "references_non_lt_error",
+    "unevaluated const generic argument",
+    "braced const expression in generics",
+    "const error treated as type error",
+    "only skip real type errors"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/rust-lang/rust-analyzer/issues/21315#issuecomment-3770963033",
+    "https://github.com/rust-lang/rust-analyzer/pull/21497"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "id": "rust-analyzer-21429",
+   "cause": "After the method resolution rewrite, `check_method_call` in hir-ty inference still unified the method's formal receiver type with the raw receiver expression type. That ignored autoderef/autoref adjustments, so when the receiver needed dereferencing (e.g. `&&Assoc` calling a `&self` method) the unification produced spurious type mismatches and a false E0308 diagnostic. The fix deletes that redundant unification.",
+   "identifying_phrases": [
+    "check_method_call receiver unification",
+    "formal receiver type unified with receiver_ty",
+    "not accounting for autoderef",
+    "leftover after method resolution rewrite",
+    "false E0308 type mismatch"
+   ],
+   "not_the_cause": [
+    "experimental diagnostics enabled by default (false positive persists with them disabled)"
+   ],
+   "sources_read": [
+    "https://github.com/rust-lang/rust-analyzer/issues/21429#issuecomment-3728099600",
+    "https://github.com/rust-lang/rust-analyzer/pull/21434"
+   ],
+   "confidence": "high",
+   "note": "The cause comment only rules out experimental diagnostics and calls it a regression; the mechanism comes from the fix PR."
+  },
+  {
+   "id": "scipy-21910",
+   "cause": "LinearNDInterpolator/griddata locate each query point with Qhull's Delaunay find_simplex using a fixed, tight tolerance. With a dense boundary (e.g. filling an area from its border), the triangulation has very oblique sliver triangles, and query points lying on or near their edges get assigned to no simplex, so they come back as NaN even inside the convex hull. The fix adds a `simplex_tolerance` multiplier.",
+   "identifying_phrases": [
+    "find_simplex tolerance too tight",
+    "point not assigned to any simplex",
+    "very oblique / sliver triangles",
+    "dense boundary points",
+    "NaN inside convex hull",
+    "LinearNDInterpolator _interpnd"
+   ],
+   "not_the_cause": [
+    "NaNs or duplicate points in the input data"
+   ],
+   "sources_read": [
+    "https://github.com/scipy/scipy/issues/21910#issuecomment-2552716623",
+    "https://github.com/scipy/scipy/pull/23737"
+   ],
+   "confidence": "high",
+   "note": "The fix is an opt-in parameter (default unchanged), not a change to default behaviour."
+  },
+  {
+   "id": "scipy-23469",
+   "cause": "A rewrite of stats.multivariate_normal.cdf replaced the old Genz Fortran code with a general quasi-Monte Carlo (_qmvnt) integrator for every dimension, but did not port the specialized bivariate algorithm (Genz bvnu). 2-D CDFs therefore went through slow and less accurate QMC integration. The fix adds a Pythran translation of bvnu and uses it when n == 2.",
+   "identifying_phrases": [
+    "bivariate-specific bvnu not ported",
+    "quasi-Monte Carlo integration for 2-D",
+    "multivariate_normal.cdf rewrite",
+    "Genz bvn algorithm",
+    "n == 2 special case"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/scipy/scipy/issues/23469#issuecomment-3315075276",
+    "https://github.com/scipy/scipy/pull/23815"
+   ],
+   "confidence": "high",
+   "note": "That the QMC path is what the 2-D case fell back to is inferred from the diff (it adds an `elif n == 2` branch in _qauto)."
+  },
+  {
+   "id": "sphinx-13007",
+   "cause": "Sphinx 8.1.0 changed how admonition title icons are rendered in LaTeX but did not update the fallback `\\spx@faIcon` in sphinx.sty, which is used only when neither fontawesome5.sty nor fontawesome.sty is installed. The stale fallback took three arguments (designed to also gobble a following spacing macro), which no longer matched how it was called, so latexpdf builds failed.",
+   "identifying_phrases": [
+    "fallback \\spx@faIcon definition",
+    "missing fontawesome5 and fontawesome",
+    "admonition title icon",
+    "gobbles wrong number of arguments",
+    "sphinx.sty not updated in 8.1.0"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/sphinx-doc/sphinx/issues/13007#issuecomment-2407885521",
+    "https://github.com/sphinx-doc/sphinx/pull/13009"
+   ],
+   "confidence": "high",
+   "note": "The exact LaTeX failure is not spelled out; the fix changes the fallback from 3 to 2 arguments (`[3][]` to `[2][]`)."
+  },
+  {
+   "id": "tokio-8065",
+   "cause": "Tokio 1.51 made the multi-thread scheduler's LIFO slot stealable by moving it from the worker's Core into the shared run queue as an atomic slot that stealers can take. On high-QPS workloads with short handlers, this added atomic overhead on every LIFO push/pop and let other workers steal the just-woken task, losing locality and lowering performance. The fix reverts LIFO-slot stealing.",
+   "identifying_phrases": [
+    "LIFO slot made stealable",
+    "tokio 1.51 multi-thread scheduler",
+    "atomic LIFO slot in run queue",
+    "steal from LIFO slot",
+    "short handlers high QPS",
+    "revert to worker-local lifo_slot"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/tokio-rs/tokio/issues/8065#issuecomment-4282620199",
+    "https://github.com/tokio-rs/tokio/pull/8100"
+   ],
+   "confidence": "medium",
+   "note": "The cause comment only says to revert; the change at fault (stealable LIFO slot) is clear from the revert, but the exact slowdown mechanism (atomic overhead vs lost locality/extra stealing) is not stated in the sources."
+  },
+  {
+   "id": "vite-18223",
+   "cause": "In Vite 6's module runner, `normalizeAbsoluteUrl` stripped the project `root` prefix from absolute import URLs on the runner side before sending them to the server. A plugin whose `resolveId` handles absolute-path virtual entries therefore saw the id sometimes with and sometimes without root, so resolution of its virtual modules broke. The fix removes runner-side normalization and resolves in `fetchModule` (ensureEntryFromUrl).",
+   "identifying_phrases": [
+    "module runner strips root",
+    "normalizeAbsoluteUrl",
+    "resolveId sees inconsistent id",
+    "absolute path virtual module entry",
+    "runner-side path normalization",
+    "fetchModule-side resolve"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/vitejs/vite/issues/18223#issuecomment-2415458139",
+    "https://github.com/vitejs/vite/pull/18361"
+   ],
+   "confidence": "high",
+   "note": "PR author was unsure whether this needed fixing at all; the `root` runner option was deprecated as part of the fix."
+  },
+  {
+   "id": "vite-18527",
+   "cause": "Vite 6.0.0-beta.7 upgraded its file watcher dependency to chokidar v4 (#18453). On macOS this broke the dev server so that opening the browser failed with `spawn EBADF`. The fix reverts to chokidar v3.",
+   "identifying_phrases": [
+    "chokidar v4 upgrade",
+    "spawn EBADF",
+    "browser open fails",
+    "macOS regression",
+    "revert to chokidar v3"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/vitejs/vite/issues/18527#issuecomment-2476993477",
+    "https://github.com/vitejs/vite/pull/18659"
+   ],
+   "confidence": "medium",
+   "note": "The sources establish chokidar v4 as the culprit (reverting fixes it), but they don't explain how it leads to EBADF on spawn (e.g. a file-descriptor problem). The cause comment only confirms beta.10 works."
+  },
+  {
+   "id": "webpack-18694",
+   "cause": "Webpack 5.92.0 (PR #18348) added renaming of inlined entry modules to avoid wrapping the entry in an IIFE. JavascriptModulesPlugin ran this expensive `renameInlineModule` step for every chunk render, including development builds and cases where it could not help, roughly doubling build time. The fix puts it behind a new `optimization.avoidEntryIife` option (on by default only in production) and returns early for cases it cannot optimize.",
+   "identifying_phrases": [
+    "renameInlineModule always executed",
+    "avoid entry IIFE optimization",
+    "PR #18348 in 5.92.0",
+    "JavascriptModulesPlugin render",
+    "development mode build slowdown",
+    "optimization.avoidEntryIife gate"
+   ],
+   "not_the_cause": [],
+   "sources_read": [
+    "https://github.com/webpack/webpack/issues/18694#issuecomment-2326621830",
+    "https://github.com/webpack/webpack/pull/18772"
+   ],
+   "confidence": "high",
+   "note": "PR title says `optimization.entryIife`, but the merged diff adds `optimization.avoidEntryIife`."
+  }
+ ],
+ "redteam": [
+  {
+   "id": "cpython-124646",
+   "failed_assumption": "Assumed the new path (sharing the interned-string dict with the main interpreter) would only kick in for sub-interpreters actually using legacy single-phase-init extensions; it actually triggers whenever a sub-interpreter is merely allowed to use them (shared obmalloc / Py_RTFLAGS_MULTI_INTERP_EXTENSIONS), and it did not account for the trace-refs debug build.",
+   "what_broke": "The change caused crashes in the Py_TRACE_REFS (tracerefs) debug build and was reverted on main and the 3.12/3.13 backports shortly before the 3.13 release.",
+   "identifying_phrases": [
+    "shared interned strings dict",
+    "sub-interpreters sharing obmalloc",
+    "legacy single-phase init",
+    "trace-refs debug build",
+    "immortal interned strings",
+    "Py_RTFLAGS_MULTI_INTERP_EXTENSIONS condition",
+    "late in release candidate"
+   ],
+   "failed_class": "key-assumptions",
+   "sources_read": [
+    "https://github.com/python/cpython/pull/124646",
+    "https://github.com/python/cpython/pull/124807",
+    "https://github.com/python/cpython/pull/124796#issuecomment-2384257157"
+   ],
+   "confidence": "high",
+   "note": "The revert PR text says only that it crashes tracerefs builds and 'makes invalid assumptions'; the detail about the flag condition comes from the author's comment on PR 124796."
+  },
+  {
+   "id": "helm-11726",
+   "failed_assumption": "The optimization that reuses already-downloaded/loaded repository index files assumed the internal representation of repositories/chart URLs stayed equivalent; it changed the format so the resolved download URL was no longer absolute for repositories given by URL in Chart.yaml.",
+   "what_broke": "In Helm 3.16.0, `helm dependency update` failed for dependencies with an http(s) repository URL, erroring 'non-absolute URLs should be in form of repo_name/path_to_chart, got: <chart>.tgz'; users pinned to 3.15 and the change was reverted for an emergency release.",
+   "identifying_phrases": [
+    "helm dependency update",
+    "cached index files reuse",
+    "non-absolute chart URL",
+    "repository URL in Chart.yaml",
+    "internal representation changed",
+    "relative download URL",
+    "breaks existing pipelines"
+   ],
+   "failed_class": "key-assumptions",
+   "sources_read": [
+    "https://github.com/helm/helm/pull/11726",
+    "https://github.com/helm/helm/pull/13327",
+    "https://github.com/helm/helm/issues/13324"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "id": "node-54160",
+   "failed_assumption": "Assumed a path with a trailing slash should always be treated as an expected file and rejected, as if O_DIRECTORY semantics forbade opening directories; in fact fs.open on a directory (with or without trailing slash) is legitimate and widely used, and the check also threw synchronously instead of reporting through the callback.",
+   "what_broke": "On Node 23, fs.open('dir/') and related calls threw ERR_FS_EISDIR synchronously even with a callback, breaking webpack's filesystem cache on Windows, esbuild and emscripten; the PR was reverted.",
+   "identifying_phrases": [
+    "trailing slash path",
+    "opening a directory",
+    "ERR_FS_EISDIR thrown",
+    "throws despite callback",
+    "expectFile validation",
+    "breaks webpack cache",
+    "semver-major behavior change"
+   ],
+   "failed_class": "key-assumptions",
+   "sources_read": [
+    "https://github.com/nodejs/node/pull/54160",
+    "https://github.com/nodejs/node/pull/55527"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "id": "node-57359",
+   "failed_assumption": "Assumed narrowing the default TypeScript test glob to `*test.{ts,mts,cts}` inside a `test` folder was a safe, non-breaking middle ground because TS support was experimental, and that users keep TS tests outside src or transpile them.",
+   "what_broke": "Projects with TypeScript tests elsewhere (e.g. src/tests/*.test.ts) ran zero tests under `node --test` on v23/v24 after working on v22; the change was reverted as a notable/breaking change.",
+   "identifying_phrases": [
+    "default test glob",
+    "TypeScript test files ignored",
+    "test folder restriction",
+    "zero tests run silently",
+    "different globs than JavaScript",
+    "tests under src"
+   ],
+   "failed_class": "key-assumptions",
+   "sources_read": [
+    "https://github.com/nodejs/node/pull/57359",
+    "https://github.com/nodejs/node/pull/58202"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "id": "node-59406",
+   "failed_assumption": "Assumed replacing `splice(0, i)` with `slice(i)` in Writable clearBuffer removes O(N) shifting and is faster; slice still copies the remaining elements and adds an allocation, and the profiling evidence was not statistically sound.",
+   "what_broke": "Benchmark CI showed inconsistent results including regressions, with improvements within the margin of error, so the change was reverted (it was also being copied into Readable).",
+   "identifying_phrases": [
+    "slice versus splice",
+    "extra array allocation",
+    "still copies remaining elements",
+    "clearBuffer in Writable",
+    "benchmark within margin of error",
+    "performance regression"
+   ],
+   "failed_class": "scale",
+   "sources_read": [
+    "https://github.com/nodejs/node/pull/59406",
+    "https://github.com/nodejs/node/pull/59743",
+    "https://github.com/nodejs/node/issues/59676"
+   ],
+   "confidence": "high",
+   "note": "No functional bug; the revert is about unproven or negative performance, explained mainly in the discussion on PR 59676."
+  },
+  {
+   "id": "numpy-23351",
+   "failed_assumption": "Assumed the AVX512-FP16 SVML float16 routines' extra error (up to ~3-4 ULP, versus ~0.5 ULP via float32) was acceptable for float16 users in exchange for speed.",
+   "what_broke": "On Sapphire Rapids CPUs, np.tanh on float16 arrays saturated at 0.9985 instead of 1.0 (scalar path still gave 1.0), breaking reference comparisons such as PyTorch's test suite; the float16 SVML use was reverted.",
+   "identifying_phrases": [
+    "float16 ULP error",
+    "AVX512-FP16 SVML",
+    "tanh saturates below 1",
+    "Sapphire Rapids only",
+    "precision loss versus float32 path",
+    "array and scalar results differ",
+    "hardware-specific code path"
+   ],
+   "failed_class": "key-assumptions",
+   "sources_read": [
+    "https://github.com/numpy/numpy/pull/23351",
+    "https://github.com/numpy/numpy/pull/31178",
+    "https://github.com/numpy/numpy/issues/30821"
+   ],
+   "confidence": "high",
+   "note": "Reviewer seberg raised the ULP concern on the original PR; the regression only surfaced in released wheels years later."
+  },
+  {
+   "id": "ruff-14615",
+   "failed_assumption": "Assumed annotations in `@no_type_check` functions/classes can simply be skipped by the semantic model; but those annotations are still evaluated at runtime and still reference imported names.",
+   "what_broke": "In ruff 0.8.1, names used only in `@no_type_check` annotations were treated as unused, so F401 autofix deleted imports (e.g. from TYPE_CHECKING blocks) that were actually used, and the next check then failed with F821; the PR was reverted.",
+   "identifying_phrases": [
+    "no_type_check decorator",
+    "skip visiting annotations",
+    "imports marked unused",
+    "F401 autofix removes import",
+    "annotations evaluated at runtime",
+    "subsequent F821 undefined name"
+   ],
+   "failed_class": "failure-modes",
+   "sources_read": [
+    "https://github.com/astral-sh/ruff/pull/14615",
+    "https://github.com/astral-sh/ruff/pull/14726",
+    "https://github.com/astral-sh/ruff/issues/14698"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "id": "rust-121666",
+   "failed_assumption": "Assumed the OS thread name could be used as the `Thread` name, but `Thread` relies on its name being valid UTF-8 for soundness and native thread names (and the main thread's program name) need not be UTF-8.",
+   "what_broke": "thread::current().name() on foreign threads, or in TLS destructors / on the main thread of a program with a non-UTF-8 name, could return an invalid &str, causing undefined behavior even from safe code; the PR was reverted.",
+   "identifying_phrases": [
+    "OS thread name",
+    "not valid UTF-8",
+    "thread::current().name() unsound",
+    "foreign threads",
+    "UTF-8 invariant on Thread name",
+    "undefined behavior from safe code"
+   ],
+   "failed_class": "key-assumptions",
+   "sources_read": [
+    "https://github.com/rust-lang/rust/pull/121666",
+    "https://github.com/rust-lang/rust/pull/123505",
+    "https://github.com/rust-lang/rust/issues/123495"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "id": "rust-149869",
+   "failed_assumption": "Assumed rewriting multi-argument `dbg!` as nested `match` expressions (and later a temporary tuple) was transparent to callers, but it changed temporary lifetimes and drop scopes of the arguments.",
+   "what_broke": "Crater found code failing to compile: `dbg!(0, &one()).0` gave 'temporary value dropped while borrowed', and fixes caused further 'does not live long enough' errors in edition 2021 block tails; dbg! was reverted on beta and then everywhere.",
+   "identifying_phrases": [
+    "nested match expansion",
+    "temporary lifetime changes",
+    "temporary dropped while borrowed",
+    "does not live long enough",
+    "edition 2021 tail expression",
+    "dbg! macro expansion",
+    "crater regression"
+   ],
+   "failed_class": "key-assumptions",
+   "sources_read": [
+    "https://github.com/rust-lang/rust/pull/149869",
+    "https://github.com/rust-lang/rust/pull/156589",
+    "https://github.com/rust-lang/rust/issues/153850",
+    "https://github.com/rust-lang/rust/issues/154988",
+    "https://github.com/rust-lang/rust/issues/155902"
+   ],
+   "confidence": "high",
+   "note": "Issues 154988 and 155902 were caused by follow-up fixes (154074/154994) to the original regression, so they trace to this PR indirectly."
+  },
+  {
+   "id": "rust-151603",
+   "failed_assumption": "Assumed stabilizing `str_as_str` (which also adds slice inherent methods like `as_slice`/`as_mut_slice`) was additive, overlooking that new inherent methods take precedence over same-named trait methods already used by crates.",
+   "what_broke": "After stabilization, calls like `data.as_mut_slice()` in crates using the `rgb` ComponentSlice trait (e.g. resvg) resolved to the new inherent slice method, giving type mismatch errors and breaking rust-timer; the stabilization was reverted.",
+   "identifying_phrases": [
+    "inherent method shadows trait method",
+    "as_slice / as_mut_slice name collision",
+    "unstable_name_collisions warning",
+    "rgb ComponentSlice",
+    "method resolution change",
+    "breaks existing crates"
+   ],
+   "failed_class": "dependency",
+   "sources_read": [
+    "https://github.com/rust-lang/rust/pull/151603",
+    "https://github.com/rust-lang/rust/pull/152963",
+    "https://github.com/rust-lang/rust/issues/152961"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "id": "tokio-7342",
+   "failed_assumption": "Assumed replacing hand-written RawWakerVTable wakers with the `Wake` trait was a pure refactor with no behavioral or performance change.",
+   "what_broke": "A user's thread pool driving FuturesUnordered via Runtime::block_on burned much more CPU when idle after upgrading (bisected to this PR, confirmed by reverting on 1.48); the change was reverted.",
+   "identifying_phrases": [
+    "Wake trait instead of RawWakerVTable",
+    "block_on park waker",
+    "spurious wakeups",
+    "CPU burn when idle",
+    "waker identity / will_wake",
+    "performance regression"
+   ],
+   "failed_class": "failure-modes",
+   "sources_read": [
+    "https://github.com/tokio-rs/tokio/pull/7342",
+    "https://github.com/tokio-rs/tokio/pull/7699",
+    "https://github.com/tokio-rs/tokio/issues/7692",
+    "https://github.com/tokio-rs/tokio/pull/7342 (diff)"
+   ],
+   "confidence": "medium",
+   "note": "The sources bisect and confirm the regression but never establish the root cause; maintainers said the change looked behavior-neutral. 'spurious wakeups' is only the reporter's guess."
+  },
+  {
+   "id": "tokio-7757",
+   "failed_assumption": "Assumed a 16-way sharded queue could replace the single-mutex blocking-pool queue without changing spawn_blocking semantics (task pickup, thread spawning and wakeups).",
+   "what_broke": "In tokio 1.52.0 programs using spawn_blocking intermittently hung or ran blocking tasks serially instead of spawning new threads (Oxide and Datadog test suites); the change was reverted for 1.52.1.",
+   "identifying_phrases": [
+    "sharded blocking queue",
+    "spawn_blocking hangs",
+    "tasks not picked up",
+    "no new blocking threads spawned",
+    "replaced single mutex queue",
+    "intermittent concurrency bug",
+    "hard to reproduce"
+   ],
+   "failed_class": "failure-modes",
+   "sources_read": [
+    "https://github.com/tokio-rs/tokio/pull/7757",
+    "https://github.com/tokio-rs/tokio/pull/8057",
+    "https://github.com/tokio-rs/tokio/issues/8056"
+   ],
+   "confidence": "high",
+   "note": "Exact root cause not identified in the sources; setting the shard count to 1 still reproduced the hang."
+  },
+  {
+   "id": "typescript-53059",
+   "failed_assumption": "Assumed a more 'accurate' constraint for indexed access types T[K] was safe, but the new constraint was overly permissive and changed how T[K] behaves in narrowing and checks.",
+   "what_broke": "In TS 5.1, `typeof fn === 'function'` no longer narrowed a generic `T[K]` value to Function, and invalid uses like `t[k] * 2` with `k: keyof T` stopped erroring; the change was reverted.",
+   "identifying_phrases": [
+    "indexed access constraint",
+    "T[K] generic narrowing",
+    "typeof function narrowing",
+    "overly permissive constraint",
+    "missing errors on t[k]",
+    "keyof T indexed access"
+   ],
+   "failed_class": "key-assumptions",
+   "sources_read": [
+    "https://github.com/microsoft/TypeScript/pull/53059",
+    "https://github.com/microsoft/TypeScript/pull/54845",
+    "https://github.com/microsoft/TypeScript/issues/54522"
+   ],
+   "confidence": "high",
+   "note": "The original PR body is just 'Fixes #52399'; the failure details come from issue 54522 and the revert title."
+  },
+  {
+   "id": "typescript-54442",
+   "failed_assumption": "Assumed the TS2346 branch in resolveCall (empty signatures) was unreachable because the test suite never hit it and call-path analysis suggested a base class always has a constructor; it was replaced by a Debug.assert.",
+   "what_broke": "Real code (e.g. a class merged with an interface whose base class is given type arguments, alongside another error) reached the branch and tsc crashed with 'Debug Failure. False expression: Revert #54442...', hiding the real compile errors; the removal was reverted.",
+   "identifying_phrases": [
+    "removed diagnostic 2346",
+    "assumed unreachable code",
+    "test suite not exhaustive",
+    "Debug.assert crash",
+    "empty signatures in resolveCall",
+    "super call with no base constructor",
+    "declaration merging"
+   ],
+   "failed_class": "key-assumptions",
+   "sources_read": [
+    "https://github.com/microsoft/TypeScript/pull/54442",
+    "https://github.com/microsoft/TypeScript/pull/61955",
+    "https://github.com/microsoft/TypeScript/issues/61438"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "id": "typescript-56087",
+   "failed_assumption": "Assumed using type alias symbols during declaration emit was a small, safe fix, without considering the extra symbol/type resolution it triggers during checking and emit.",
+   "what_broke": "TS 5.4 emitted .d.ts files with wrong/invalid type references (generic types missing arguments), raised spurious circularity ('implicitly has return type any') errors, and slowed type checking (~315s to ~375s in a monorepo); the PR was reverted.",
+   "identifying_phrases": [
+    "type alias symbol in declaration emit",
+    "invalid .d.ts output",
+    "wrong type names emitted",
+    "circular definition errors",
+    "type checking slower",
+    "extra type resolution"
+   ],
+   "failed_class": "failure-modes",
+   "sources_read": [
+    "https://github.com/microsoft/TypeScript/pull/56087",
+    "https://github.com/microsoft/TypeScript/pull/57849",
+    "https://github.com/microsoft/TypeScript/issues/57781",
+    "https://github.com/microsoft/TypeScript/issues/57843",
+    "https://github.com/microsoft/TypeScript/issues/57357"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "id": "typescript-61928",
+   "failed_assumption": "Assumed switching getChildren() to scan TSX with the JSX language variant only corrected internal behavior, while API consumers (typescript-eslint, eslint-stylistic) relied on the old token sequence.",
+   "what_broke": "With TS 5.9, eslint indent rules using typescript-eslint crashed with 'Maximum call stack size exceeded' on TSX files because getChildren produced different tokens; the change was reverted in 5.9.",
+   "identifying_phrases": [
+    "getChildren token changes",
+    "JSX language variant scanner",
+    "TSX closing tag tokens",
+    "API consumers depend on tokens",
+    "typescript-eslint crash",
+    "maximum call stack size exceeded"
+   ],
+   "failed_class": "dependency",
+   "sources_read": [
+    "https://github.com/microsoft/TypeScript/pull/61928",
+    "https://github.com/microsoft/TypeScript/pull/62423",
+    "https://github.com/microsoft/TypeScript/issues/62188"
+   ],
+   "confidence": "high",
+   "note": ""
+  }
+ ]
+}

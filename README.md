@@ -252,3 +252,13 @@ A new method is one folder, one card, one engine, tests and an example. Start wi
 ## License<!-- id: license -->
 
 Apache-2.0. See [`LICENSE`](LICENSE).
+
+### CLI argument errors
+
+`clarent list --format` accepts `text` or `json`; unsupported formats and
+unknown list arguments exit with status 2. An unknown method suggests a
+close match when available and lists installed methods. A method invoked
+without a subcommand shows `<command>` and its available choices.
+Argparse usage and validation errors remain in English, including with
+`--lang es`; that flag selects translated method messages, not argparse's
+structural error messages.

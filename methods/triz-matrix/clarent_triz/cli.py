@@ -171,7 +171,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="clarent-triz", description="TRIZ contradiction matrix")
     ap.add_argument("--lang", choices=sorted(i18n.M), default=i18n.get_lang(),
                     help="output language (default: $CLARENT_LANG or en)")
-    register(ap.add_subparsers(dest="cmd", required=True))
+    commands = ap.add_subparsers(dest="cmd", required=True)
+    register(commands)
+    commands.metavar = "<command> {" + ",".join(commands.choices) + "}"
     args = ap.parse_args(argv)
     i18n.set_lang(args.lang)
     for stream in (sys.stdout, sys.stderr):

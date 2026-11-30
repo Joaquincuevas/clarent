@@ -45,6 +45,16 @@ pip install clarent-methods                                        # the `claren
 /plugin install clarent-methods@clarent                            # ...and install the skills
 ```
 
+### CLI argument errors<!-- id: cli-errors -->
+
+`clarent list --format` accepts `text` or `json`; unsupported formats and
+unknown list arguments exit with status 2. An unknown method suggests a
+close match when available and lists installed methods. A method invoked
+without a subcommand shows `<command>` and its available choices.
+Argparse usage and validation errors remain in English, including with
+`--lang es`; that flag selects translated method messages, not argparse's
+structural error messages.
+
 ## Does it help?<!-- id: eval -->
 
 Measured on real, already-solved problems, with the failures included ([`evals/RESULTS.md`](evals/RESULTS.md), reproducible with `python evals/run.py`). Inputs were written blind by a model from what existed before each fix; one model, one run per case, so these are anecdotes with numbers, not a benchmark.

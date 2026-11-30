@@ -130,5 +130,48 @@ class DelegationTests(unittest.TestCase):
         self.assertIn("unknown command", err)
 
 
+
+class CliValidationTests(unittest.TestCase):
+    def test_unknown_method_suggests_closest_and_lists_installed(self):
+        code, out, err = run("acch", "score", "example.json")
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("did you mean 'ach'?", err)
+        for method in registry.discover():
+            self.assertIn(method.id, err)
+
+    def test_unrelated_unknown_command_does_not_invent_suggestion(self):
+        code, _, err = run("zzzzzzzzzzzzzzzz")
+        self.assertEqual(code, 2)
+        self.assertNotIn("did you mean", err)
+        self.assertIn("Installed methods:", err)
+
+    def test_unsupported_list_format_is_rejected(self):
+        for args in (("--format", "xml"), ("--format",), ("--unknown",)):
+            with self.subTest(args=args), redirect_stderr(io.StringIO()) as err:
+                with self.assertRaises(SystemExit) as caught:
+                    cli.main(["list", *args])
+                self.assertEqual(caught.exception.code, 2)
+                self.assertIn("clarent list", err.getvalue())
+
+    def test_explicit_text_and_default_list_are_identical(self):
+        self.assertEqual(run("list"), run("list", "--format", "text"))
+
+    def test_equals_json_format_is_supported(self):
+        code, out, _ = run("list", "--format=json")
+        self.assertEqual(code, 0)
+        self.assertIsInstance(json.loads(out), list)
+
+    def test_missing_subcommand_names_choices_for_every_method(self):
+        for method in registry.discover():
+            with self.subTest(method=method.id), redirect_stderr(io.StringIO()) as err:
+                with self.assertRaises(SystemExit) as caught:
+                    registry.get_main(method)([])
+                self.assertEqual(caught.exception.code, 2)
+                self.assertIn("<command>", err.getvalue())
+                self.assertIn("{", err.getvalue())
+                self.assertNotIn("required: cmd", err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

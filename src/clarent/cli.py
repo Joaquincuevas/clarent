@@ -6,6 +6,8 @@
 """
 from __future__ import annotations
 
+import argparse
+import difflib
 import json
 import os
 import sys
@@ -38,8 +40,11 @@ def _pop_lang(argv: list[str]) -> list[str]:
 
 
 def _list(args: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="clarent list", description="Show the available methods.")
+    parser.add_argument("--format", choices=("text", "json"), default="text")
+    options = parser.parse_args(args)
     methods = registry.discover()
-    if args[:2] == ["--format", "json"]:
+    if options.format == "json":
         print(json.dumps([{"id": m.id, "status": m.manifest.get("status"), "family": m.manifest.get("family"),
                            "summary": m.manifest.get("summary")} for m in methods], indent=2))
         return 0
@@ -96,10 +101,16 @@ def main(argv: list[str] | None = None) -> int:
     if cmd == "mcp":
         from . import mcp_server
         return mcp_server.main(rest)
-    for m in registry.discover():
+    methods = registry.discover()
+    for m in methods:
         if m.id == cmd:
             return registry.get_main(m)(rest)
-    print(f"error: unknown command or method {cmd!r}\n{USAGE}", file=sys.stderr)
+    method_ids = sorted(m.id for m in methods)
+    matches = difflib.get_close_matches(cmd, ["list", "doctor", "init", "hook", "mcp", *method_ids], n=1)
+    suggestion = f"; did you mean {matches[0]!r}?" if matches else ""
+    installed = ", ".join(method_ids) if method_ids else "(none)"
+    print(f"error: unknown command or method {cmd!r}{suggestion}\n"
+          f"Installed methods: {installed}\n{USAGE}", file=sys.stderr)
     return 2
 
 

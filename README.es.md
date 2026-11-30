@@ -45,6 +45,10 @@ pip install clarent-methods                                        # el CLI `cla
 /plugin install clarent-methods@clarent                            # ...e instala las skills
 ```
 
+### Errores en los argumentos del CLI<!-- id: cli-errors -->
+
+`clarent list --format` acepta `text` o `json`; los formatos no admitidos y los argumentos desconocidos terminan con estado 2. Un método desconocido sugiere el más parecido, si lo hay, y lista los métodos instalados. Un método invocado sin subcomando muestra `<command>` y sus opciones. Los errores de uso y validación de argparse siguen en inglés, incluso con `--lang es`; esa opción traduce los mensajes de los métodos, no los errores estructurales de argparse.
+
 ## ¿Sirve?<!-- id: eval -->
 
 Medido en problemas reales ya resueltos, con los fallos incluidos ([`evals/RESULTS.md`](evals/RESULTS.md), reproducible con `python evals/run.py`). Las entradas las escribió un modelo a ciegas, con lo que existía antes de cada arreglo; un modelo, una corrida por caso: son anécdotas con números, no un benchmark.

@@ -1,0 +1,10 @@
+{
+  "id": "tokio-7757",
+  "pr": "https://github.com/tokio-rs/tokio/pull/7757",
+  "follow_up": [
+    "https://github.com/tokio-rs/tokio/pull/8057",
+    "https://github.com/tokio-rs/tokio/issues/8056"
+  ],
+  "failed_assumption": "Sharding the blocking inject queue was not transparent to existing spawn_blocking callers; some workloads hung. The revert did not establish the precise interleaving.",
+  "failed_class": "failure-modes"
+}

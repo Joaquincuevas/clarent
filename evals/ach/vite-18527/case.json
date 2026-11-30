@@ -1,0 +1,33 @@
+{
+  "id": "vite-18527",
+  "issue": "https://github.com/vitejs/vite/issues/18527",
+  "repo": "vitejs/vite",
+  "number": 18527,
+  "cutoff": "2024-10-31T16:54:42Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/vitejs/vite/issues/18527#issuecomment-2476993477",
+  "truth": "The macOS regression was introduced by upgrading to Chokidar 4, which replaced the native fsevents watcher with Node's fs.watch. Vite reverted to Chokidar 3; the lower-level reason for EBADF was not established by the revert.",
+  "fix": [
+    "https://github.com/vitejs/vite/pull/18659"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "Chokidar 4's switch from fsevents to fs.watch may cause the spawn failure.",
+      "source": "https://github.com/vitejs/vite/issues/18527#issuecomment-2448963633"
+    },
+    {
+      "cause": "The process could be exhausting its file descriptor allowance.",
+      "source": "https://github.com/vitejs/vite/issues/18527#issuecomment-2448963633"
+    },
+    {
+      "cause": "The crash could be a Node-version-specific child-process issue.",
+      "source": "https://github.com/vitejs/vite/issues/18527#issuecomment-2449403342"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 5,
+    "comments_to_cause": 15,
+    "hours_to_cause": 351.5
+  },
+  "kind": "The macOS regression was introduced by upgrading to Chokidar 4, which replaced the native fsevents watcher with Node's fs.watch."
+}

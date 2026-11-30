@@ -10,6 +10,7 @@
     "redteam_cases": 5,
     "redteam_detected": 3,
     "redteam_in_top": 2,
+    "curated_without_inputs": 56,
     "spc_cases": 1,
     "spc_signal_at_change": 1,
     "kt_cases": 1,

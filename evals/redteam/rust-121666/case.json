@@ -1,0 +1,10 @@
+{
+  "id": "rust-121666",
+  "pr": "https://github.com/rust-lang/rust/pull/121666",
+  "follow_up": [
+    "https://github.com/rust-lang/rust/pull/123505",
+    "https://github.com/rust-lang/rust/issues/123495"
+  ],
+  "failed_assumption": "An OS thread name obtained for a foreign thread is not necessarily valid UTF-8.",
+  "failed_class": "dependency"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "scipy-21910",
+  "issue": "https://github.com/scipy/scipy/issues/21910",
+  "repo": "scipy/scipy",
+  "number": 21910,
+  "cutoff": "2024-12-19T03:50:14Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/scipy/scipy/issues/21910#issuecomment-2552716623",
+  "truth": "QHull's default tolerance was too low to assign some points near the dense boundary to a simplex. The fix allows callers to increase the simplex assignment tolerance.",
+  "fix": [
+    "https://github.com/scipy/scipy/pull/23737"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "The geometry may cause trouble during triangulation or the inside-simplex test.",
+      "source": "https://github.com/scipy/scipy/issues/21910#issuecomment-2486963044"
+    },
+    {
+      "cause": "The large input may cause integer overflow inside QHull.",
+      "source": "https://github.com/scipy/scipy/issues/21910#issuecomment-2488333503"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 17,
+    "comments_to_cause": 18,
+    "hours_to_cause": 731.3
+  },
+  "kind": "QHull's default tolerance was too low to assign some points near the dense boundary to a simplex."
+}

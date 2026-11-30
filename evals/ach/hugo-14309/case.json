@@ -1,0 +1,29 @@
+{
+  "id": "hugo-14309",
+  "issue": "https://github.com/gohugoio/hugo/issues/14309",
+  "repo": "gohugoio/hugo",
+  "number": 14309,
+  "cutoff": "2025-12-30T13:23:06Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/gohugoio/hugo/issues/14309#issuecomment-3699344617",
+  "truth": "The WebP encoder's new WebAssembly memory cap of 256 MiB was too low for the reported input; increasing it to 384 MiB let that input encode.",
+  "kind": "WebP encoding failure caused by a memory limit.",
+  "fix": [
+    "https://github.com/gohugoio/hugo/pull/14327"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "The specific source image may simply need resizing outside Hugo.",
+      "source": "https://github.com/gohugoio/hugo/issues/14309#issuecomment-3694032587"
+    },
+    {
+      "cause": "The failure did not look tied to a particular Hugo build in early retesting.",
+      "source": "https://github.com/gohugoio/hugo/issues/14309#issuecomment-3699272603"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 5,
+    "comments_to_cause": 6,
+    "hours_to_cause": 70.4
+  }
+}

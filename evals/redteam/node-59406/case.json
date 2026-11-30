@@ -1,0 +1,10 @@
+{
+  "id": "node-59406",
+  "pr": "https://github.com/nodejs/node/pull/59406",
+  "follow_up": [
+    "https://github.com/nodejs/node/pull/59743",
+    "https://github.com/nodejs/node/issues/59676"
+  ],
+  "failed_assumption": "The stream buffer-clearing optimization did not improve performance consistently; the follow-up benchmarks showed regressions in some cases and the measured gains were not statistically significant.",
+  "failed_class": "scale"
+}

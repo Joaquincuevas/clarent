@@ -1,0 +1,10 @@
+{
+  "id": "rust-151603",
+  "pr": "https://github.com/rust-lang/rust/pull/151603",
+  "follow_up": [
+    "https://github.com/rust-lang/rust/pull/152963",
+    "https://github.com/rust-lang/rust/issues/152961"
+  ],
+  "failed_assumption": "Stabilizing the inherent str::as_str method did not preserve the method resolution of existing user code.",
+  "failed_class": "key-assumptions"
+}

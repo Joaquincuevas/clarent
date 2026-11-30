@@ -1,0 +1,12 @@
+{
+  "id": "rust-149869",
+  "pr": "https://github.com/rust-lang/rust/pull/149869",
+  "follow_up": [
+    "https://github.com/rust-lang/rust/pull/156589",
+    "https://github.com/rust-lang/rust/issues/153850",
+    "https://github.com/rust-lang/rust/issues/154988",
+    "https://github.com/rust-lang/rust/issues/155902"
+  ],
+  "failed_assumption": "Changing dbg! expansion to avoid interleaved output did not preserve the temporary lifetimes of existing invocations; downstream code produced new borrow-checker errors.",
+  "failed_class": "key-assumptions"
+}

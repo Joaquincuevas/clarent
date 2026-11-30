@@ -1,0 +1,29 @@
+{
+  "id": "pytest-12112",
+  "issue": "https://github.com/pytest-dev/pytest/issues/12112",
+  "repo": "pytest-dev/pytest",
+  "number": 12112,
+  "cutoff": "2024-03-21T01:10:36Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/pytest-dev/pytest/issues/12112#issuecomment-2011006885",
+  "truth": "Pytest's namespace-package detection treated the nearest import root as the module path without checking whether that actually resolved to the tested file, leading to name collisions and failed imports in namespace layouts.",
+  "kind": "Namespace package resolution selects the wrong import path.",
+  "fix": [
+    "https://github.com/pytest-dev/pytest/pull/12169"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "The test environment PYTHONPATH may be incomplete.",
+      "source": "https://github.com/pytest-dev/pytest/issues/12112#issuecomment-1992749675"
+    },
+    {
+      "cause": "Two independently rooted tests are imported under the same namespace-qualified name.",
+      "source": "https://github.com/pytest-dev/pytest/issues/12112#issuecomment-1992789802"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 12,
+    "comments_to_cause": 13,
+    "hours_to_cause": 202.7
+  }
+}

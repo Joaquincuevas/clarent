@@ -1,0 +1,29 @@
+{
+  "id": "pytest-13885",
+  "issue": "https://github.com/pytest-dev/pytest/issues/13885",
+  "repo": "pytest-dev/pytest",
+  "number": 13885,
+  "cutoff": "2025-11-07T16:31:11Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/pytest-dev/pytest/issues/13885#issuecomment-3503537219",
+  "truth": "Pytest's unittest integration registers and runs class autouse fixtures even for classes marked skipped by unittest, instead of leaving the skipped class setup untouched.",
+  "kind": "Fixtures run for skipped unittest classes.",
+  "fix": [
+    "https://github.com/pytest-dev/pytest/pull/14210"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "The behavior could predate the upgrade rather than being a regression.",
+      "source": "https://github.com/pytest-dev/pytest/issues/13885#issuecomment-3503073975"
+    },
+    {
+      "cause": "Local pytest configuration may account for the conflicting results.",
+      "source": "https://github.com/pytest-dev/pytest/issues/13885#issuecomment-3503352556"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 6,
+    "comments_to_cause": 7,
+    "hours_to_cause": 1.8
+  }
+}

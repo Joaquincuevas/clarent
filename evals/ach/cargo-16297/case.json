@@ -1,0 +1,29 @@
+{
+  "id": "cargo-16297",
+  "issue": "https://github.com/rust-lang/cargo/issues/16297",
+  "repo": "rust-lang/cargo",
+  "number": 16297,
+  "cutoff": "2025-11-25T14:02:12Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/rust-lang/cargo/issues/16297#issuecomment-3581273800",
+  "truth": "Artifact-directory locking was skipped for check builds. Cargo nevertheless tried to uplift a built shared library to that directory during a workspace check, reaching a path that expected the directory to be locked. The first fix reverted the locking optimization.",
+  "fix": [
+    "https://github.com/rust-lang/cargo/pull/16299"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "The workspace's experimental Cranelift backend and per-package overrides may be responsible.",
+      "source": "https://github.com/rust-lang/cargo/issues/16297#issuecomment-3574990357"
+    },
+    {
+      "cause": "A unit may be treated as a build rather than a check and thus attempt to uplift an artifact.",
+      "source": "https://github.com/rust-lang/cargo/issues/16297#issuecomment-3575718038"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 4,
+    "comments_to_cause": 12,
+    "hours_to_cause": 26.7
+  },
+  "kind": "Artifact-directory locking was skipped for check builds."
+}

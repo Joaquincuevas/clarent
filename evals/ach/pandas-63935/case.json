@@ -1,0 +1,33 @@
+{
+  "id": "pandas-63935",
+  "issue": "https://github.com/pandas-dev/pandas/issues/63935",
+  "repo": "pandas-dev/pandas",
+  "number": 63935,
+  "cutoff": "2026-02-04T17:18:16Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/pandas-dev/pandas/issues/63935#issuecomment-3848723314",
+  "truth": "Converting a PyArrow-backed string Series marked the resulting NumPy array read-only even where the conversion had materialized a private copy; NumPy could then reuse the temporary array for permutation and attempt to write into a read-only buffer.",
+  "kind": "Private array conversion incorrectly marked read-only.",
+  "fix": [
+    "https://github.com/pandas-dev/pandas/pull/64035"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "NumPy permutation could be mishandling read-only inputs.",
+      "source": "https://github.com/pandas-dev/pandas/issues/63935#issuecomment-3817507163"
+    },
+    {
+      "cause": "NumPy may not support the new pandas string dtype.",
+      "source": "https://github.com/pandas-dev/pandas/issues/63935#issuecomment-3817532797"
+    },
+    {
+      "cause": "The Arrow-backed array conversion might be taking a no-copy path.",
+      "source": "https://github.com/pandas-dev/pandas/issues/63935#issuecomment-3819473783"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 7,
+    "comments_to_cause": 8,
+    "hours_to_cause": 149.3
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "numpy-30162",
+  "issue": "https://github.com/numpy/numpy/issues/30162",
+  "repo": "numpy/numpy",
+  "number": 30162,
+  "cutoff": "2025-11-18T15:56:59Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/numpy/numpy/issues/30162#issuecomment-3548350103",
+  "truth": "Accelerate can leave misleading floating-point exception flags after BLAS calls even on non-SME Macs. NumPy's import-time detection could miss the intermittent behavior, so the fix disabled those checks whenever NumPy was built against Accelerate.",
+  "fix": [
+    "https://github.com/numpy/numpy/pull/30255"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "Intermittent failures may be caused by a race.",
+      "source": "https://github.com/numpy/numpy/issues/30162#issuecomment-3496170375"
+    },
+    {
+      "cause": "An unhandled floating-point exception from Accelerate might be related to the M4 SME-specific path.",
+      "source": "https://github.com/numpy/numpy/issues/30162#issuecomment-3507573201"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 7,
+    "comments_to_cause": 8,
+    "hours_to_cause": 294.5
+  },
+  "kind": "Accelerate can leave misleading floating-point exception flags after BLAS calls even on non-SME Macs."
+}

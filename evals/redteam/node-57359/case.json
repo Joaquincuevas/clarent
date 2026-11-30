@@ -1,0 +1,9 @@
+{
+  "id": "node-57359",
+  "pr": "https://github.com/nodejs/node/pull/57359",
+  "follow_up": [
+    "https://github.com/nodejs/node/pull/58202"
+  ],
+  "failed_assumption": "Changing the default TypeScript test glob did not preserve test discovery for ordinary TypeScript test filenames.",
+  "failed_class": "key-assumptions"
+}

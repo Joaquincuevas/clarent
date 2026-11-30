@@ -1,0 +1,33 @@
+{
+  "id": "sphinx-13007",
+  "issue": "https://github.com/sphinx-doc/sphinx/issues/13007",
+  "repo": "sphinx-doc/sphinx",
+  "number": 13007,
+  "cutoff": "2024-10-11T17:49:54Z",
+  "cutoff_rule": "context.md holds the issue and every comment created strictly before this timestamp",
+  "cause_comment": "https://github.com/sphinx-doc/sphinx/issues/13007#issuecomment-2407885521",
+  "truth": "The fallback macro for title-bar icons when both Font Awesome packages are absent had not been updated for the 8.1.0 admonition renderer, so the generated PDF build failed in that configuration.",
+  "fix": [
+    "https://github.com/sphinx-doc/sphinx/pull/13009"
+  ],
+  "hypotheses_discussed": [
+    {
+      "cause": "Sphinx 8.1.0 may have added an indirect LaTeX dependency absent from CI.",
+      "source": "https://github.com/sphinx-doc/sphinx/issues/13007#issuecomment-2407778123"
+    },
+    {
+      "cause": "The new admonition icon spacing code may be producing the LaTeX failure.",
+      "source": "https://github.com/sphinx-doc/sphinx/issues/13007#issuecomment-2407854670"
+    },
+    {
+      "cause": "An unexpected icon name expansion might break the title macro.",
+      "source": "https://github.com/sphinx-doc/sphinx/issues/13007#issuecomment-2407864811"
+    }
+  ],
+  "thread": {
+    "comments_before_cutoff": 10,
+    "comments_to_cause": 13,
+    "hours_to_cause": 6.1
+  },
+  "kind": "The fallback macro for title-bar icons when both Font Awesome packages are absent had not been updated for the 8.1.0 admonition renderer, so the generated PDF build failed in that configuration."
+}

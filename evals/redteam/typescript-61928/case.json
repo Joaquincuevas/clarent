@@ -1,0 +1,10 @@
+{
+  "id": "typescript-61928",
+  "pr": "https://github.com/microsoft/TypeScript/pull/61928",
+  "follow_up": [
+    "https://github.com/microsoft/TypeScript/pull/62423",
+    "https://github.com/microsoft/TypeScript/issues/62188"
+  ],
+  "failed_assumption": "Using the JSX language variant when scanning children changed the tokenization of JSX closing tags from three tokens to two. Downstream ESLint tooling depended on the old token stream and hit a maximum call-stack error.",
+  "failed_class": "failure-modes"
+}

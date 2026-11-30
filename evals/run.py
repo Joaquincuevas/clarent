@@ -17,6 +17,7 @@ assumption that really failed ("truth_attacks", empty if none does).
 from __future__ import annotations
 
 import json
+import math
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -231,6 +232,41 @@ def _curated_without_inputs() -> int:
                if (d / "case.json").is_file() and not (d / f).is_file())
 
 
+def wilson(k: int, n: int, z: float = 1.959964) -> list[float] | None:
+    """Wilson score interval for k successes in n trials (95% by default); None when n == 0."""
+    if n == 0:
+        return None
+    phat = k / n
+    den = 1 + z * z / n
+    centre = (phat + z * z / (2 * n)) / den
+    half = z * math.sqrt(phat * (1 - phat) / n + z * z / (4 * n * n)) / den
+    return [round(max(0.0, centre - half), 3), round(min(1.0, centre + half), 3)]
+
+
+def _new_ids() -> set[str]:
+    """Cases of the 56-case extension (their truth was frozen in evals/truth-56.json)."""
+    path = HERE / "truth-56.json"
+    if not path.is_file():
+        return set()
+    t = _load(path)
+    return {c["id"] for c in t.get("ach", []) + t.get("redteam", [])}
+
+
+def _rates(ach: list[dict], rt: list[dict]) -> dict:
+    def r(k, n):
+        return {"k": k, "n": n, "rate": round(k / n, 3) if n else None, "wilson95": wilson(k, n)}
+    na, nr = len(ach), len(rt)
+    return {
+        "ach_truth_in_set": r(sum(c["truth_in_set"] for c in ach), na),
+        "ach_truth_leader": r(sum(c["truth_leader"] for c in ach), na),
+        "ach_truth_alive": r(sum(c["truth_alive"] for c in ach), na),
+        "ach_top_test_points_to_truth": r(sum(bool(c["top_test_points_to_truth"]) for c in ach), na),
+        "ach_simulated_reached": r(sum(c["simulated_steps"] is not None for c in ach), na),
+        "redteam_detected": r(sum(c["detected"] for c in rt), nr),
+        "redteam_in_top": r(sum(c["in_top"] for c in rt), nr),
+    }
+
+
 def collect() -> dict:
     ach = [ach_case(d) for d in _cases("ach")]
     rt = [rt_case(d) for d in _cases("redteam")]
@@ -251,6 +287,12 @@ def collect() -> dict:
         "redteam_detected": sum(r["detected"] for r in rt),
         "redteam_in_top": sum(r["in_top"] for r in rt),
         "curated_without_inputs": _curated_without_inputs(),
+    }
+    new_ids = _new_ids()
+    summary["groups"] = {
+        "first": _rates([c for c in ach if c["id"] not in new_ids], [c for c in rt if c["id"] not in new_ids]),
+        "new": _rates([c for c in ach if c["id"] in new_ids], [c for c in rt if c["id"] in new_ids]),
+        "all": _rates(ach, rt),
     }
     summary["spc_cases"] = len(spc)
     summary["spc_signal_at_change"] = sum(r["signal_at_change"] for r in spc)
@@ -293,6 +335,12 @@ def table(res: dict) -> str:
                    f"{', '.join(r['dims_flagged']) or '-'} | {len(r['window'])} / {r['changes_given']} | "
                    f"{y(r['truth_in_window'])} | {y(r['not_specific_ok'])} |")
     s = res["summary"]
+    groups = res["summary"].get("groups", {})
+    if groups:
+        out += ["", "| metric | first | new | all |", "|---|---|---|---|"]
+        fmt = lambda x: "—" if not x["n"] else f"{x['k']}/{x['n']} ({x['wilson95'][0]:.2f}–{x['wilson95'][1]:.2f})"  # noqa: E731
+        for m in groups["all"]:
+            out.append(f"| {m} | {fmt(groups['first'][m])} | {fmt(groups['new'][m])} | {fmt(groups['all'][m])} |")
     if res["summary"].get("curated_without_inputs"):
         out += ["", f"{res['summary']['curated_without_inputs']} curated cases without generated inputs (not scored yet)"]
     out += ["", "summary: " + ", ".join(f"{k}={v}" for k, v in s.items())]

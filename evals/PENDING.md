@@ -1,37 +1,22 @@
 # Pending evaluation work
 
-The frozen corpus is complete: 50 ACH cases and 21 red-team cases. The original 10 ACH and 5 red-team outputs are already present. The 40 new ACH and 16 new red-team cases have not been generated or scored.
+The frozen corpus is complete: 50 ACH cases and 21 red-team cases. The original 10 ACH and 5 red-team cases have
+their blind inputs and truth mappings. The 40 new ACH and 16 new red-team cases are curated but not yet generated
+or scored (`python evals/run.py` reports them as "curated cases without generated inputs").
 
-## 1. Generate blind outputs when API credit is available
+Protocol for the 56 new cases (agreed 2026-11-30), in this order:
 
-From the repository root, with Python 3.11+, Claude Code on `PATH`, and `ANTHROPIC_API_KEY` already set, run in Bash. The generator uses `claude-sonnet-5-5`. Explicit case IDs preserve the existing outputs and allow resuming.
-
-```bash
-: "${ANTHROPIC_API_KEY:?ANTHROPIC_API_KEY must be set}"
-for suite in ach redteam; do
-  output=analysis.json
-  [[ "$suite" == redteam ]] && output=findings.json
-  cases=()
-  for d in "evals/$suite"/*/; do
-    [[ -f "${d}case.json" && ! -f "${d}${output}" ]] && cases+=("$(basename "$d")")
-  done
-  if (("${#cases[@]}")); then
-    python evals/generate.py "$suite" "${cases[@]}" || break
-  fi
-done
-```
-
-| Suite | Planned Claude calls | Est. input tokens | Est. output tokens |
-|---|---:|---:|---:|
-| ACH | 40 | 120,176 | 79,662 |
-| Red team | 16 | 74,306 | 32,346 |
-| **Total** | **56** | **194,482** | **112,008** |
-
-The generator invokes `claude -p` once per pending case (56 invocations before any smoke test or retries). Input estimates use the generator's actual prompts built offline, at roughly four characters per token. Output estimates use the mean character count of the saved baseline `analysis.json` or `findings.json` files per suite, scaled to the pending cases at the same rate. These estimates do not include CLI or system-prompt overhead.
-
-## 2. Map, score, and report
-
-- Map the generated hypotheses and findings to the frozen ground truth without editing the blind outputs, then run `python evals/run.py`.
-- Update `RESULTS.md` with the existing metrics, confidence intervals, failures, and comparison with the original 10 ACH and 5 red-team cases.
-- Report any engine bugs separately without changing the engine.
-- Run `python evals/run.py --check` against the expanded results.
+1. **Truth first, frozen.** An independent agent that never sees `analysis.json` or `findings.json` writes, for
+   each case, the real cause and a list of phrases that identify it, only from the fix and the cause comment (ACH)
+   or the PR and its follow-ups (red team). The file is committed before any input is generated or scored.
+2. **Blind inputs.** `python evals/generate.py ach` and `python evals/generate.py redteam` (`claude -p` with the
+   Claude Code login; a claude.ai subscription works, no `ANTHROPIC_API_KEY` is needed). Same model
+   (`claude-sonnet-5-5`) and same prompt template as the first 15 cases: `generation.json` records
+   `template_sha256`, and the first 15 prompts were re-hashed and matched. Existing outputs are never overwritten;
+   rerunning resumes.
+3. **Matching by another agent**, using only the frozen truth file: which hypotheses or attacks match the real
+   cause, with a reason per case. The author does not decide matches.
+4. **Human review** of a random sample of 12 cases (fixed seed) of the truth and the matching. Disagreements are
+   documented, not silently corrected.
+5. `run.py` reports Wilson 95% intervals; `RESULTS.md` shows the first 10 (15), the new 40 (16) and all combined,
+   failures included. Engine bugs are reported as issues, not fixed in the eval branch.

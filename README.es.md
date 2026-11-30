@@ -13,6 +13,10 @@
 
 **Métodos clásicos de decisión, optimización e ingeniería, como herramientas que calculan, no prompts que suenan inteligentes.**
 
+### ▶ [Pruébalo en tu navegador](https://joaquincuevas.github.io/clarent/playground/)<!-- id: try-it -->
+
+ACH, TRIZ y red team corren con los motores reales de Python dentro de la pestaña de tu navegador (Pyodide): vienen cargados diez bugs reales del eval, no se instala nada y no se sube nada.
+
 ## ¿Qué es Clarent?<!-- id: what-is -->
 
 Las personas y los agentes de IA tienden a anclarse en la primera hipótesis plausible. Existen métodos probados (CIA, ejército, Toyota, NASA, TRIZ soviético), pero viven en manuales.

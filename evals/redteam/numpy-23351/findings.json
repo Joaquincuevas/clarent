@@ -1,0 +1,149 @@
+{
+  "schema": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "float16 results from the new SVML FP16 path stay close enough to the old FP32-based results that the 1 ULP contract still holds.",
+      "quote": "maxulp=1, dtype=np.float16)",
+      "status": "contradicted",
+      "check": "Run the old test_validate_fp16_transcendentals on an AVX512-FP16 machine with the new build and list the ufuncs that exceed 1 ULP.",
+      "evidence": [
+        {
+          "ref": "change.diff:139",
+          "observation": "The old 1 ULP test is skipped on FP16 hardware with the reason 'SVML FP16 have slightly higher ULP errors'."
+        },
+        {
+          "ref": "change.diff:152",
+          "observation": "The new table allows arccos 2.54 and arcsin 3.06 ULP, and tanh 3.00 at line 171, so the 1 ULP bound no longer holds."
+        }
+      ]
+    },
+    {
+      "id": "A2",
+      "text": "Every function in the SVML foreach list has an h_la object in the bumped submodule, so appending 'h_la' to the suffix list links cleanly.",
+      "quote": "svml_file_suffix += ['h_la']",
+      "status": "unverified",
+      "check": "In the submodule at 32bf2a98, run: ls linux/avx512/svml_z0_*_h_la.s and compare against the foreach list, including pow."
+    },
+    {
+      "id": "A3",
+      "text": "The __svml_*s32 entry points handle any len, including tails that are not a multiple of 32 half-precision lanes.",
+      "quote": "__svml_@intrin@s32(src, dst, len);",
+      "status": "unverified",
+      "check": "Call each ufunc on float16 arrays of length 1, 31, 33 and 65 with a canary after the output buffer, and compare against the FP32 path."
+    },
+    {
+      "id": "A4",
+      "text": "The benchmark regressions on float32/float64 ufuncs are noise or unrelated to this patch.",
+      "quote": "I am not sure why it shows regression on some of the other ufuncs which are unrelated to this patch.",
+      "status": "unverified",
+      "check": "Re-run asv for the f and d rows (log2, expm1, cosh, tanh) on main versus the branch, several repetitions, pinned CPU, and also with the avx512_spr dispatch target disabled."
+    },
+    {
+      "id": "A5",
+      "text": "The build only enables SPR dispatch when the toolchain supports it, and gcc >= 12 is the only requirement.",
+      "quote": "Requires gcc >= 12.x for build.",
+      "status": "unverified",
+      "check": "Build with gcc 11, clang and MSVC, and with -Dcpu-dispatch including and excluding AVX512_SPR, and check the build and import succeed."
+    },
+    {
+      "id": "A6",
+      "text": "Testing on 65536 contiguous float16 values is enough to validate the new path.",
+      "quote": "arr = np.arange(65536, dtype=np.int16)",
+      "status": "unverified",
+      "check": "Run the same comparison on arrays of odd length, with offset views, and in-place, with strides other than 1."
+    }
+  ],
+  "attacks": [
+    {
+      "class": "key-assumptions",
+      "assumption": "A1",
+      "quote": "ulp = np.ceil(max_ulp_err[func])",
+      "attack": "The measured maxima are rounded up before they are used as the bound (arcsin 3.06 becomes 4, expm1 0.53 becomes 1, tanh 3.00 stays 3). The reference is the FP32 path rather than a correctly rounded result. A regression of about 1 ULP in any function passes silently, and the 1 ULP guarantee on SPR hardware is replaced by one that CI cannot defend.",
+      "check": "Compute true correctly rounded float16 references (for example with mpmath) for all 65536 inputs and compare the actual ULP error of each function with the unrounded table and with the ceil'd bound.",
+      "impact": 3,
+      "plausibility": 4
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A2",
+      "quote": "'pow', 'sin', 'sinh', 'tan',",
+      "attack": "The h_la suffix is appended for every function in the foreach list, but the header only declares 20 half-precision entry points and none for pow. If the submodule has no svml_z0_pow_h_la.s (or any other of the listed files), the build fails on SPR-capable toolchains. If it does exist, an unused object is linked.",
+      "check": "List the *_h_la.s files in the submodule at the new commit and diff them against the foreach list in meson.build.",
+      "impact": 4,
+      "plausibility": 3
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A3",
+      "quote": "extern void __svml_atan2s32(const npy_half*, npy_half*, npy_intp);",
+      "attack": "atan2 is a binary function but is declared with a unary signature (one input, one output, len). Any later caller, or a ufunc list that gains arctan2, would read an undefined second argument and silently produce wrong results or crash. The declaration is evidence that the signatures were not checked against the SVML ABI.",
+      "check": "Compare each declaration with the SVML symbol's real prototype (disassembly or the Intel header) and grep for any call of __svml_atan2s32.",
+      "impact": 3,
+      "plausibility": 2
+    },
+    {
+      "class": "abuse",
+      "assumption": "A1",
+      "quote": "assert_array_max_ulp(np.tanh(in_arr), out_arr, 3)",
+      "attack": "The special-value test for tanh (NaN, inf, signed values) goes from exact equality to a 3 ULP tolerance for every dtype in ['e', 'f', 'd'], not just float16. Wrong results for float32 or float64 inputs such as inf, -inf or a sign-of-NaN change would now pass. Specially crafted inputs can hit a weaker contract than before on all platforms.",
+      "check": "Restore assert_equal for 'f' and 'd' (and for the inf cases in 'e'), and run on non-SPR and SPR machines.",
+      "impact": 3,
+      "plausibility": 4
+    },
+    {
+      "class": "scale",
+      "assumption": "A6",
+      "quote": "arr = np.arange(65536, dtype=np.int16)",
+      "attack": "The accuracy test uses a single contiguous length that is a multiple of 32. Tail handling in the assembly routines (lengths not divisible by the vector width, 1-element arrays, large arrays) and unaligned views are never exercised, so an out-of-bounds read or write in the masked tail would not be caught. The benchmarks only cover stride 1 at one size as well.",
+      "check": "Fuzz lengths 0..130 and a few huge sizes, with offset views, comparing against the FP32 path under valgrind or ASan.",
+      "impact": 4,
+      "plausibility": 2
+    },
+    {
+      "class": "scale",
+      "assumption": "A4",
+      "quote": "I am not sure why it shows regression on some of the other ufuncs which are unrelated to this patch.",
+      "attack": "The same dispatch file also builds the float and double loops, and a new avx512_spr target recompiles it. The author's own table shows float32/float64 slowdowns for log2 (1.89x), expm1 (1.33x) and cosh and tanh on 'd'. Every user on SPR hardware would pay this on the most common dtypes, in exchange for a float16 speedup, and the cause is unexplained.",
+      "check": "Benchmark f and d ufuncs with and without avx512_spr in the dispatch target list, with repeated runs, and inspect the generated code for these loops.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "dependency",
+      "assumption": "A2",
+      "quote": "Subproject commit 32bf2a98420762a63ab418aaa0a7d6e17eb9627a",
+      "attack": "The change pulls in a new revision of the SVML submodule containing precompiled assembly. It is not reviewable in this PR, and the PR does not say what else changed between 1b21e453 and 32bf2a98. Other functions, including the float32 and float64 ones, could change in accuracy or behavior as a side effect of the bump.",
+      "check": "git diff 1b21e453..32bf2a98 in the submodule, check which .s files changed beyond the added h_la files, and run the full accuracy suite on a non-SPR AVX512 machine.",
+      "impact": 4,
+      "plausibility": 3
+    },
+    {
+      "class": "dependency",
+      "assumption": "A5",
+      "quote": "Requires gcc >= 12.x for build.",
+      "attack": "The requirement is stated for gcc only. Behavior with clang, MSVC, or older gcc is not described, and the meson check relies on CPU_DISPATCH_NAMES containing AVX512_SPR to decide whether to link the h_la objects. A mismatch between what the compiler supports and what meson thinks (for example a user override of cpu-dispatch) yields undefined symbols at link time or at import.",
+      "check": "Build wheels in a matrix of gcc 11, gcc 12, clang, and -Dcpu-dispatch overrides, and import numpy in each.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "reversibility",
+      "assumption": "A5",
+      "quote": "svml_file_suffix += ['h_la']",
+      "attack": "Once released, the SPR path is a build-time and dispatch-time default with no dedicated runtime switch described. float16 results change by up to 3 ULP on SPR machines only, so outputs differ between hardware. Anyone who depends on bit-reproducibility has no way back except disabling CPU features globally or waiting for a new release, and the submodule bump has to be reverted together.",
+      "check": "Confirm whether NPY_DISABLE_CPU_FEATURES=AVX512_SPR restores the old float16 results exactly, and whether the change can be reverted without reverting the submodule.",
+      "impact": 3,
+      "plausibility": 3
+    }
+  ],
+  "skipped_classes": []
+}

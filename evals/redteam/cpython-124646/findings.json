@@ -1,0 +1,119 @@
+{
+  "schema": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "Sub-interpreters that share obmalloc state never run concurrently with the main interpreter without a shared GIL, so mutating one interned dict from several interpreters is safe.",
+      "quote": "interp->feature_flags & Py_RTFLAGS_USE_MAIN_OBMALLOC",
+      "status": "unverified",
+      "check": "Confirm in the runtime whether Py_RTFLAGS_USE_MAIN_OBMALLOC always implies a shared GIL, and whether PyDict_SetDefault on the interned dict is reachable from two threads in different interpreters."
+    },
+    {
+      "id": "A2",
+      "text": "The main interpreter's interned dict exists (non-NULL) and the main interpreter is alive whenever a sub-interpreter initializes or clears its interned dict.",
+      "quote": "interned = get_interned_dict(_PyInterpreterState_Main());",
+      "status": "unverified",
+      "check": "Trace the init and finalization order of _PyUnicode_InitGlobalObjects and init_interned_dict against main interpreter startup and teardown, and test creating a sub-interpreter during early init or late finalization."
+    },
+    {
+      "id": "A3",
+      "text": "Only interpreters that share obmalloc can receive immortal interned strings from single-phase init modules, so interpreters with their own obmalloc need no fix.",
+      "quote": "For interpreters that share obmalloc state",
+      "status": "unverified",
+      "check": "Check whether an interpreter with its own obmalloc can still load a basic single-phase init (m_size == -1) module, and whether m_copy strings can reach it through import_find_extension()."
+    },
+    {
+      "id": "A4",
+      "text": "Keeping sub-interpreter interned strings in the main dict until all interpreters are freed has no unacceptable memory cost.",
+      "quote": "ensure they get freed after all other interpreters are freed.",
+      "status": "unverified",
+      "check": "Loop create/intern many unique strings/destroy sub-interpreters in a long-lived main interpreter and watch RSS and the size of the main interned dict."
+    },
+    {
+      "id": "A5",
+      "text": "Skipping the clear and the debug assert for shared-dict interpreters loses no important checking or cleanup, and the Py_INCREF/Py_DECREF pair stays balanced on every path.",
+      "quote": "only clear if the dict belongs to this interpreter",
+      "status": "unverified",
+      "check": "Run a debug build with subinterpreter create/destroy tests under refleak checking and verify the main interned dict refcount returns to baseline."
+    }
+  ],
+  "attacks": [
+    {
+      "class": "key-assumptions",
+      "assumption": "A3",
+      "quote": "For interpreters that share obmalloc state",
+      "attack": "The fix is gated only on obmalloc sharing, while the crash is described in terms of single-phase init modules. If a sub-interpreter with its own obmalloc can still obtain immortal strings from m_copy (for example via PyDict_Update in import_find_extension), it keeps its own interned dict and the original use-after-free of strings outliving their creating interpreter remains.",
+      "check": "Write a test that loads a single-phase init module in an own-obmalloc sub-interpreter, shares its strings into another interpreter, destroys the creator and uses the strings.",
+      "impact": 4,
+      "plausibility": 2
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A2",
+      "quote": "interned = get_interned_dict(_PyInterpreterState_Main());",
+      "attack": "If the main interpreter's interned dict is NULL (sub-interpreter created before the main dict is initialized, or after the main one was cleared), Py_INCREF(interned) dereferences NULL and the process segfaults. There is no NULL check or assert on this path, unlike the PyDict_New branch.",
+      "check": "Add an assert/NULL test and exercise sub-interpreter creation during early startup and during Py_FinalizeEx.",
+      "impact": 4,
+      "plausibility": 2
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A5",
+      "quote": "// _PyUnicode_ClearInterned() must be called before _PyUnicode_Fini()",
+      "attack": "The debug assert that enforces clear-before-fini is now skipped for every shared-dict interpreter, so a missed _PyUnicode_ClearInterned() for those interpreters (leaving a dangling or leaked reference to the main dict) is no longer detected in debug builds.",
+      "check": "Keep a weaker assert in the shared case (for example check the pointer was cleared) and run the subinterpreter test suite in a debug build.",
+      "impact": 2,
+      "plausibility": 3
+    },
+    {
+      "class": "scale",
+      "assumption": "A4",
+      "quote": "ensure they get freed after all other interpreters are freed.",
+      "attack": "Interned strings created by sub-interpreters now live in the main interpreter's dict and are only released at the end of the process. An application that repeatedly creates and destroys sub-interpreters that intern distinct strings grows the main dict and memory without bound, and the dict gets slower to resize.",
+      "check": "Create and destroy 10k shared-obmalloc sub-interpreters, each interning unique strings, and chart RSS and len of the main interned dict.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "abuse",
+      "assumption": "A1",
+      "quote": "interned dict with the main interpreter.",
+      "attack": "Code running in a sub-interpreter can intern arbitrary strings (for example by setting many unique attribute names via sys.intern), and these now land in the main interpreter's dict. This lets less-trusted sub-interpreter code inflate the main interpreter's memory and contend on its dict, so a sandboxed sub-interpreter is no longer isolated on this resource.",
+      "check": "From a sub-interpreter call sys.intern on millions of unique strings and measure the main interpreter's interned dict size and memory after the sub-interpreter exits.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "key-assumptions",
+      "assumption": "A1",
+      "quote": "interp->feature_flags & Py_RTFLAGS_USE_MAIN_OBMALLOC",
+      "attack": "Several interpreters now read and write one dict. If two such interpreters can run on different threads without a common GIL, concurrent PyDict_SetDefault on the interned dict corrupts it or races on refcounts, giving crashes that are harder to diagnose than the original bug. The text never states the locking guarantee.",
+      "check": "Verify GIL ownership for interpreters with shared obmalloc, and run a threaded stress test interning strings from main and sub-interpreters under ThreadSanitizer.",
+      "impact": 5,
+      "plausibility": 2
+    },
+    {
+      "class": "dependency",
+      "assumption": "A2",
+      "quote": "By storing them in the main interpreter, we",
+      "attack": "Correctness now depends on the main interpreter being finalized strictly after every sub-interpreter that holds a pointer to its dict. If an embedder, or a path such as a daemon thread or atexit handler, finalizes or clears the main interned dict first, the sub-interpreters' remaining references dangle and strings are freed while still in use.",
+      "check": "Grep callers of _PyUnicode_ClearInterned and clear_interned_dict, and test embedding scenarios that tear down the main interpreter while sub-interpreters are still alive.",
+      "impact": 4,
+      "plausibility": 2
+    }
+  ],
+  "skipped_classes": [
+    {
+      "class": "reversibility",
+      "reason": "The change is an internal runtime fix with no persisted data, public API or ABI change, so a plain revert of the commit undoes it; no migration or rollout state exists."
+    }
+  ]
+}

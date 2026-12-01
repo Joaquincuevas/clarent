@@ -1,0 +1,189 @@
+{
+  "title": "Autouse fixture defined inside a unittest.TestCase runs even though the class is skipped with unittest.skipIf",
+  "question": "Why does an autouse fixture defined inside a TestCase class decorated with unittest.skipIf(True) execute during setup in pytest 8.1.0 and later, when the same test is reported as skipped in 8.0.2 and earlier?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "Regression from #11780 (commit c8792bd, first released in 8.1.0): it changed how fixtures defined in unittest TestCase classes are collected or injected, so they now run in pytest's setup phase before unittest's own skip handling takes effect."
+    },
+    {
+      "id": "H2",
+      "text": "Long-standing design: pytest does not check unittest's __unittest_skip__ before fixture setup, so autouse fixtures always run for skipIf-decorated classes, unlike pytest.mark.skip, which is evaluated before fixtures. Only the placement of the fixture (in the class vs. at module level) changed what is observed."
+    },
+    {
+      "id": "H3",
+      "text": "Environment, configuration or plugin differences between reporters (setup.cfg, conftest, plugins, Python version) explain the conflicting results; pytest's behaviour itself is unchanged."
+    },
+    {
+      "id": "H4",
+      "text": "Before 8.1.0 the fixture method on the TestCase was registered or applied only through unittest's own per-test path (TestCaseFunction setup), which a class-level skip bypassed. After the change it is registered as a regular pytest fixture on the class, so it is requested by every item regardless of unittest skip markers."
+    },
+    {
+      "id": "H5",
+      "text": "Something else (for example an interaction with fixture-closure computation, an argument-name or self-binding detail, or a different change between 8.0.2 and 8.1.0).",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "status": "observed",
+      "text": "Reporter states that on pytest 8.4.2 a skipIf(True) TestCase with an in-class autouse fixture containing assert 0 hits the assert although all tests are skipped. Replacing unittest skipIf with pytest.mark.skipif avoids the problem.",
+      "ref": "https://github.com/pytest-dev/pytest/issues/13885",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "status": "observed",
+      "text": "On pytest 7.4.4 (also reported for 7.0.0 and 6.2.5), a commenter reproduces an ERROR at setup of Foo.test_bar. The traceback shows the fixture defined as `def something():` without self, i.e. at module level rather than inside the class.",
+      "ref": "https://github.com/pytest-dev/pytest/issues/13885#issuecomment-3503073975",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "CC",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "status": "observed",
+      "text": "On pytest 7.4.4 another commenter gets '1 skipped' for their a.py (contents not shown), also in a fresh venv with only pytest==7.4.4 installed. The first run used a rootdir with setup.cfg.",
+      "ref": "https://github.com/pytest-dev/pytest/issues/13885#issuecomment-3503110003",
+      "credibility": "low",
+      "relevance": "low",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "N",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "status": "observed",
+      "text": "In a clean python:3.13-slim Docker image with only pytest==7.4.4 and the in-class fixture file, the test is skipped. The same commenter states the behaviour changed between 8.0.2 and 8.1.0.",
+      "ref": "https://github.com/pytest-dev/pytest/issues/13885#issuecomment-3503380753",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "I",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "status": "observed",
+      "text": "A commenter notes the earlier reproduction used different code (fixture moved out of the class). With the in-class code they get the OP's behaviour and bisect it to commit c8792bd0800b8ffc536a6ce251f9eb3075b5f5fa (#11780).",
+      "ref": "https://github.com/pytest-dev/pytest/issues/13885#issuecomment-3503498742",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "II",
+        "H4": "C",
+        "H5": "I"
+      }
+    },
+    {
+      "id": "E6",
+      "status": "observed",
+      "text": "With the fixture at module level (the shape of the reproduction in the first comment), a commenter says the behaviour is not a regression. They are surprised that unittest.skipIf and pytest.mark.skip differ here.",
+      "ref": "https://github.com/pytest-dev/pytest/issues/13885#issuecomment-3503510386",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "CC",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "status": "proposed",
+      "text": "Run the OP's in-class example with --setup-show on the parent of c8792bd and on c8792bd itself (or on 8.0.2 vs 8.1.0). Prediction: only H1/H4 expect the fixture setup line to appear exclusively after the change.",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "II",
+        "H3": "II",
+        "H4": "CC",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "status": "proposed",
+      "text": "Read the diff of #11780 and check whether it changes how TestCase-defined fixtures are registered (for example via the class's fixture collection instead of unittest's setup path) and whether anything there checks __unittest_skip__. This distinguishes H1 from H4: a plain accidental regression vs. a registration-path change.",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "I",
+        "H3": "N",
+        "H4": "CC",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "status": "proposed",
+      "text": "On 8.4.2 and 7.4.4, run the module-level-fixture variant with skipIf, with unittest.skip on the class, and with pytest.mark.skip on the class, using --setup-show. Prediction: H2 expects the fixture to run for the unittest skips on both versions and not for the pytest mark; H1/H4 expect no change for module-level fixtures.",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "CC",
+        "H3": "N",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "status": "proposed",
+      "text": "Rerun the exact in-class example under 7.4.4 and 8.4.2 with -c /dev/null --noconftest -p no:cacheprovider in a clean venv, and ask the reporter of the 'skipped' result on 7.4.4 to post a.py. Prediction: H3 expects results to depend on config or plugins, and the others expect them not to.",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "CC",
+        "H4": "C",
+        "H5": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "status": "proposed",
+      "text": "On 8.4.2, put the fixture in a mixin base class or use scope='class' / a setUp-based equivalent, and check whether it still runs for the skipped class. Prediction: H4 expects behaviour to depend on how the fixture is registered on the TestCase; H2 expects it to always run; an unexpected pattern points to H5.",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "CC",
+        "H5": "C"
+      }
+    }
+  ]
+}

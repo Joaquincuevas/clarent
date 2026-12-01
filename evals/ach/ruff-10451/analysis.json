@@ -1,0 +1,274 @@
+{
+  "title": "ruff F821 false positive on forward references in class bodies (0.3.3+), issue #10451",
+  "question": "Why does ruff 0.3.3 report F821 (undefined name) for names used in annotations that are defined later, when `from __future__ import annotations` is active and the class inherits from certain bases such as DeclarativeBase or pydantic BaseModel?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "Regression in 0.3.3 (possibly related to #10340) in how ruff resolves deferred or forward-reference annotations in class scope. The base class is incidental."
+    },
+    {
+      "id": "H2",
+      "text": "The bug depends on the base class. Ruff treats annotations in classes with certain bases (e.g. pydantic BaseModel, sqlalchemy DeclarativeBase) as runtime-evaluated, so they are not deferred and later-defined names are reported as undefined."
+    },
+    {
+      "id": "H3",
+      "text": "Stale or incompatible ruff cache on the reporters' machines produces the false positives."
+    },
+    {
+      "id": "H4",
+      "text": "Project or user configuration (pyproject/ruff.toml settings, e.g. runtime-evaluated base classes) that the playground does not apply is what triggers the diagnostic."
+    },
+    {
+      "id": "H5",
+      "text": "The behavior depends on the environment, i.e. on the third-party package (sqlalchemy/pydantic) being installed and resolvable, not only on the source text."
+    },
+    {
+      "id": "H6",
+      "text": "The bug is specific to `X | None` union annotations on class-body variables under `from __future__ import annotations`."
+    },
+    {
+      "id": "H7",
+      "text": "Something else not covered by H1-H6.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "Reporter says F821 on `Bar` appears since 0.3.3 for annotations `Mapped[list[Bar]] | None` and `list[Bar] | None` in a class inheriting DeclarativeBase, with `from __future__ import annotations`, where `Bar` is defined later.",
+      "ref": "https://github.com/astral-sh/ruff/issues/10451",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "text": "Reporter says the error only triggers when inheriting from DeclarativeBase; without this inheritance, or with another base class, there is no error.",
+      "ref": "https://github.com/astral-sh/ruff/issues/10451",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "I",
+        "H2": "CC",
+        "H3": "I",
+        "H4": "N",
+        "H5": "C",
+        "H6": "I",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "text": "A commenter cannot reproduce the error locally or in the Ruff playground with the snippet.",
+      "ref": "https://github.com/astral-sh/ruff/issues/10451#issuecomment-2004384621",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "I",
+        "H2": "N",
+        "H3": "C",
+        "H4": "C",
+        "H5": "C",
+        "H6": "I",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "text": "Reporter says they reproduce it locally only with the real sqlalchemy.orm.DeclarativeBase; other base classes are fine.",
+      "ref": "https://github.com/astral-sh/ruff/issues/10451#issuecomment-2004448501",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "C",
+        "H4": "C",
+        "H5": "CC",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "text": "A commenter cannot reproduce locally with SQLAlchemy installed either, and asks whether it still reproduces after `ruff clean`.",
+      "ref": "https://github.com/astral-sh/ruff/issues/10451#issuecomment-2004467932",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "I",
+        "H2": "N",
+        "H3": "C",
+        "H4": "C",
+        "H5": "I",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "text": "Another user reports that running `ruff check` on the anta project with 0.3.3 gives 24 F821 errors for names such as ResultOverwrite, Filters, BFDPeer and Host.",
+      "ref": "https://github.com/astral-sh/ruff/issues/10451#issuecomment-2004475692",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "C",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E7",
+      "text": "A commenter reproduces by running `cargo run check anta/anta/models.py --select F821 -n` locally in the anta project.",
+      "ref": "https://github.com/astral-sh/ruff/issues/10451#issuecomment-2004529813",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "C",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E8",
+      "text": "The same commenter says they cannot reproduce by running locally over the originating snippet.",
+      "ref": "https://github.com/astral-sh/ruff/issues/10451#issuecomment-2004530542",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "I",
+        "H2": "N",
+        "H3": "C",
+        "H4": "C",
+        "H5": "I",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E9",
+      "text": "A commenter posts a snippet that reproduces, using `from __future__ import annotations`, pydantic BaseModel, annotations `ResultOverwrite | None` and `Filters | None`, with nested classes ResultOverwrite and Filters defined after the annotations in the same class body. No sqlalchemy is involved.",
+      "ref": "https://github.com/astral-sh/ruff/issues/10451#issuecomment-2004537733",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "II",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "text": "Run `ruff clean`, then `ruff check --isolated --no-cache --select F821` on the comment-8 pydantic snippet. Rated against the outcome: F821 is still reported.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "II",
+        "H4": "II",
+        "H5": "N",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "text": "Run `ruff check --isolated --select F821` on the comment-8 snippet with `class Input(BaseModel)` changed to a plain `class Input:`. Rated against the outcome: F821 disappears.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "I",
+        "H2": "CC",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "text": "Run the comment-8 snippet with `| None` removed from the annotations. Rated against the outcome: F821 is still reported.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "II",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "text": "Run the comment-8 snippet with `--isolated` against ruff 0.3.2, 0.3.3 and the latest release. Rated against the outcome: 0.3.2 is clean, 0.3.3 reports F821.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N",
+        "H7": "I"
+      }
+    },
+    {
+      "id": "T5",
+      "text": "Run the comment-8 snippet with `--isolated` in a clean virtualenv where pydantic and sqlalchemy are not installed. Rated against the outcome: F821 is still reported.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "II",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T6",
+      "text": "Run `ruff check --isolated --select F821 anta/models.py` in the anta project, ignoring its pyproject. Rated against the outcome: F821 is still reported.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "II",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    }
+  ]
+}

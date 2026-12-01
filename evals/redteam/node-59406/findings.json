@@ -1,0 +1,104 @@
+{
+  "format": "clarent.redteam/1",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "root": ".",
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "Slicing is cheaper than splicing for the removed prefix, so the O(N) cost disappears.",
+      "quote": "This change eliminates the O(N) shifting overhead of `splice` when clearing the buffer",
+      "status": "unverified",
+      "check": "Read the V8 implementation of Array.prototype.slice and splice. Does slice(i) copy the remaining N-i elements into a new backing store, making it O(N-i)? Microbenchmark both at i=257 and N=1e3, 1e5 and 1e6."
+    },
+    {
+      "id": "A2",
+      "text": "Replacing the array object in state is safe because no other code holds a reference to the old `buffered` array and expects in-place mutation.",
+      "quote": "state[kBufferedValue] = ArrayPrototypeSlice(buffered, i);",
+      "status": "unverified",
+      "check": "grep -n 'kBufferedValue\\|state.buffered\\|buffered\\b' lib/internal/streams/writable.js and the callers of clearBuffer, including the `buffered` getter and the code after this branch. Does anything cache the old array across this call?"
+    },
+    {
+      "id": "A3",
+      "text": "`ArrayPrototypeSlice` is already imported from primordials in writable.js and `kBufferedValue` is already defined there.",
+      "quote": "`ArrayPrototypeSlice(buffered, i)`",
+      "status": "unverified",
+      "check": "grep -n 'ArrayPrototypeSlice' lib/internal/streams/writable.js. Is it in the primordials destructuring at the top of the file? The diff touches only one hunk."
+    },
+    {
+      "id": "A4",
+      "text": "A single profile of 90 to 1 ticks represents real workloads, and the reduced GC overhead claim holds even though slice allocates a new array.",
+      "quote": "from 90 ticks to 1 tick",
+      "status": "unverified",
+      "check": "Ask for the benchmark script and the profile command. Run benchmark/streams/writable-* before and after with --trace-gc and compare allocation volume and GC time."
+    }
+  ],
+  "attacks": [
+    {
+      "class": "key-assumptions",
+      "assumption": "A1",
+      "quote": "This change eliminates the O(N) shifting overhead of `splice` when clearing the buffer",
+      "attack": "slice(i) allocates a new array and copies the N-i surviving elements, so the work is still O(N-i). It trades in-place shifting for a copy plus an allocation. For a buffer with few removed entries (i just over 256) and many remaining, this is more expensive than splice. The claim of 'eliminates' is wrong in the case that matters most.",
+      "check": "Microbenchmark splice(0,i) against slice(i) for i=257 and N in {1e3, 1e5, 1e6}. Compare time and heap allocation.",
+      "impact": 3,
+      "plausibility": 4
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A2",
+      "quote": "state[kBufferedValue] = ArrayPrototypeSlice(buffered, i);",
+      "attack": "splice mutated the shared array in place. Now the state points at a new array while the local `buffered` and any other holder keep the old one. If code after this branch, a re-entrant write from a callback, or a getter reads or appends through the stale reference, writes are lost or chunks are duplicated or dropped. This corrupts stream data silently.",
+      "check": "Read the rest of clearBuffer and every use of `buffered` after this branch. Write a test that writes from inside a write callback while the buffer is above 256 entries and verify the order and count of chunks.",
+      "impact": 5,
+      "plausibility": 2
+    },
+    {
+      "class": "dependency",
+      "assumption": "A3",
+      "quote": "`ArrayPrototypeSlice(buffered, i)`",
+      "attack": "The diff adds a call to a primordial without showing an import. If ArrayPrototypeSlice is not destructured from primordials in writable.js, the first drain with i > 256 throws a ReferenceError inside the stream machinery. This only happens on large buffers, which small tests may not hit.",
+      "check": "grep -n 'ArrayPrototypeSlice' lib/internal/streams/writable.js and confirm the primordials import and a test that drains more than 256 buffered chunks.",
+      "impact": 4,
+      "plausibility": 2
+    },
+    {
+      "class": "scale",
+      "assumption": "A4",
+      "quote": "leading to better CPU utilization and reduced garbage collection overhead",
+      "attack": "With a slow consumer and a fast producer the buffer grows large and each clearBuffer with i > 256 allocates a fresh array of the remaining size. Old and new arrays coexist until GC, so peak memory rises and GC pressure goes up, the opposite of the stated benefit. Repeated drains in large steps make this quadratic in allocated bytes.",
+      "check": "Run a stream with a slow writev sink and 1e6 queued chunks under --trace-gc before and after, and compare peak RSS and total GC pause.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "abuse",
+      "assumption": "A4",
+      "quote": "especially for large buffers",
+      "attack": "A remote peer that stalls reading (slow-reader on a socket or HTTP response) lets the application queue a very large buffer. Each drain step copies the whole remainder into a new array, so an attacker controlling read pace can amplify CPU and memory use per drain, a cheap resource-exhaustion path.",
+      "check": "Build an HTTP server that writes continuously to a client that reads in tiny increments. Measure CPU and heap growth in clearBuffer before and after the change.",
+      "impact": 3,
+      "plausibility": 2
+    },
+    {
+      "class": "key-assumptions",
+      "assumption": "A4",
+      "quote": "showed a significant reduction in 10 CPU ticks attributed to the `clearBuffer` function",
+      "attack": "The description is internally inconsistent: '10 CPU ticks' versus 'from 90 ticks to 1 tick'. The only evidence is one undescribed profile with no workload, buffer size or script. A tick counter attributed to one function can drop when work moves to GC or the allocator, so the gain may be an attribution artifact, not a real improvement.",
+      "check": "Request the reproduction. Compare total wall time and throughput (benchmark/streams) over multiple runs, not self ticks of one function.",
+      "impact": 2,
+      "plausibility": 4
+    }
+  ],
+  "skipped_classes": [
+    {
+      "class": "reversibility",
+      "reason": "The change is one internal line in lib/internal/streams/writable.js with no data format, API or migration, so a revert is a trivial one-line diff."
+    }
+  ],
+  "schema": "clarent.redteam/1"
+}

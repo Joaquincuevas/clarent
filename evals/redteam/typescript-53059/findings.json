@@ -1,0 +1,99 @@
+{
+  "schema": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "Only index types of the form `keyof X` need the new fallback; generic indexes that are type parameters constrained to keyof (like F in the tests) are handled elsewhere or do not matter.",
+      "quote": "if (indexType.flags & TypeFlags.Index) {",
+      "status": "unverified",
+      "check": "Does the new branch fire for DataFetchFns[T][F] where F extends keyof DataFetchFns[T]? F's indexType is a TypeParameter, not an Index type. Run the new test under a debugger or with a log in the branch."
+    },
+    {
+      "id": "A2",
+      "text": "Replacing keyof T with keyof (constraint of T) yields a sound upper bound for X[keyof T]. If T extends C then keyof T can contain more keys than keyof C, so X[keyof C] may be narrower than X[keyof T].",
+      "quote": "getIndexType(unresolvedIndexConstraint)",
+      "status": "unverified",
+      "check": "Write a case where T extends {a: string} is instantiated with {a: string, b: number}, X[keyof T] is checked against string, and see whether the checker now accepts it."
+    },
+    {
+      "id": "A3",
+      "text": "Falling back to keyofConstraintType (string | number | symbol) when no constraint is found gives a useful constraint and does not cause false positives or negatives.",
+      "quote": "unresolvedIndexConstraint !== noConstraintType ? getIndexType(unresolvedIndexConstraint) : keyofConstraintType",
+      "status": "unverified",
+      "check": "Test X[keyof T] with an unconstrained T against targets such as unknown, any and object, and compare accepted and rejected results with main."
+    },
+    {
+      "id": "A4",
+      "text": "The extra relation check is cheap and terminates, and does not recurse badly through nested or circular indexed access types.",
+      "quote": "const constraint = getIndexedAccessType((source as IndexedAccessType).objectType, indexConstraint);",
+      "status": "unverified",
+      "check": "Run the compiler perf benchmarks, and a type-heavy repo, on main vs the branch. Try a recursive type such as type R<T> = {[K in keyof T]: R<T[K]>}[keyof T]."
+    },
+    {
+      "id": "A5",
+      "text": "The single test file covers the behaviour change, including that nothing previously rejected is now wrongly accepted. Only 'Fixes #52399' links the change to its motivation.",
+      "quote": "Fixes #52399",
+      "status": "unverified",
+      "check": "Inspect the test file for negative cases where the new branch should still fail. Run the full test suite and compare baselines."
+    }
+  ],
+  "attacks": [
+    {
+      "class": "key-assumptions",
+      "assumption": "A2",
+      "quote": "getIndexType(unresolvedIndexConstraint)",
+      "attack": "For source X[keyof T] with T extends C, the code relates X[keyof C] to the target. A concrete T can have more keys than C, so X[keyof T] can include members that X[keyof C] lacks. Those members may not be assignable to the target, so the checker could accept code that is unsound for some instantiations.",
+      "check": "Write a repro with T extends {a: string} instantiated as {a: string, b: number}, a generic function returning X[keyof T] and assigned to string, and see whether it compiles.",
+      "impact": 4,
+      "plausibility": 3
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A1",
+      "quote": "if (indexType.flags & TypeFlags.Index) {",
+      "attack": "The branch only handles `keyof X` indexes. The motivating case uses a type parameter F constrained by keyof DataFetchFns[T], so F is not an Index type and the new code may not run for it. The linked issue may then be fixed only for one spelling, and equivalent code written with a type-parameter index still errors.",
+      "check": "Confirm which test types change between the old and new baselines, and whether TypeGeneric1 passed before this change.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A3",
+      "quote": "/*reportErrors*/ false, /*headMessage*/ undefined, intersectionState",
+      "attack": "The new check suppresses error reporting. When it fails, the diagnostic comes from earlier paths and does not mention the new constraint. The baseline shows confusing elaboration such as DataFetchFns[keyof DataFetchFns[T]][string], and users get no hint of why the new constraint failed.",
+      "check": "Compare the error text for TypeGeneric3 on main and on this branch. Check that the chain in the baseline is the same and still understandable.",
+      "impact": 2,
+      "plausibility": 3
+    },
+    {
+      "class": "scale",
+      "assumption": "A4",
+      "quote": "const constraint = getIndexedAccessType((source as IndexedAccessType).objectType, indexConstraint);",
+      "attack": "Every failed relation of an IndexedAccess source whose index is `keyof` now builds a new indexed access type (possibly a large union expansion over keys of the constraint) and runs a second isRelatedTo. In large, type-heavy codebases this can slow checking or cause 'excessively deep' errors, and the PR has no perf evidence.",
+      "check": "Run the TypeScript perf suite and a large repo with tsc --extendedDiagnostics on main vs branch, comparing check time and instantiation counts.",
+      "impact": 3,
+      "plausibility": 2
+    },
+    {
+      "class": "reversibility",
+      "assumption": "A5",
+      "quote": "export type TypeGeneric2<T extends keyof DataFetchFns, F extends keyof DataFetchFns[T]> = ReturnType<DataFetchFns[T][T]>; // error",
+      "attack": "This is a change to assignability in the type checker, so it changes which programs compile. Once released, users may come to depend on the newly accepted code, and reverting would turn working code into errors. The PR gives no flag or rollback plan, only one test file that mixes accepted and rejected cases.",
+      "check": "Run the user-code test suite (RWC/DefinitelyTyped) on the branch for new errors and new acceptances. Decide in advance whether a revert is acceptable.",
+      "impact": 3,
+      "plausibility": 2
+    }
+  ],
+  "skipped_classes": {
+    "abuse": "The change is internal compiler assignability logic with no trust boundary, privilege or user-controlled external input to abuse. A hostile type that makes it slow is covered under scale.",
+    "dependency": "The diff adds no external service or library, and the only touched functions are internal checker helpers. Their behaviour is covered under key-assumptions and failure-modes."
+  }
+}

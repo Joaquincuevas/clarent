@@ -1,0 +1,95 @@
+{
+  "format": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "The branch where candidates is empty is unreachable for every input, including the ones the existing tests do not cover. The only support is the author's observation of the code and tests.",
+      "quote": "I noticed that this code is never executed",
+      "status": "unverified",
+      "check": "Grep every caller of resolveCall and trace what reorderCandidates can return. Fuzz or run the full test suite and a large real-world corpus with the assert enabled. Check whether the observation came from coverage or from reading the code."
+    },
+    {
+      "id": "A2",
+      "text": "reorderCandidates always yields at least one candidate whenever signatures is non-empty, and callers never reach resolveCall with an empty signatures list. This ordering and caller contract is never stated.",
+      "quote": "reorderCandidates(signatures, candidates, callChainFlags);",
+      "status": "unverified",
+      "check": "Read reorderCandidates and each resolveCall call site (call, new, tagged template, decorator, JSX). Look for paths where signatures is empty, such as a spread of an empty union or a JS constructor function."
+    },
+    {
+      "id": "A3",
+      "text": "Nothing outside the checker uses diagnostic 2346 or its message: no localization files, no editor code fixes, no baselines, no external tooling or users' suppression lists.",
+      "quote": "\"code\": 2346",
+      "status": "unverified",
+      "check": "grep -rn 'Call_target_does_not_contain_any_signatures\\|2346' across src, tests/baselines and the localized diagnostic files. Search public repos for ts-ignore lists or tooling that match code 2346."
+    },
+    {
+      "id": "A4",
+      "text": "A Debug.assert failure is an acceptable way to discover a wrong assumption. This presumes the assert is a no-op or harmless in shipped builds, or that a crash in the compiler or language server is tolerable.",
+      "quote": "Debug.assert(candidates.length",
+      "status": "unverified",
+      "check": "Check whether Debug.assert throws in release builds of tsc and tsserver. Check whether the language service catches the exception per request or the server process dies."
+    }
+  ],
+  "attacks": [
+    {
+      "class": "key-assumptions",
+      "assumption": "A1",
+      "quote": "I noticed that this code is never executed",
+      "attack": "The justification is one sentence of observation with no stated method and no test. If some input does reach the empty-candidates branch, a graceful error becomes an unhandled exception. Dead-looking error paths often exist for malformed types from JS files, unions, or partially resolved symbols in the editor.",
+      "check": "Ask how it was determined: coverage run or code reading? Instrument the old branch and run the full test suite plus a large real-world corpus to see whether it ever fires.",
+      "impact": 4,
+      "plausibility": 2
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A4",
+      "quote": "Debug.assert(candidates.length",
+      "attack": "If the branch is reachable, the user previously got error 2346 and resolveErrorCall(node). Now the checker throws mid-resolution. In tsserver this can fail the request for the whole file (no diagnostics, hover or completions) or abort a tsc run with a stack trace instead of a normal diagnostic. The failure moves from a local, reported error to a crash.",
+      "check": "Craft inputs where signatures or candidates could be empty and run them under tsc and tsserver. Confirm how Debug.assert failures are handled in each host.",
+      "impact": 4,
+      "plausibility": 2
+    },
+    {
+      "class": "abuse",
+      "assumption": "A2",
+      "quote": "reorderCandidates(signatures, candidates, callChainFlags);",
+      "attack": "The compiler checks untrusted source, for example in online playgrounds, CI over third-party code, or editors opening arbitrary repositories. If a crafted type makes the candidate list empty, an attacker-controlled file can now throw inside the checker. The effect is a crash or denial of service of the language server instead of an ordinary error.",
+      "check": "Fuzz call expressions over odd types (empty unions, mapped types with call signatures filtered out, JS function-like objects) and see whether the assert ever fails.",
+      "impact": 3,
+      "plausibility": 2
+    },
+    {
+      "class": "dependency",
+      "assumption": "A3",
+      "quote": "\"code\": 2346",
+      "attack": "Deleting a diagnostic entry removes a public error code. Anything that matches on 2346, such as lint configs, suppression lists, localized message files, editor code fixes, or other packages referencing Diagnostics.Call_target_does_not_contain_any_signatures, silently loses it or fails to build. The diff shows no scan for other users.",
+      "check": "grep -rn 'Call_target_does_not_contain_any_signatures' and '2346' over src, tests, localized messages and downstream repos. Confirm the build passes with the entry removed.",
+      "impact": 2,
+      "plausibility": 2
+    },
+    {
+      "class": "reversibility",
+      "assumption": "A1",
+      "quote": "\"Revert #54442 and add a testcase with whatever triggered this\"",
+      "attack": "Rollback is only discovered after a user hits the assert, and it needs a revert in a later release. In the meantime the old graceful error is gone. The message also gives no input details, so the triggering case may be hard to reproduce from a crash report. Once released, users on that version cannot get the old behavior back without upgrading.",
+      "check": "Decide whether the assert is enabled in released builds. If so, consider logging plus the old fallback for one release, or shipping the assert only in debug and test builds first.",
+      "impact": 3,
+      "plausibility": 3
+    }
+  ],
+  "skipped_classes": [
+    {
+      "class": "scale",
+      "reason": "The change removes a rarely run error branch and adds one length check. It has no volume, throughput or resource implications to attack."
+    }
+  ],
+  "schema": "clarent.redteam/1"
+}

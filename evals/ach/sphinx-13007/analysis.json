@@ -1,0 +1,260 @@
+{
+  "title": "Sphinx 8.1.0 latexpdf: 'Extra }, or forgotten \\endgroup' at \\begin{sphinxadmonition}{note}{Note:} in Agda CI",
+  "question": "Why does the Agda user-manual latexpdf build fail with Sphinx 8.1.0 (error inside \\sbox at the first note admonition) in CI, when the same workflow passes with Sphinx 8.0.2 and the build also passes on the maintainer's machines?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "A LaTeX package that 8.1.0 now loads or uses for admonition icons (e.g. fontawesome5) is missing from the CI's hand-picked minimal TeX Live package list.",
+      "catch_all": false
+    },
+    {
+      "id": "H2",
+      "text": "A bug in the new 8.1.0 admonition-title icon code (\\sbox\\z@{\\@nameuse{sphinx#1TtlIcon}} with \\ifdim\\wd\\z@>\\z@) leaves a group unbalanced when the icon macro expands to something unexpected in this environment.",
+      "catch_all": false
+    },
+    {
+      "id": "H3",
+      "text": "Agda's custom LaTeX preamble (keystroke, pifont, stmaryrd, mathtools, bbm, unicode-symbols-sphinx.tex.txt) interacts with the new 8.1.0 code, for example through a redefinition or catcode change that breaks inside \\sbox.",
+      "catch_all": false
+    },
+    {
+      "id": "H4",
+      "text": "The CI's TeX Live or LaTeX kernel/package versions differ from the versions on which the build passes, and 8.1.0's code only breaks with those versions.",
+      "catch_all": false
+    },
+    {
+      "id": "H5",
+      "text": "Stale or cached LaTeX build output or auxiliary files in the CI build directory, not the Sphinx version itself, cause the error.",
+      "catch_all": false
+    },
+    {
+      "id": "H6",
+      "text": "Something else not covered above.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "The CI log shows '! Extra }, or forgotten \\endgroup.' in \\sbox (\\setbox#1\\hbox{\\color@setgroup #2\\color@endgroup}) at l.103 \\begin{sphinxadmonition}{note}{Note:}, followed by an emergency stop with no PDF.",
+      "ref": "https://github.com/sphinx-doc/sphinx/issues/13007",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "N",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "text": "The same Agda CI workflow succeeds with sphinx-8.0.2 and fails with sphinx-8.1.0 (per the linked runs).",
+      "ref": "https://github.com/sphinx-doc/sphinx/issues/13007",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "CC",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "text": "Comparing the 'TeXLive details' printed by the CI for the 8.0.2 and 8.1.0 builds, the reporter-of-comment (jfbu) found nothing changed in the LaTeX support used.",
+      "ref": "https://github.com/sphinx-doc/sphinx/issues/13007#issuecomment-2407757472",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "I",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "text": "jfbu cloned agda at commit d0d880f, added sphinxcontrib_jquery and ran 'make clean latexpdf' with Sphinx 8.1.0 locally (LaTeX2e 2024-06-01 patch 2, L3 2024-08-30): Agda.pdf (311 pages) built fine.",
+      "ref": "https://github.com/sphinx-doc/sphinx/issues/13007#issuecomment-2407778123",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "I",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "text": "After updating to a fully up-to-date TeX Live 2024 (L3 2024-09-10), jfbu again builds Agda.pdf with no problems.",
+      "ref": "https://github.com/sphinx-doc/sphinx/issues/13007#issuecomment-2407821866",
+      "credibility": "high",
+      "relevance": "medium",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "I",
+        "H3": "I",
+        "H4": "I",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "text": "The Agda CI installs a minimal hand-picked list of LaTeX packages rather than large collections such as texlive-fonts-extra; andreasabel also cannot reproduce locally and suspects a more complete local installation.",
+      "ref": "https://github.com/sphinx-doc/sphinx/issues/13007#issuecomment-2407823931",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E7",
+      "text": "Agda's extra preamble loads amsmath, bbm, mathtools, stmaryrd, pifont and keystroke, and inputs unicode-symbols-sphinx.tex.txt.",
+      "ref": "https://github.com/sphinx-doc/sphinx/issues/13007#issuecomment-2407823931",
+      "credibility": "high",
+      "relevance": "medium",
+      "status": "observed",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E8",
+      "text": "The LaTeX error trace points into \\sbox. A commenter links the 8.1.0 code '\\sbox\\z@{\\@nameuse{sphinx#1TtlIcon}} \\ifdim\\wd\\z@>\\z@' (PR 12704) as a possible clue. jfbu replies that \\sbox and \\@nameuse are used legitimately and \\color@setgroup/\\color@endgroup come from \\sbox's own expansion.",
+      "ref": "https://github.com/sphinx-doc/sphinx/issues/13007#issuecomment-2407854670",
+      "credibility": "medium",
+      "relevance": "medium",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E9",
+      "text": "jfbu recalls that no LaTeX dependencies were added at 8.1.0 and that the admonition code was last touched at 7.4.0 (recalled from memory, not rechecked), though 8.1.0 does contain a few LaTeX-related changes.",
+      "ref": "https://github.com/sphinx-doc/sphinx/issues/13007#issuecomment-2407840247",
+      "credibility": "low",
+      "relevance": "medium",
+      "status": "observed",
+      "ratings": {
+        "H1": "I",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "text": "PROPOSED: add fontawesome5 (and its TeX Live package dependencies) to the CI package list and rerun the 8.1.0 build. Expected result is a pass if the cause is a missing package.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "I",
+        "H4": "I",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "text": "PROPOSED: in CI, drop the extra preamble (keystroke, pifont, stmaryrd, bbm, mathtools, unicode-symbols-sphinx.tex.txt) and rerun the 8.1.0 build. Expected result is a pass if the cause is a preamble interaction.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "I",
+        "H2": "I",
+        "H3": "CC",
+        "H4": "I",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "text": "PROPOSED: in CI, install a full TeX Live (texlive-full or equivalent) with the current versions and rerun the 8.1.0 build. Expected result is a pass if the cause is a missing package or an old TeX version.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "I",
+        "H4": "C",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "text": "PROPOSED: in CI, disable the admonition icons via sphinxsetup (e.g. empty icon settings, in line with the 8.1.0 icon feature) and rerun. Expected result is a pass if the failure is in the icon \\sbox code path.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "CC",
+        "H3": "I",
+        "H4": "I",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "text": "PROPOSED: wipe the CI build directory and any caches (build/latex, auxiliary files) and rerun the 8.1.0 build. Expected result is a pass if stale output is the cause.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "I",
+        "H2": "I",
+        "H3": "I",
+        "H4": "I",
+        "H5": "CC",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T6",
+      "text": "PROPOSED: publish the failing CI's Agda.tex and Agda.log (or rerun with LaTeX tracing enabled around the sphinxadmonition title code) to see what sphinxnoteTtlIcon expands to at l.103. Expected result is that a missing-package error or an unbalanced group inside the icon macro becomes visible.",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    }
+  ]
+}

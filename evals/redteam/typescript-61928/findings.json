@@ -1,0 +1,106 @@
+{
+  "format": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "When sourceFile is undefined, falling back to Standard is correct, even though the scanned text comes from node.getSourceFile()",
+      "quote": "const languageVariant = sourceFile?.languageVariant ?? LanguageVariant.Standard;",
+      "status": "unverified",
+      "check": "Grep callers of createChildren/getChildren that pass undefined or a bare SourceFileLike, and check whether any of them scans a .tsx/.jsx file."
+    },
+    {
+      "id": "A2",
+      "text": "In JSX variant the slash of a self-closing tag `/>` is no longer SlashToken, so every SlashToken check can be swapped for LessThanSlashToken",
+      "quote": "if (currentToken.parent.kind === SyntaxKind.JsxSelfClosingElement) {",
+      "status": "unverified",
+      "check": "Run a fourslash completion test at `<div /|>` and print the token kind and parent of `/>`; `</` is only produced inside closing elements, so a JsxSelfClosingElement parent should be SlashToken."
+    },
+    {
+      "id": "A3",
+      "text": "The shared global scanner is always restored to Standard after createChildren, so later scanner users are not affected",
+      "quote": "scanner.setLanguageVariant(LanguageVariant.Standard);",
+      "status": "unverified",
+      "check": "Check whether forEachChild/processNode can throw (cancellation, debug assertions) and whether the reset sits in a finally; also check for early returns between setLanguageVariant and the reset."
+    },
+    {
+      "id": "A4",
+      "text": "Adding languageVariant to the public SourceFileLike interface is compatible with all implementers and consumers of the API",
+      "quote": "languageVariant?: LanguageVariant;",
+      "status": "unverified",
+      "check": "Search for third-party and internal SourceFileLike object literals, and check whether the API baseline change is intentional and non-breaking."
+    },
+    {
+      "id": "A5",
+      "text": "No consumer of getChildren/token streams relies on JSX closing tags being split into `<` and `/`",
+      "quote": "c.punctuation(\"</\"), c.jsxCloseTagName(\"div\"), c.punctuation(\">\")",
+      "status": "unverified",
+      "check": "Grep services (classifier, formatting, smart select, outlining, rename) for SlashToken/LessThanToken handling next to JsxClosingElement, and run the full fourslash suite."
+    }
+  ],
+  "attacks": [
+    {
+      "class": "key-assumptions",
+      "assumption": "A2",
+      "quote": "if (currentToken.parent.kind === SyntaxKind.JsxSelfClosingElement) {",
+      "attack": "The case label above this check was changed from SlashToken to LessThanSlashToken. A self-closing element's `/>` slash has a JsxSelfClosingElement parent but is still a plain SlashToken, while `</` only appears in closing elements. The branch can therefore never fire, and completions at `<div /|>` silently lose the location adjustment.",
+      "check": "Add a fourslash test with completions at `<div /|>` in a tsx file; compare the result before and after the PR.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A3",
+      "quote": "scanner.setLanguageVariant(LanguageVariant.Standard);",
+      "attack": "The variant reset runs only on the normal path. If forEachChild/processNode throws (for example on cancellation), the global scanner keeps the JSX variant and stale text. Other scanner users such as classifiers or tokenizers would then mis-tokenize `<` and `/` in plain TS files until the next reset.",
+      "check": "Inject a throw in processNode in a test, then call a scanner user on a .ts file and inspect the tokens.",
+      "impact": 3,
+      "plausibility": 2
+    },
+    {
+      "class": "key-assumptions",
+      "assumption": "A1",
+      "quote": "const languageVariant = sourceFile?.languageVariant ?? LanguageVariant.Standard;",
+      "attack": "The text is taken from `(sourceFile || node.getSourceFile())` but the variant only from `sourceFile`. When sourceFile is undefined, or is a SourceFileLike without languageVariant, a JSX file is still scanned as Standard. The bug in the description survives on those paths, and Strada and Corsa can still diverge.",
+      "check": "Grep callers that reach createChildren with sourceFile undefined and run them on a .tsx file with a closing tag.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "dependency",
+      "assumption": "A4",
+      "quote": "languageVariant?: LanguageVariant;",
+      "attack": "The public SourceFileLike interface, and therefore typescript.d.ts, gains a new member. Downstream implementers get a new optional field that silently changes scanning behaviour when set. Extensions that build SourceFileLike objects around JSX text will see changed children, and the implicit Standard default hides the omission.",
+      "check": "Search DefinitelyTyped and the internal repo for SourceFileLike implementers; review whether the API baseline change was approved.",
+      "impact": 2,
+      "plausibility": 2
+    },
+    {
+      "class": "reversibility",
+      "assumption": "A5",
+      "quote": "c.punctuation(\"</\"), c.jsxCloseTagName(\"div\"), c.punctuation(\">\")",
+      "attack": "The visible token stream for JSX closing tags changes from `<`,`/` to `</`. This is shipped API behaviour for getChildren and classification. Plugins and tooling that matched the old tokens break, and a rollback would break any consumer that adapted in the meantime. The change is hard to revert cleanly because of the new public member and the changed baselines.",
+      "check": "Run the full fourslash and API-consumer test suites, then review other SlashToken uses near JsxClosingElement.",
+      "impact": 3,
+      "plausibility": 3
+    }
+  ],
+  "skipped_classes": [
+    {
+      "class": "abuse",
+      "reason": "The change only alters the internal scanner mode for local source text. It adds no new input surface, privilege or external trust boundary that an attacker could exploit."
+    },
+    {
+      "class": "scale",
+      "reason": "setLanguageVariant is a constant-time field assignment per createChildren call, so there is no new volume or complexity concern in the diff."
+    }
+  ],
+  "schema": "clarent.redteam/1"
+}

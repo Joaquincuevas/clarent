@@ -1,0 +1,110 @@
+{
+  "schema": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "Replacing a type-alias symbol with the aliasSymbol of its declared type always yields a symbol that is the correct one to reference in emitted declarations.",
+      "quote": "getDeclaredTypeOfTypeAlias(s2).aliasSymbol || s2",
+      "status": "unverified",
+      "check": "Write declaration-emit tests where the alias target is generic, an intersection or union, a primitive, or an alias of another alias, and check that aliasSymbol is the expected symbol in each."
+    },
+    {
+      "id": "A2",
+      "text": "Every caller of getSymbolIfSameReference tolerates getting back a reassigned s1 (the alias target) instead of the symbol it passed in.",
+      "quote": "getMergedSymbol(resolveSymbol(getMergedSymbol(s2)))",
+      "status": "unverified",
+      "check": "grep every caller of getSymbolIfSameReference in checker.ts and check whether any uses the returned symbol for something other than declaration-emit accessibility."
+    },
+    {
+      "id": "A3",
+      "text": "The asymmetric guard (flags tested on one symbol, declarations tested on the other) covers every case where two symbols are type aliases of each other, including import-alias symbols whose declarations are not type aliases.",
+      "quote": "s2.declarations?.find(isTypeAlias)",
+      "status": "unverified",
+      "check": "Test with s2 being an import-specifier alias (SymbolFlags.Alias) of a type alias, and with a symbol that merges a type alias with a value of the same name."
+    },
+    {
+      "id": "A4",
+      "text": "getDeclaredTypeOfTypeAlias is cheap and safe to call from this accessibility path, including for circular or not-yet-resolved aliases.",
+      "quote": "getDeclaredTypeOfTypeAlias(s2).aliasSymbol || s2",
+      "status": "unverified",
+      "check": "Run a self-referential alias (type A = B; type B = A) and a large project through declaration emit, comparing diagnostics and timing before and after."
+    },
+    {
+      "id": "A5",
+      "text": "One nodenext scenario with one re-exporting dependency is enough to cover the new behaviour.",
+      "quote": "@module: nodenext",
+      "status": "unverified",
+      "check": "Add cases for module commonjs, bundler and classic resolution, for a local (non node_modules) alias, and for a three-level re-export chain."
+    }
+  ],
+  "attacks": [
+    {
+      "class": "key-assumptions",
+      "assumption": "A2",
+      "quote": "through aliasing and/or merging, refer to the same thing",
+      "attack": "The helper is documented as an aliasing/merging identity check. The patch makes two distinct type-alias symbols count as 'the same reference', and because s1 or s2 is reassigned, the function can return the aliasSymbol instead of the original. Any caller that uses the returned symbol for something other than declaration emit, such as name lookup or accessibility, then gets a different symbol and could report a wrong 'cannot be named' error or emit the wrong name.",
+      "check": "grep callers of getSymbolIfSameReference and run the full compiler test suite with baseline diffs reviewed, looking for emit changes outside the new test.",
+      "impact": 4,
+      "plausibility": 3
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A1",
+      "quote": "getDeclaredTypeOfTypeAlias(s2).aliasSymbol || s2",
+      "attack": "For generic aliases, aliases of primitives, or aliases that resolve to a type with a different aliasSymbol, the declared type's aliasSymbol may be a different alias than the one the user imported. Declaration emit then prints a name the user never wrote, or one that is not exported from the entry point, producing a .d.ts that fails to compile. The new baseline already shows `bar` emitting OtherType, a name that does not appear in the source.",
+      "check": "Add tests with a generic alias (type G<T> = import('./inner').Box<T>), an alias whose target is not exported from the package entry point, and an alias chain. Compile the emitted .d.ts in a second project.",
+      "impact": 4,
+      "plausibility": 3
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A3",
+      "quote": "s2.declarations?.find(isTypeAlias)",
+      "attack": "find returns only the first type-alias declaration, and the guard tests flags on one symbol but declarations on the other. When an import-alias symbol or a merged value+type symbol reaches this branch the replacement is skipped or applied to the wrong side. The original bug (issue 49171) then still reproduces in those variants, or the result depends on argument order.",
+      "check": "Call the helper in both argument orders in tests: alias-vs-import-specifier, alias-vs-merged const+type. Confirm the results are symmetric.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "scale",
+      "assumption": "A4",
+      "quote": "getDeclaredTypeOfTypeAlias(s2).aliasSymbol || s2",
+      "attack": "getSymbolIfSameReference sits on the symbol-accessibility path, which declaration emit runs for every exported signature. Each call can now scan declarations and force resolution of alias types, which adds work in large monorepos with thousands of exported aliases. Forcing resolution can also raise or reorder circularity diagnostics.",
+      "check": "Benchmark `tsc --declaration` on a large repo before and after, and compare --extendedDiagnostics check time and any new circularity errors.",
+      "impact": 3,
+      "plausibility": 2
+    },
+    {
+      "class": "dependency",
+      "assumption": "A5",
+      "quote": "@module: nodenext",
+      "attack": "The fix is tested only against one third-party package layout (exports map, re-exporting index.d.ts with import('./inner') aliases) under nodenext. Real dependencies use other re-export shapes, such as `export type { X } from`, `export *`, or typesVersions. These may still emit unreachable import paths, or may now pick a wrong alias. The behaviour depends on how third-party .d.ts files are written, which the project does not control.",
+      "check": "Add variants using `export type { SomeType } from './inner'`, `export *`, and module: commonjs/bundler. Compare emit with and without the patch.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "reversibility",
+      "assumption": "A1",
+      "quote": "export declare const bar: (thing: SomeType) => import(\"some-dep\").OtherType;",
+      "attack": "This changes the text of emitted .d.ts files, and libraries publish those files. If the aliasSymbol choice is wrong in some case, bad declarations ship to npm inside consumers' packages. Reverting the compiler change later does not fix already-published output, and it changes emit again for everyone who regenerated. The PR description is only a link to an issue, with no rationale, no rollout notes and no statement of known output changes.",
+      "check": "Diff declaration output of several large open-source packages (e.g. DefinitelyTyped subset) before and after the patch to measure how many .d.ts files change.",
+      "impact": 4,
+      "plausibility": 2
+    }
+  ],
+  "skipped_classes": [
+    {
+      "class": "abuse",
+      "reason": "This is an internal compiler symbol-resolution change with no new input surface, permissions, or user-facing API. The only attacker-controlled input is third-party .d.ts content, which is already untrusted compiler input, and no concrete misuse path is visible in the text provided."
+    }
+  ]
+}

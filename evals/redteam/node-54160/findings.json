@@ -1,0 +1,117 @@
+{
+  "schema": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "A trailing slash or backslash always means the caller expects a file, so failing every open with it is correct, including opening an existing directory read-only.",
+      "quote": "getValidatedPath(path, 'path', { expectFile: true, syscall: 'open' })",
+      "status": "unverified",
+      "check": "On Linux, run fs.openSync('/tmp/', 'r') before and after the patch. Grep callers that open directories by path (for example to fsync a directory)."
+    },
+    {
+      "id": "A2",
+      "text": "Every entry point the tests expect to fail (appendFile, truncate, promises variants) reaches one of the patched validators, although the diff does not modify those functions.",
+      "quote": "check(fs.truncate, fs.truncateSync, fs.promises.truncate,",
+      "status": "unverified",
+      "check": "Read lib/fs.js and lib/internal/fs/promises.js for truncate and appendFile and confirm they route through fs.open or fs.writeFile (patched call sites). Run the new test on Linux and Windows."
+    },
+    {
+      "id": "A3",
+      "text": "ERR_FS_EISDIR is already imported in lib/internal/fs/utils.js and its constructor accepts this object (code, message, path, syscall, errno).",
+      "quote": "throw new ERR_FS_EISDIR({",
+      "status": "unverified",
+      "check": "grep -n ERR_FS_EISDIR lib/internal/fs/utils.js lib/internal/errors.js and read the definition. Trigger it with fs.readFileSync('file/') and inspect err.errno, err.message and err.code."
+    },
+    {
+      "id": "A4",
+      "text": "Checking only the last character is enough to make Windows and Linux consistent. Equivalent directory spellings such as 'dir/.' or 'dir\\.' are not handled.",
+      "quote": "const lastCharacter = path[path.length - 1];",
+      "status": "unverified",
+      "check": "On Linux and Windows run fs.readFileSync on 'dir/.', 'file/.' and 'file//', and compare the error codes with those for 'file/'."
+    },
+    {
+      "id": "A5",
+      "text": "Throwing EISDIR for any trailing separator yields the same error as the OS on Linux, including for nonexistent paths and for writes that create files.",
+      "quote": "This PR fixes the inconsistency across platforms by throwing the same exception on Windows as on Linux.",
+      "status": "unverified",
+      "check": "On Linux, compare fs.readFileSync('/tmp/nonexistent/') (the OS typically returns ENOENT) with the patched result. Do the same for writeFileSync('/tmp/newfile/', 'x') and for a directory that exists."
+    },
+    {
+      "id": "A6",
+      "text": "Public behavior changes in fs.open, readFile, writeFile and copyFile need no documentation or release note.",
+      "quote": "2. Update documentation if relevant.",
+      "status": "unverified",
+      "check": "Check whether doc/api/fs.md and doc/api/errors.md were changed in the PR. Check the semver label and the notable-change label."
+    }
+  ],
+  "attacks": [
+    {
+      "class": "failure-modes",
+      "assumption": "A1",
+      "quote": "getValidatedPath(path, 'path', { expectFile: true, syscall: 'open' })",
+      "attack": "fs.open, openSync and promises.open now reject any path ending in a separator, even with flags 'r'. On POSIX, opening a directory read-only (for example fs.openSync('/data/dir/', 'r') to fsync a directory or use it as a dirfd) succeeded before and now throws ERR_FS_EISDIR. Existing programs and libraries break on upgrade with no way to opt out.",
+      "check": "Run fs.openSync('/tmp/', 'r') on the old and new builds. Grep ecosystem code for directory fsync patterns that use a trailing slash.",
+      "impact": 4,
+      "plausibility": 4
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A5",
+      "quote": "This PR fixes the inconsistency across platforms by throwing the same exception on Windows as on Linux.",
+      "attack": "The check runs before any syscall, so the error code is EISDIR for every trailing-slash path. That includes nonexistent paths and paths that are files, where Linux reports ENOENT or ENOTDIR. Callers that branch on err.code (ENOENT for 'create if missing') now get a different error, and the claimed Linux parity is not what the OS gives. The tests only use existing regular files plus a suffix.",
+      "check": "On Linux, compare the error codes for readFileSync('nope/'), writeFileSync('nope/', 'x') and readFileSync('existingfile/') on the old and new builds.",
+      "impact": 3,
+      "plausibility": 4
+    },
+    {
+      "class": "key-assumptions",
+      "assumption": "A2",
+      "quote": "check(fs.truncate, fs.truncateSync, fs.promises.truncate,",
+      "attack": "The tests expect truncate and appendFile to fail with a trailing slash, but the diff never touches their validation. If they route through paths that were not patched (or only some of them do), the tests fail or inconsistencies stay hidden. Other path-taking APIs such as stat, unlink, rename, readdir and mkdir are deliberately not covered either, so 'consistent across platforms' only holds for a subset.",
+      "check": "Read how truncate and appendFile obtain their fd or path. Run test/sequential/test-fs-path-dir.js on both OS families. List fs functions that still accept 'file/' on Windows.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "dependency",
+      "assumption": "A3",
+      "quote": "throw new ERR_FS_EISDIR({",
+      "attack": "The diff shows no import or definition change for ERR_FS_EISDIR in utils.js. If it is not in scope there, the first trailing-slash path throws a ReferenceError instead of EISDIR. The error is also built with an options object and errno: ERR_FS_EISDIR, which passes the error class as errno, so err.errno is a function rather than a number and uv-style consumers get garbage. It also depends on the ERR_FS_EISDIR message format accepting these arguments.",
+      "check": "grep ERR_FS_EISDIR in lib/internal/fs/utils.js and lib/internal/errors.js. Then run node -e \"try{require('fs').readFileSync('x/')}catch(e){console.log(e.code,e.errno,e.message)}\".",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "abuse",
+      "assumption": "A4",
+      "quote": "const lastCharacter = path[path.length - 1];",
+      "attack": "The guard only inspects the final character, so 'file/.', 'file//.' and similar spellings bypass it and keep the old platform-specific behavior. Code that relies on the new EISDIR as a safeguard against treating a directory-like string as a file, such as upload or path-sanitizing code, can be sidestepped with a trailing '/.'. The inconsistency the PR set out to remove survives for those inputs.",
+      "check": "On Windows and Linux, run fs.readFileSync and fs.openSync with 'file/.', 'file/..' and 'file//' and compare the results with 'file/'.",
+      "impact": 2,
+      "plausibility": 4
+    },
+    {
+      "class": "reversibility",
+      "assumption": "A6",
+      "quote": "2. Update documentation if relevant.",
+      "attack": "The change makes previously working calls throw, but the diff has no documentation edits, no opt-out flag, and the description contains no deprecation or semver note. If it ships in a patch or minor release, users cannot roll back selectively and must pin an older Node version. The description does not mention the behavior change on Linux at all.",
+      "check": "Check the PR's changed files for doc/api changes and the release line it landed in. Confirm whether the change was labeled semver-major or notable-change.",
+      "impact": 3,
+      "plausibility": 3
+    }
+  ],
+  "skipped_classes": [
+    {
+      "class": "scale",
+      "reason": "The added work is one character comparison per call on an already-validated string, so it is O(1) and has no meaningful volume or load dimension."
+    }
+  ]
+}

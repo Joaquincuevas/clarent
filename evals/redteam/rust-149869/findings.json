@@ -1,0 +1,105 @@
+{
+  "schema": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "Nesting the matches keeps the temporary-lifetime behaviour of the old per-expression dbg!(..) calls. Each scrutinee temporary must be dropped before the next expression is evaluated.",
+      "quote": "Use of `match` here is intentional because it affects the lifetimes",
+      "status": "unverified",
+      "check": "Compile and run `let m = Mutex::new(1); dbg!(*m.lock().unwrap(), *m.lock().unwrap());` before and after the PR. Compare whether it deadlocks or fails to borrow-check."
+    },
+    {
+      "id": "A2",
+      "text": "Printing all values only once at the end is acceptable. Nobody relies on the first value being printed before the second expression is evaluated, for example when the second expression panics, diverges, exits or returns early.",
+      "quote": "before finally calling `eprint!`",
+      "status": "unverified",
+      "check": "Run `dbg!(1, panic!())` and `dbg!(compute(), std::process::exit(1))` on the old and new macro and compare stderr."
+    },
+    {
+      "id": "A3",
+      "text": "Macro recursion depth and the accumulating $processed/$bound lists stay within the compiler recursion limit and compile time stays acceptable for realistic argument counts.",
+      "quote": "By using macro recursion and relying on hygiene",
+      "status": "unverified",
+      "check": "Generate dbg! calls with 10, 50, 100 and 200 arguments. Record whether the recursion_limit error appears and how long compilation takes (expected to be quadratic)."
+    },
+    {
+      "id": "A4",
+      "text": "The clippy lint can assume the dbg! expansion is always a chain of single-arm matches ending in a block. No other expansion shape can reach it, including when the user's own tokens or nested dbg! calls interact with it.",
+      "quote": "unreachable!(\"dbg! macro expansion only results in block or match expressions\")",
+      "status": "unverified",
+      "check": "Run clippy::dbg_macro over dbg! used inside async blocks, closures, nested dbg!(dbg!(x)) and macro-generated code. Look for ICEs from the unreachable! arms."
+    },
+    {
+      "id": "A5",
+      "text": "Exposing the module publicly as unstable and hidden is enough to keep dbg_internal from becoming a de-facto API, and the new diagnostic text is acceptable to users.",
+      "quote": "pub mod macros;",
+      "status": "unverified",
+      "check": "Check whether `std::macros` shows in rustdoc, in std's public item list or in tab completion. Check which other items in that module become reachable. Check how many UI stderr files across the repo changed."
+    }
+  ],
+  "attacks": [
+    {
+      "class": "key-assumptions",
+      "assumption": "A1",
+      "quote": "Use of `match` here is intentional because it affects the lifetimes",
+      "attack": "Previously `dbg!(a, b)` expanded to `(dbg!(a), dbg!(b))`. Each scrutinee's temporaries (a MutexGuard, RefCell borrow or similar) were dropped at the end of its own match, before `b` was evaluated. Now `b` is evaluated inside the arm of the match on `a`, so temporaries from `a` stay alive while `b` runs. `dbg!(*m.lock().unwrap(), *m.lock().unwrap())` can newly deadlock, and `dbg!(cell.borrow_mut().x, cell.borrow().y)` can newly panic with BorrowMutError. Code that compiled and ran before the PR breaks, and only in debug-print code.",
+      "check": "Build the old and new std and run the Mutex and RefCell examples. Add a UI or run-pass test for temporaries across multiple dbg! arguments.",
+      "impact": 4,
+      "plausibility": 4
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A2",
+      "quote": "before finally calling `eprint!`",
+      "attack": "All expressions are evaluated first and nothing is printed until the innermost match. If a later argument panics, loops forever, calls process::exit or uses `?`/`return`, none of the earlier values are printed. `dbg!(step1(), step2_that_hangs())` used to show step1's output before the hang. Now the user sees nothing, which defeats the main use of dbg! for locating where a program dies.",
+      "check": "Run `dbg!(1, panic!())` and `dbg!(1, loop {})` on the old and new toolchain and compare stderr.",
+      "impact": 3,
+      "plausibility": 5
+    },
+    {
+      "class": "scale",
+      "assumption": "A3",
+      "quote": "By using macro recursion and relying on hygiene",
+      "attack": "Each recursion step re-emits the full `$processed => $bound` list and re-nests another match, so expansion work grows quadratically and macro depth grows linearly with the argument count. Large generated calls such as `dbg!` in macro-generated code with many args can hit the default recursion limit (128) with a confusing error that names `dbg_internal` and not the user's call. The old flat expansion never hit this.",
+      "check": "Generate dbg! invocations with 50, 100 and 200 arguments. Record compile time and whether the recursion_limit error appears.",
+      "impact": 2,
+      "plausibility": 2
+    },
+    {
+      "class": "dependency",
+      "assumption": "A4",
+      "quote": "unreachable!(\"dbg! macro expansion only results in block or match expressions\")",
+      "attack": "The clippy lint is now tightly coupled to the exact HIR shape of the dbg_internal expansion. Any `_ => unreachable!` is reachable if the expansion shape differs, for example `dbg!` inside async or desugared contexts, or a future change to the macro. That turns a style lint into an ICE for users running clippy. The coupling also spans two repos (std and clippy) that change on different cadences.",
+      "check": "Run the clippy dbg_macro UI tests and extra cases (async, closures, nested dbg!, in-macro dbg!). Grep for other tools that pattern-match the old `ExprKind::Match`/`Tup` shape, such as rust-analyzer and rustfix.",
+      "impact": 3,
+      "plausibility": 2
+    },
+    {
+      "class": "abuse",
+      "assumption": "A2",
+      "quote": "&&$bound as &dyn $crate::fmt::Debug",
+      "attack": "Every user `Debug` impl for all arguments now runs inside a single eprint! call, so the stderr lock is held for the whole formatting of all values. A Debug impl that blocks (waiting on another thread that logs to stderr, or taking a lock that thread holds while printing) now deadlocks across arguments, and for longer than with per-argument calls. A Debug impl that panics partway loses the output of the earlier arguments. Untrusted or expensive Debug impls therefore have a bigger blast radius.",
+      "check": "Write a Debug impl that waits on a channel fed by a thread calling eprintln!, and call dbg!(a, that_value). Compare old and new behaviour.",
+      "impact": 3,
+      "plausibility": 2
+    },
+    {
+      "class": "reversibility",
+      "assumption": "A5",
+      "quote": "pub mod macros;",
+      "attack": "The PR changes the user-visible output of every dbg! expansion and every diagnostic that goes through it (the many stderr updates to `$crate::macros::dbg_internal`). It also makes std's `macros` module public, with the reachable path `std::macros::dbg_internal` baked into user crates' expansions. Once this ships to stable, crates and snapshot tests depend on the new diagnostic wording and on the evaluation-then-print order. Reverting would change behaviour again and invalidate downstream UI snapshots, so rollback is not free.",
+      "check": "Count the stderr snapshot files changed in the diff. Check whether `std::macros` appears in rustdoc JSON or the public API listing. Decide whether a crater run is needed before stabilizing.",
+      "impact": 3,
+      "plausibility": 3
+    }
+  ],
+  "skipped_classes": []
+}

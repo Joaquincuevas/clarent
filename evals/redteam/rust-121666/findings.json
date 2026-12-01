@@ -1,0 +1,136 @@
+{
+  "schema": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "Only foreign threads (not created by std::thread) reach the uninitialized THREAD_INFO path, so the new OS lookup runs rarely and only in benign contexts.",
+      "quote": "This mostly affects foreign threads at the moment",
+      "status": "unverified",
+      "check": "grep every caller of ThreadInfo::with / thread::current(). Do any run on std-spawned threads, the main thread, TLS destructors or signal/stack-overflow handlers before THREAD_INFO is set?"
+    },
+    {
+      "id": "A2",
+      "text": "Running get_name() (a syscall plus Vec/CString allocation) inside the get_or_init initializer is safe: it cannot re-enter THREAD_INFO or thread::current(), and it cannot fail in allocator or TLS-teardown contexts.",
+      "quote": "get_or_init(|| Thread::new(sys::thread::Thread::get_name()))",
+      "status": "unverified",
+      "check": "Can the global allocator or a panic hook call thread::current() while get_name() is allocating? Test with a custom #[global_allocator] that calls thread::current() on a foreign thread."
+    },
+    {
+      "id": "A3",
+      "text": "A 16-byte buffer is always enough for pthread_getname_np on Linux (15 chars plus NUL).",
+      "quote": "const TASK_COMM_LEN: usize = 16;",
+      "status": "unverified",
+      "check": "Confirm the kernel and libc contract. glibc and musl return ERANGE if the buffer is too small, and that case is silently mapped to None."
+    },
+    {
+      "id": "A4",
+      "text": "When GetThreadDescription returns a non-negative HRESULT, the returned PWSTR is non-null and NUL-terminated.",
+      "quote": "while *ptr.add(len) != 0 {",
+      "status": "unverified",
+      "check": "Read the GetThreadDescription docs and test on a thread whose description was never set. Does it return S_OK with an empty string or a null pointer?"
+    },
+    {
+      "id": "A5",
+      "text": "libc::pthread_getname_np exists and links on every target matched by target_os = \"linux\" (musl, old glibc) and on every Apple target listed.",
+      "quote": "libc::pthread_getname_np(libc::pthread_self()",
+      "status": "unverified",
+      "check": "Cross-compile std for linux-musl and for the oldest supported glibc, and for ios, tvos and watchos, and check that the symbol links."
+    },
+    {
+      "id": "A6",
+      "text": "The added test exercises the behavior change (a foreign thread getting its OS name through THREAD_INFO).",
+      "quote": "Thread::get_name().unwrap().as_c_str()",
+      "status": "contradicted",
+      "check": "Does any test spawn a non-std thread and call thread::current().name()?",
+      "evidence": [
+        {
+          "ref": "change.diff:377",
+          "observation": "The test calls sys::thread::Thread::get_name() directly inside a std-spawned thread. It never goes through ThreadInfo::with, so the changed call site at change.diff:351 has no test."
+        }
+      ]
+    }
+  ],
+  "attacks": [
+    {
+      "class": "key-assumptions",
+      "assumption": "A6",
+      "quote": "Thread::get_name().unwrap().as_c_str()",
+      "attack": "The only new test checks the platform helper in isolation. A regression in the real behavior change would go unnoticed: for example thread::current().name() still returning None on a foreign thread, or the OnceCell initializer not being reached. The test also asserts nothing on the unsupported targets that return None.",
+      "check": "Add a test that spawns a thread through the OS (pthread_create or CreateThread via FFI), sets its name, and asserts thread::current().name() equals it.",
+      "impact": 3,
+      "plausibility": 4
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A2",
+      "quote": "get_or_init(|| Thread::new(sys::thread::Thread::get_name()))",
+      "attack": "get_name() now allocates (vec![0u8; ...], CString) inside the lazy initializer of the thread handle. If thread::current() is first called from an allocator hook, a signal handler, or a TLS destructor, the initializer can recurse into itself (OnceCell reentrancy panic) or abort. Before this change the initializer was allocation-free for the name.",
+      "check": "Write a #[global_allocator] that calls thread::current() or thread::park() on a foreign thread's first allocation, and run it on Linux, macOS and Windows.",
+      "impact": 4,
+      "plausibility": 2
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A4",
+      "quote": "while *ptr.add(len) != 0 {",
+      "attack": "On Windows the code derefs ptr with no null check after a non-negative HRESULT. If a success code ever comes back with a null PWSTR, this is a null deref in an unsafe block inside std. The data-length loop is also unbounded if the buffer is not NUL-terminated.",
+      "check": "Call GetThreadDescription on a thread that never had SetThreadDescription called and print the HRESULT and ptr. Also test on Wine and older Win10 builds.",
+      "impact": 4,
+      "plausibility": 1
+    },
+    {
+      "class": "abuse",
+      "assumption": "A4",
+      "quote": "Some(CString::from_vec_unchecked(name))",
+      "attack": "The unchecked constructor skips the interior-NUL check. It is only sound because the preceding loop stops at the first 0 u16 and from_utf16_lossy cannot emit a 0 byte from nonzero input. A later refactor of that loop, or a thread name set by another library or process, would turn a data-dependent assumption into UB for foreign-thread names, which are an untrusted input.",
+      "check": "Fuzz SetThreadDescription with arbitrary UTF-16 (lone surrogates, 0xFFFF, very long strings) and confirm the resulting bytes never contain 0.",
+      "impact": 3,
+      "plausibility": 1
+    },
+    {
+      "class": "scale",
+      "assumption": "A1",
+      "quote": "This mostly affects foreign threads at the moment",
+      "attack": "Every foreign thread that touches thread::current() now pays a syscall (pthread_getname_np reads /proc on some Linux libcs) plus two heap allocations on first use. In a host that creates many short-lived foreign threads (JNI, plugin hosts, thread pools in C++ embedders), this adds per-thread startup cost and allocator pressure that did not exist before.",
+      "check": "Benchmark creating 100k pthreads from C, each calling a Rust function that uses thread::current(), before and after the change.",
+      "impact": 2,
+      "plausibility": 3
+    },
+    {
+      "class": "dependency",
+      "assumption": "A5",
+      "quote": "libc::pthread_getname_np(libc::pthread_self()",
+      "attack": "The Linux implementation hard-depends on pthread_getname_np, which is a GNU extension. It is missing from some libc builds (old glibc, some musl versions), and the cfg only tests target_os = \"linux\", not the libc. A missing symbol breaks linking of std itself for those targets rather than degrading to None.",
+      "check": "Build std for x86_64-unknown-linux-musl and for the minimum supported glibc, and grep the libc crate for the pthread_getname_np declaration on each.",
+      "impact": 4,
+      "plausibility": 2
+    },
+    {
+      "class": "dependency",
+      "assumption": "A5",
+      "quote": "SetLastError(ERROR_CALL_NOT_IMPLEMENTED as DWORD); E_NOTIMPL",
+      "attack": "GetThreadDescription needs Windows 10 1607. The compat fallback returns E_NOTIMPL, so older Windows silently gets None, and name behavior then differs by OS version with no documentation of that. A dynamic load of the symbol also adds a new runtime dependency path on kernel32 exports.",
+      "check": "Run the new test on Windows 8.1 or 10 pre-1607, or under a compat layer, and confirm the fallback path returns None without panicking.",
+      "impact": 2,
+      "plausibility": 3
+    },
+    {
+      "class": "reversibility",
+      "assumption": "A1",
+      "quote": "This PR changes it to use the OS thread name by default.",
+      "attack": "The user-visible result of thread::current().name() on foreign threads changes from None to Some(os_name). Panic messages (\"thread '<unnamed>'\" becoming a named thread), logs and tests that match on those strings change. Once shipped in a stable release, code starts depending on the new names, so a revert is itself a behavior change.",
+      "check": "Search crates.io and the repo for tests asserting on '<unnamed>' for foreign threads. Check whether the change is mentioned in release notes and whether a crater run was done.",
+      "impact": 3,
+      "plausibility": 3
+    }
+  ],
+  "skipped_classes": []
+}

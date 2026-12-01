@@ -1,0 +1,162 @@
+{
+  "schema": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "num_idle_threads() is an accurate count of workers that can still take a new task, so 'idle > 0' means a notify will be consumed by a free worker.",
+      "quote": "if self.inner.metrics.num_idle_threads() == 0 {",
+      "status": "contradicted",
+      "check": "Grep every inc/dec of num_idle_threads in pool.rs after the patch; spawn 8 tasks in a burst against 1 idle worker and read num_threads.",
+      "evidence": [
+        {
+          "ref": "change.diff:222",
+          "observation": "The spawner-side dec_num_idle_threads() when notifying is removed."
+        },
+        {
+          "ref": "change.diff:291",
+          "observation": "The idle count is now decremented only by the worker after it wakes and receives a task, so several back-to-back spawns all see idle > 0 and only call notify_one, with no new thread spawned."
+        }
+      ]
+    },
+    {
+      "id": "A2",
+      "text": "The implementation adapts the number of shards to concurrency, as the description claims.",
+      "quote": "The implementation adapts to concurrency levels by using fewer shards when thread count is low",
+      "status": "contradicted",
+      "check": "Grep for NUM_SHARDS and any dynamic shard-count logic in sharded_queue.rs.",
+      "evidence": [
+        {
+          "ref": "change.diff:395",
+          "observation": "NUM_SHARDS is a compile-time constant 16 for non-loom builds."
+        },
+        {
+          "ref": "change.diff:502",
+          "observation": "push always uses NUM_SHARDS; nothing adapts to thread count."
+        }
+      ]
+    },
+    {
+      "id": "A3",
+      "text": "A task pushed after the lock-free shutdown check will still be run or cancelled by someone, since workers may already have drained and exited.",
+      "quote": "// Check shutdown without holding the lock",
+      "status": "unverified",
+      "check": "Loom or stress test: call spawn_blocking(mandatory) concurrently with BlockingPool::shutdown while idle > 0 or at thread_cap, then assert every task ran or was cancelled.",
+      "evidence": []
+    },
+    {
+      "id": "A4",
+      "text": "A worker that times out and exits cannot strand a task, because the spawner only notifies when idle > 0 and a worker is waiting.",
+      "quote": "if timeout_result.timed_out() && *guard == 0 {",
+      "status": "unverified",
+      "check": "Stress test with a tiny keep_alive and a single worker: push task and notify just as the worker times out, then check the task runs.",
+      "evidence": []
+    },
+    {
+      "id": "A5",
+      "text": "The notification counter stays small and meaningful, because each notify corresponds to a worker wakeup.",
+      "quote": "need to be picked up by idle workers.",
+      "status": "unverified",
+      "check": "Run the pool at thread_cap with all workers busy in a loop of spawn_blocking and read condvar_mutex after N spawns; BUSY workers pop via pop() without touching the counter.",
+      "evidence": []
+    },
+    {
+      "id": "A6",
+      "text": "The benchmark (spawn-only, 100 batches of 16 tasks) represents real blocking-pool workloads, so the improvement generalizes and the 1-thread regression is harmless.",
+      "quote": "Benchmark results (spawning 100 batches of 16 tasks per thread):",
+      "status": "unverified",
+      "check": "Benchmark with workers that actually execute and finish tasks (fs, mixed durations), idle-heavy pools, and single-threaded spawners; compare p99 latency and CPU use.",
+      "evidence": []
+    },
+    {
+      "id": "A7",
+      "text": "thread_rng_n is safe to call from any thread that calls spawn_blocking, including threads outside a runtime or in TLS teardown.",
+      "quote": "crate::runtime::context::thread_rng_n(num_shards as u32) as usize",
+      "status": "unverified",
+      "check": "Call spawn_blocking from a TLS destructor and from a non-runtime thread, and check whether CONTEXT.with panics.",
+      "evidence": []
+    }
+  ],
+  "attacks": [
+    {
+      "class": "key-assumptions",
+      "assumption": "A1",
+      "quote": "if self.inner.metrics.num_idle_threads() == 0 {",
+      "attack": "The spawner no longer decrements the idle count when it notifies. A burst of N spawns with one idle worker sees idle > 0 every time, so none of them spawns a thread. All N tasks queue behind a single worker even though num_threads is below thread_cap. Latency for blocking tasks rises and the pool under-provisions, which the old exact counter prevented.",
+      "check": "Test: new runtime, one idle blocking worker, spawn 8 tasks that each sleep 100ms from one thread, and assert num_blocking_threads grows towards 8.",
+      "impact": 4,
+      "plausibility": 4
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A4",
+      "quote": "if timeout_result.timed_out() && *guard == 0 {",
+      "attack": "Lost task on the keep-alive timeout. A worker still counted idle times out with the counter at 0 and exits with WaitResult::Timeout, without re-checking the shards. A concurrent spawn_task has pushed to a shard but not yet called notify_one, having seen idle > 0. If that was the last worker, the task sits in the queue with no thread and no spawn, and its JoinHandle hangs until a later spawn happens to create a thread.",
+      "check": "Stress test with keep_alive near 0 and a single worker, repeated spawn_blocking with awaits, looking for hangs. Add a loom model with more than one shard.",
+      "impact": 5,
+      "plausibility": 3
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A3",
+      "quote": "// Shutdown raced with our push. The task is in the",
+      "attack": "The shutdown race is only handled in one branch. The lock-free is_shutdown() check passes, the task is pushed, and workers drain and exit. The drain-on-race code runs only when idle == 0 and num_threads < thread_cap. In the 'idle > 0' branch and the at-cap branch the code only calls notify_one, so the task stays in a shard that nobody will ever drain. Mandatory (spawn_mandatory_blocking / fs) tasks are then never run or cancelled and their futures hang.",
+      "check": "Loom test that races spawn_mandatory_blocking against BlockingPool::shutdown with idle > 0 and at thread_cap; assert every pushed task is run or shut down.",
+      "impact": 4,
+      "plausibility": 3
+    },
+    {
+      "class": "abuse",
+      "assumption": "A5",
+      "quote": "// At max threads, notify anyway in case threads are waiting",
+      "attack": "At thread_cap every spawn increments the u32 counter in notify_one, but busy workers drain shards with pop() and never decrement it. The counter grows with every spawn. A flood of spawn_blocking calls causes (a) stale counts that make an idle worker spin through repeated 16-shard scans before it can reach the keep-alive timeout, and (b) an eventual u32 overflow: panic in debug builds, silent wrap in release builds that loses wakeups.",
+      "check": "Run the pool at cap with a loop of spawn_blocking and watch the counter and idle-worker CPU; test with the counter pre-set near u32::MAX.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "scale",
+      "assumption": "A6",
+      "quote": "The blocking pool's task queue was protected by a single mutex, causing severe contention",
+      "attack": "A single global mutex remains on the hot path: every spawn takes condvar_mutex in notify_one, and every worker takes it in wait_for_task. Contention is moved, not removed, once workers are real and the pool is idle-heavy. In addition, each empty pop() locks up to 16 shard mutexes, so idle polling and the end of every BUSY loop cost 16 lock acquisitions. The benchmark only spawns and so may hide this.",
+      "check": "Benchmark with 16+ spawning threads and tasks that complete, in an idle-heavy pool, and profile condvar_mutex wait time and shard lock counts; compare with the old queue.",
+      "impact": 3,
+      "plausibility": 4
+    },
+    {
+      "class": "scale",
+      "assumption": "A2",
+      "quote": "The implementation adapts to concurrency levels by using fewer shards when thread count is low",
+      "attack": "The code uses a fixed 16 shards, so the description's adaptive claim is false. At low concurrency each worker scans shards in order from worker_thread_id, tasks are placed randomly, and FIFO order across tasks is lost. The 1-thread slowdown is attributed to 'sharded infrastructure' and accepted without a fix. Reviewers who approved because of the 'adapts' claim approved something that is not in the diff.",
+      "check": "Grep the diff for dynamic shard selection (none found) and benchmark 1 and 2 threads with a no-op task.",
+      "impact": 2,
+      "plausibility": 5
+    },
+    {
+      "class": "dependency",
+      "assumption": "A7",
+      "quote": "pub(crate) fn thread_rng_n(n: u32) -> u32 {",
+      "attack": "The blocking path now depends on the runtime context's thread-local RNG, and the cfg is widened to feature = \"rt\" so it compiles for blocking spawn. spawn_blocking can be called from threads with no runtime context or during TLS teardown. If CONTEXT.with panics after destruction, spawn_blocking now panics where it previously could not. The loom build uses a different path (a counter and a single shard), so the real path is never model-checked.",
+      "check": "Call spawn_blocking from a TLS destructor and from a plain std::thread with a Handle; build with each feature combination (rt only, no sync/macros) and under loom.",
+      "impact": 3,
+      "plausibility": 2
+    },
+    {
+      "class": "reversibility",
+      "assumption": "A1",
+      "quote": "let prev_idle = self.metrics.dec_num_idle_threads();",
+      "attack": "The change removes the exact idle accounting and the underflow assert ('num_idle_threads underflowed on thread exit'), and changes what the blocking-pool metrics mean. There is no flag or tunable (shard count is const), and the change was already merged. A rollback means a revert of the whole queue and thread-management rewrite, and any user relying on the new behavior (queue order, metric values) is affected. Without the assert, accounting drift is silent, so a problem may only surface in production metrics.",
+      "check": "Compare num_idle_blocking_threads and blocking_queue_depth metrics before and after on a workload; confirm a clean revert of this PR passes the old tests.",
+      "impact": 3,
+      "plausibility": 3
+    }
+  ],
+  "skipped_classes": []
+}

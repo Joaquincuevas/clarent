@@ -1,0 +1,115 @@
+{
+  "schema": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "Adding stable inherent identity methods (`as_str`, `as_slice`, `as_mut_slice`, `as_c_str`, `as_os_str`, `as_path`) does not collide with same-named methods in downstream crates (extension traits on `str`/`[T]`/`Path`/`OsStr`/`CStr`), which would change method resolution because inherent methods win over trait methods at the same autoderef step. The description never mentions a crater run or an ecosystem search.",
+      "quote": "pub const fn as_slice(&self) -> &[T] {",
+      "status": "unverified",
+      "check": "Look for a crater report on the PR or tracking issue rust-lang/rust#130366. If there is none, grep a crates.io corpus for `fn as_str(&self)`, `fn as_slice(&self)` and `fn as_path(&self)` inside `impl ... for str`/`[T]`/`Path`."
+    },
+    {
+      "id": "A2",
+      "text": "The only remaining use of the `str_as_str` feature gate in the repository is the one removed from alloctests; no other crate, tool or test still has `#![feature(str_as_str)]`.",
+      "quote": "#![feature(str_as_str)]",
+      "status": "unverified",
+      "check": "Run `grep -rn str_as_str .` at the PR head, covering library/, compiler/, src/tools, tests/ui and the feature-gate tests. Any hit is a stale gate or a `stable_features` warning."
+    },
+    {
+      "id": "A3",
+      "text": "The `CURRENT_RUSTC_VERSION` placeholder is rewritten to the correct release version by the release tooling, and the PR lands before the relevant beta branch cut, so the `since` value on all 7 stable attributes is right.",
+      "quote": "#[stable(feature = \"str_as_str\", since = \"CURRENT_RUSTC_VERSION\")]",
+      "status": "unverified",
+      "check": "Confirm the merge date (2026-02-21) against the beta branch date for that release and check that the placeholder is replaced in the release branch."
+    },
+    {
+      "id": "A4",
+      "text": "Const-stability of every method, including the `&mut self` one, is something the team is willing to commit to forever, with no change to the signatures or the shared feature name.",
+      "quote": "pub const fn as_mut_slice(&mut self) -> &mut [T] {",
+      "status": "unverified",
+      "check": "Ask whether the FCP discussion covered const-stability of `as_mut_slice` and whether any in-tree or ecosystem use depends on it."
+    },
+    {
+      "id": "A5",
+      "text": "The ByteStr counterparts stay gated behind `bstr` and are not accidentally stabilized by this change.",
+      "quote": "remain gated behind `bstr` feature gate",
+      "status": "verified",
+      "check": "Confirm the ByteStr attributes still say `bstr` after the diff.",
+      "evidence": [
+        {
+          "ref": "change.diff:22",
+          "observation": "`as_byte_str` keeps `#[unstable(feature = \"bstr\", issue = \"134915\")]`; only the commented-out `str_as_str` line was removed."
+        },
+        {
+          "ref": "description.md:7",
+          "observation": "The description states that the ByteStr methods remain gated behind the `bstr` feature gate."
+        }
+      ]
+    }
+  ],
+  "attacks": [
+    {
+      "class": "key-assumptions",
+      "assumption": "A1",
+      "quote": "pub const fn as_slice(&self) -> &[T] {",
+      "attack": "The new inherent `<[T]>::as_slice` shadows any trait method of the same name that downstream code implements on `[T]` or reaches through autoderef. A crate with an extension trait providing `as_slice` or `as_str` on these types, possibly returning a different type, silently resolves to the new inherent method after upgrading the compiler. That produces type errors or a behavior change in code that was not touched. The PR text gives no evidence that compatibility was measured.",
+      "check": "Look for a crater run on rust-lang/rust#151603 or #130366. Otherwise grep a crates.io corpus for `fn as_str(&self)`, `fn as_slice(&self)` and `fn as_path(&self)` in trait impls for str, slices, Path, OsStr and CStr.",
+      "impact": 4,
+      "plausibility": 3
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A2",
+      "quote": "#![feature(str_as_str)]",
+      "attack": "The diff removes the gate from only one file, library/alloctests/tests/lib.rs. Any other crate, tool or test that still enables `str_as_str` now hits the `stable_features` lint. If the build treats warnings as errors, stage builds or tool builds fail. Doc or feature-gate UI tests that expect the old unstable error would also fail.",
+      "check": "Run `grep -rn str_as_str .` at the PR head and build the library, tools and ui tests with warnings denied.",
+      "impact": 2,
+      "plausibility": 3
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A5",
+      "quote": "// #[unstable(feature = \"str_as_str\", issue = \"130366\")]",
+      "attack": "The ByteStr methods are left gated behind `bstr`, and the deleted comment was the only marker tying them to `str_as_str`. Generic or documented code that treats all string-like types uniformly (`as_str`, `as_slice`, `as_c_str`, `as_os_str`, `as_path`) has no stable counterpart on ByteStr. When `bstr` is stabilized later, nobody is reminded that its `as_*` methods must keep the same naming and signature as the already-stable ones.",
+      "check": "Check whether tracking issue rust-lang/rust#134915 records the `as_byte_str` and `as_mut_byte_str` signature decision and its relation to the now-stable family.",
+      "impact": 2,
+      "plausibility": 2
+    },
+    {
+      "class": "dependency",
+      "assumption": "A3",
+      "quote": "#[stable(feature = \"str_as_str\", since = \"CURRENT_RUSTC_VERSION\")]",
+      "attack": "All seven stable attributes across core and std depend on the release process replacing `CURRENT_RUSTC_VERSION` correctly. If the PR lands after a beta cut, or the substitution is missed on a backport, the docs and the stability check report the wrong release. Users on that release then see a method as available since a version that does not contain it.",
+      "check": "Compare the merge date 2026-02-21 with the release calendar for the version that ships these methods and inspect the rendered `since` values in the release docs.",
+      "impact": 2,
+      "plausibility": 2
+    },
+    {
+      "class": "reversibility",
+      "assumption": "A4",
+      "quote": "#[rustc_const_stable(feature = \"str_as_str\", since = \"CURRENT_RUSTC_VERSION\")]",
+      "attack": "Once stable, the names, signatures and const-stability of the six methods cannot be removed or narrowed without breaking users. If the team later prefers a trait-based or `Deref`-based solution, or discovers that the inherent names block a better API, this change locks the choice in permanently. The description shows no alternatives considered and no rollback story beyond the pending FCP.",
+      "check": "Read the FCP thread on rust-lang/rust#130366 for alternatives and objections, particularly on const-stability of `as_mut_slice`.",
+      "impact": 4,
+      "plausibility": 2
+    }
+  ],
+  "skipped_classes": [
+    {
+      "class": "abuse",
+      "reason": "The methods are pure identity functions (`self`) that take no input, perform no I/O, touch no privileges and contain no unsafe code, so there is no attacker-controlled surface in this diff."
+    },
+    {
+      "class": "scale",
+      "reason": "Each method is an `#[inline]` identity function with no allocation, loops or shared state, so there is no volume-dependent behavior. Ecosystem-scale name collisions are covered under key-assumptions."
+    }
+  ]
+}

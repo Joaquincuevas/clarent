@@ -1,0 +1,258 @@
+{
+  "title": "Build takes twice as long with webpack >=5.92.0 compared to 5.91.0 (devtool source-map, development mode)",
+  "question": "Why does a development-mode build with devtool 'source-map' take much longer on webpack >=5.92.0 than on 5.91.0, with most of the time spent in sealing after hashing?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "A change between 5.91.0 and 5.92.0 slows source-map generation or processing (SourceMapDevToolPlugin / asset processing during seal) when devtool is 'source-map' or 'inline-*'."
+    },
+    {
+      "id": "H2",
+      "text": "The JSON module handling change in 5.92.0 (more destructuring patterns, related to #18458) makes sealing slower for projects with many JSON modules, and the slowdown only shows up in development builds with source maps."
+    },
+    {
+      "id": "H3",
+      "text": "A change to hashing or sealing in 5.92.0 (the 'after hashing' diff the maintainer linked) adds cost in development mode, and that cost is amplified when source maps are emitted."
+    },
+    {
+      "id": "H4",
+      "text": "The slowdown comes from a terser / minification regression rather than webpack core."
+    },
+    {
+      "id": "H5",
+      "text": "Something other than webpack core changed or is misconfigured (updated loaders or plugins, dependency drift, devtool enabled by another tool), so webpack's version is not the true cause."
+    },
+    {
+      "id": "H6",
+      "text": "The Svelte loader or other loaders emit large or numerous input source maps, and 5.92+ handles those more slowly. This is project-specific rather than a general core regression."
+    },
+    {
+      "id": "H7",
+      "text": "Something else not listed here.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "status": "observed",
+      "text": "Reporter says the build takes about 55 s on 5.92.0 and later (tested up to 5.93.0) versus 24 s on 5.91.0 and earlier with no other changes. The progress bar sits at 'sealing (89%) after hashing' for a long time.",
+      "ref": "https://github.com/webpack/webpack/issues/18694",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "C",
+        "H4": "I",
+        "H5": "I",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "status": "observed",
+      "text": "Reporter says production builds are fine and only development mode is slow.",
+      "ref": "https://github.com/webpack/webpack/issues/18694#issuecomment-2297532621",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "C",
+        "H4": "II",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "status": "observed",
+      "text": "Reporter narrowed the slowdown to devtool: 'source-map'. Without it, 5.92.0 is very comparable to 5.91.0.",
+      "ref": "https://github.com/webpack/webpack/issues/18694#issuecomment-2308655862",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "C",
+        "H4": "II",
+        "H5": "N",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "status": "observed",
+      "text": "Reporter says that changing only the webpack version triggers the difference. 'eval' devtool stays fast, but other options such as inline are slow.",
+      "ref": "https://github.com/webpack/webpack/issues/18694#issuecomment-2308998638",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "I",
+        "H3": "C",
+        "H4": "II",
+        "H5": "II",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "status": "observed",
+      "text": "A maintainer says the public benchmarks show no regression and are slightly faster since June.",
+      "ref": "https://github.com/webpack/webpack/issues/18694#issuecomment-2296367323",
+      "credibility": "medium",
+      "relevance": "low",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "C",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "status": "observed",
+      "text": "A maintainer states there are no devtool or source-map changes in the 5.91.0...5.92.0 compare (only TypeScript types for 'eval'), and points to JSON-related changes and the 'after hashing' diff.",
+      "ref": "https://github.com/webpack/webpack/issues/18694#issuecomment-2312742737",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "I",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "C",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E7",
+      "status": "observed",
+      "text": "Reporter's minimal repro with devtool 'source-map' compiles in 637 ms on 5.94.0 versus 390 ms on 5.91.0. With devtool 'eval' it is 367 ms versus 340 ms.",
+      "ref": "https://github.com/webpack/webpack/issues/18694#issuecomment-2314192640",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "C",
+        "H4": "II",
+        "H5": "II",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "status": "proposed",
+      "text": "In the minimal repro, bisect webpack versions 5.91.0 to 5.92.0 (and 5.91.1 if it exists) with devtool 'source-map', then bisect the commit range. The prediction is that a single change introduces the slowdown.",
+      "ref": "proposed: npm i webpack@<version> && npm run build, repeated per version/commit",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "II",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "status": "proposed",
+      "text": "Run the repro on 5.91.0 and 5.94.0 with node --cpu-prof (or ProfilingPlugin) and compare the hot functions during sealing. The prediction under H1 or H3 is that time concentrates in source-map or hash code on the newer version only.",
+      "ref": "proposed: node --cpu-prof node_modules/webpack/bin/webpack.js",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "CC",
+        "H4": "II",
+        "H5": "I",
+        "H6": "I",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "status": "proposed",
+      "text": "Compare devtool variants on both versions: 'source-map', 'inline-source-map', 'cheap-source-map', 'hidden-source-map' and false. The prediction is that every variant that emits a full source map is slower on 5.92+, and false is not.",
+      "ref": "proposed: loop over devtool values x webpack versions",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "CC",
+        "H2": "II",
+        "H3": "C",
+        "H4": "II",
+        "H5": "N",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "status": "proposed",
+      "text": "Run the real project on 5.92+ with source-map but with the JSON modules and the ./languages lazy JSON context excluded or stubbed. If time returns to the 5.91.0 level, JSON handling is implicated.",
+      "ref": "proposed: stub ./languages/*.json via resolve.alias or IgnorePlugin, compare timings",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "II",
+        "H2": "CC",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "status": "proposed",
+      "text": "Build the real project with mode 'production' plus devtool 'source-map', and development mode with devtool false, on 5.91.0 and 5.92.0. This separates the mode from the devtool. H1 predicts production plus source-map is also slow, while H3 and H4 predict it may not be.",
+      "ref": "proposed: webpack --mode production --devtool source-map; webpack --mode development --devtool false",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "I",
+        "H4": "I",
+        "H5": "N",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T6",
+      "status": "proposed",
+      "text": "Build the real project on 5.92+ with the Svelte loader's source-map output disabled, or with plain JS only. If the slowdown disappears, the loader's source maps are implicated rather than core.",
+      "ref": "proposed: disable svelte-loader sourcemap option / exclude .svelte files",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "I",
+        "H2": "N",
+        "H3": "I",
+        "H4": "N",
+        "H5": "C",
+        "H6": "CC",
+        "H7": "N"
+      }
+    }
+  ]
+}

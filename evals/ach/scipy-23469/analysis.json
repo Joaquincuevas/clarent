@@ -1,0 +1,252 @@
+{
+  "title": "scipy.stats.multivariate_normal.cdf is ~180x slower and less precise since SciPy 1.16.0",
+  "question": "Why does multivariate_normal.cdf on 1000 bivariate points take ~270 ms in SciPy 1.16.0/1.16.1 versus 1.63 ms in 1.15.3, with worse numerical precision?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "The old code had a dedicated bivariate (2-D) fast path that the 1.16 rewrite dropped, so 2-D inputs now go through the generic multi-dimensional integrator. Predicts the regression is largest at d=2 and much smaller at d>=3."
+    },
+    {
+      "id": "H2",
+      "text": "The generic replacement integrator introduced in gh-22298 is slow in every dimension (pure Python/NumPy overhead, not compiled). Predicts 1.16.x is also much slower than 1.15.3 at d=3, 5, etc., and profiling shows time in Python-level code."
+    },
+    {
+      "id": "H3",
+      "text": "Default accuracy or sample-count parameters (abseps, releps, maxpts, QMC points) changed so the integrator draws far more samples per point. Predicts that loosening the tolerances restores the speed."
+    },
+    {
+      "id": "H4",
+      "text": "The new implementation integrates each of the 1000 query points separately, with per-point Python and validation overhead, where the old code was vectorized. Predicts runtime scales linearly with the number of points and the per-call overhead for a single point is large."
+    },
+    {
+      "id": "H5",
+      "text": "The loss of precision is a separate effect: the new method is a randomized QMC estimate with looser default error control, while the old method gave a (near-)deterministic or analytic result. Predicts the error against the analytic reference is larger and varies from run to run."
+    },
+    {
+      "id": "H6",
+      "text": "The slowdown is specific to a build, platform or BLAS/LAPACK setup. Predicts it is not reproducible on all platforms."
+    },
+    {
+      "id": "H7",
+      "text": "Something else not listed here explains the regression.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "status": "observed",
+      "text": "Reporter timed model(rng.normal(size=(2, 1000)), 0, 0, 1, 1, 0) (bivariate normal cdf at 1000 points): v1.15.3 1.63 ms, v1.16.0 286 ms, v1.16.1 265 ms.",
+      "ref": "https://github.com/scipy/scipy/issues/23469",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "status": "observed",
+      "text": "Reporter states numerical precision is also worse since 1.16.0, and iminuit unit tests that passed for years now fail.",
+      "ref": "https://github.com/scipy/scipy/issues/23469",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "N",
+        "H5": "CC",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "status": "observed",
+      "text": "Reporter states the regression was tested on MacOS and Linux.",
+      "ref": "https://github.com/scipy/scipy/issues/23469",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "II",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "status": "observed",
+      "text": "The benchmark uses a 2-D distribution with rho=0 (diagonal covariance) and 1000 query points via frozen multivariate_normal(...).cdf(xy.T).",
+      "ref": "https://github.com/scipy/scipy/issues/23469",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "C",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "status": "observed",
+      "text": "Timings are essentially unchanged between 1.16.0 (286 ms) and 1.16.1 (265 ms), so the cause arrived with the 1.16.0 change and was not fixed by 1.16.1.",
+      "ref": "https://github.com/scipy/scipy/issues/23469",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "status": "observed",
+      "text": "A commenter quotes from gh-22298 that the replacement code is 'obscenely slow' and probably needs cythonizing or pythranizing (see gh-17410), i.e. the slowness was known when the replacement was merged.",
+      "ref": "https://github.com/scipy/scipy/issues/23469#issuecomment-3192682577",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "CC",
+        "H3": "N",
+        "H4": "C",
+        "H5": "N",
+        "H6": "I",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E7",
+      "status": "observed",
+      "text": "A commenter says the slowdown has to do with the bivariate special case in the old code and the lack of one now.",
+      "ref": "https://github.com/scipy/scipy/issues/23469#issuecomment-3192856601",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "status": "proposed",
+      "text": "Time cdf for 1000 points at d=3 and d=5 (rho=0) on 1.15.3 and 1.16.1. Outcome A: the 1.16.1/1.15.3 ratio is much smaller than 180x at d>=3 (the old code was also slow outside d=2). Ratings are for outcome A.",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "II",
+        "H3": "N",
+        "H4": "I",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "status": "proposed",
+      "text": "Profile cdf on 1.16.1 with cProfile for the reported 2-D case. Outcome B: most time is in Python-level per-point loops or wrapper code, not in the numerical kernel. Ratings are for outcome B.",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "CC",
+        "H3": "II",
+        "H4": "CC",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "status": "proposed",
+      "text": "Time cdf on 1.16.1 with 1, 10, 100, 1000 and 10000 points. Outcome C: runtime grows linearly with the number of points, with ~0.27 ms or more per point, and little fixed overhead. Ratings are for outcome C.",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "CC",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "status": "proposed",
+      "text": "On 1.16.1, call cdf with looser tolerances or a smaller maxpts/abseps and compare the runtime with the default. Outcome D: runtime stays about the same, so sample count is not the driver. Ratings are for outcome D.",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "II",
+        "H4": "C",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "status": "proposed",
+      "text": "With rho=0 compare cdf against the analytic product norm.cdf(x)*norm.cdf(y) on 1.15.3 and 1.16.1, repeating the call several times. Outcome E: the 1.16.1 error is larger and differs between repeated calls, while 1.15.3 is near machine precision and reproducible. Ratings are for outcome E.",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "I",
+        "H4": "N",
+        "H5": "CC",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T6",
+      "status": "proposed",
+      "text": "Inspect git log/blame for scipy/stats/_multivariate.py between 1.15.3 and 1.16.0, checking whether a bivariate branch of the mvn cdf code was removed in gh-22298. Outcome F: a dedicated 2-D path existed in 1.15.3 and has no equivalent in 1.16.0. Ratings are for outcome F.",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    }
+  ]
+}

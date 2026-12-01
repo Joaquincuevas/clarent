@@ -1,0 +1,304 @@
+{
+  "title": "Memory leak in model_rebuild(force=True) for mutually recursive discriminated-union models (pydantic #12446)",
+  "question": "Why do SchemaValidator and SchemaSerializer objects accumulate without being freed when mutually recursive Pydantic models are repeatedly rebuilt with model_rebuild(force=True)?",
+  "hypotheses": [
+    {
+      "id": "h1",
+      "text": "Sequential, non-atomic rebuilds make each new validator capture the old-generation validators of models not yet rebuilt. Each generation then pins the previous one and none can be freed."
+    },
+    {
+      "id": "h2",
+      "text": "Strong Arc references inside pydantic-core's Definitions (Arc<OnceLock<..>>) form reference cycles between validators of mutually recursive models, and Rust Arc has no cycle collection."
+    },
+    {
+      "id": "h3",
+      "text": "The leak is a regression introduced in pydantic 2.12.4 by a specific pydantic-core change (reported bisect: commit 4c9bec8a). Earlier versions such as 2.12.3 do not retain old validators."
+    },
+    {
+      "id": "h4",
+      "text": "PrebuiltValidator holds strong Py<SchemaValidator> references to other models' validators. These Python-level references keep old validators alive across rebuilds."
+    },
+    {
+      "id": "h5",
+      "text": "The retention is in Python-side pydantic state (for example class attributes, __pydantic_core_schema__, namespace or schema caches, or generated schema objects). pydantic-core validators are only kept alive indirectly."
+    },
+    {
+      "id": "h6",
+      "text": "pydantic-core objects hold references that Python's GC cannot see (no traversal of Rust-held references), so cycles through them are uncollectable even though they are ordinary garbage."
+    },
+    {
+      "id": "catch_all",
+      "text": "Something else causes the accumulation.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e1",
+      "text": "Reporter states that repeatedly calling model_rebuild(force=True) on models with recursive dependencies makes process memory gradually increase. Version shown: pydantic 2.12.3, pydantic-core 2.41.4, Python 3.13.5, macOS arm64.",
+      "ref": "https://github.com/pydantic/pydantic/issues/12446",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "h1": "C",
+        "h2": "C",
+        "h3": "I",
+        "h4": "C",
+        "h5": "C",
+        "h6": "C",
+        "catch_all": "N"
+      }
+    },
+    {
+      "id": "e2",
+      "text": "After gc.collect() every 1000 rebuild cycles, SchemaSerializer count goes 3016, 6016, 9016 and SchemaValidator count goes 3014, 6014, 9014 (about 3 of each per cycle). RSS goes 159 MB, 212 MB, 264 MB.",
+      "ref": "https://github.com/pydantic/pydantic/issues/12446#issuecomment-3466524015",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "h1": "C",
+        "h2": "C",
+        "h3": "N",
+        "h4": "C",
+        "h5": "C",
+        "h6": "C",
+        "catch_all": "N"
+      }
+    },
+    {
+      "id": "e3",
+      "text": "Commenter reports that removing \"Collection\" and \"BlockGroup\" from the Block union (leaving no recursion) makes the issue not occur (\"does not seem to occur\").",
+      "ref": "https://github.com/pydantic/pydantic/issues/12446#issuecomment-3466524015",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "h1": "C",
+        "h2": "C",
+        "h3": "N",
+        "h4": "C",
+        "h5": "I",
+        "h6": "N",
+        "catch_all": "N"
+      }
+    },
+    {
+      "id": "e4",
+      "text": "memalot could not find referrers of the leaked SchemaValidator instances. The commenter speculates they may be kept alive by native code.",
+      "ref": "https://github.com/pydantic/pydantic/issues/12446#issuecomment-3466524015",
+      "credibility": "medium",
+      "relevance": "medium",
+      "status": "observed",
+      "ratings": {
+        "h1": "I",
+        "h2": "C",
+        "h3": "N",
+        "h4": "N",
+        "h5": "I",
+        "h6": "C",
+        "catch_all": "N"
+      }
+    },
+    {
+      "id": "e5",
+      "text": "Commenter quotes pydantic-core definitions.rs showing Definitions<T> as a map to Definition<T> { value: Arc<OnceLock<T>> } (strong Arc) and argues validators of Collection and BlockGroup hold Arcs to each other. They say they are unsure the approach fully addresses the leak.",
+      "ref": "https://github.com/pydantic/pydantic/issues/12446#issuecomment-3469449997",
+      "credibility": "low",
+      "relevance": "medium",
+      "status": "observed",
+      "ratings": {
+        "h1": "N",
+        "h2": "C",
+        "h3": "N",
+        "h4": "N",
+        "h5": "N",
+        "h6": "N",
+        "catch_all": "N"
+      }
+    },
+    {
+      "id": "e6",
+      "text": "Another commenter states the Arc-cycle problem in Definitions was solved in 2023 (pydantic-core PR 1125) and that DefinitionRef already uses Weak references.",
+      "ref": "https://github.com/pydantic/pydantic/issues/12446#issuecomment-3732773271",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "h1": "N",
+        "h2": "II",
+        "h3": "N",
+        "h4": "N",
+        "h5": "N",
+        "h6": "N",
+        "catch_all": "N"
+      }
+    },
+    {
+      "id": "e7",
+      "text": "A maintainer says they can confirm the leak using memray and will look into it.",
+      "ref": "https://github.com/pydantic/pydantic/issues/12446#issuecomment-3513699838",
+      "credibility": "high",
+      "relevance": "medium",
+      "status": "observed",
+      "ratings": {
+        "h1": "N",
+        "h2": "N",
+        "h3": "N",
+        "h4": "N",
+        "h5": "N",
+        "h6": "N",
+        "catch_all": "N"
+      }
+    },
+    {
+      "id": "e8",
+      "text": "After rebuilding Collection, BlockGroup and PredictiveModel in that order and calling gc.collect(), gc.get_referents() on the new Collection validator shows it references the OLD PredictiveModel validator (id matched to the pre-rebuild one). Version tested: 2.12.4.",
+      "ref": "https://github.com/pydantic/pydantic/issues/12446#issuecomment-3732773271",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "h1": "CC",
+        "h2": "I",
+        "h3": "C",
+        "h4": "C",
+        "h5": "I",
+        "h6": "II",
+        "catch_all": "N"
+      }
+    },
+    {
+      "id": "e9",
+      "text": "Commenter reports that tracing gc.get_referents() shows each rebuild cycle adds about 3 validators that can never be freed because they are referenced by the next generation's validators.",
+      "ref": "https://github.com/pydantic/pydantic/issues/12446#issuecomment-3732773271",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "h1": "CC",
+        "h2": "N",
+        "h3": "N",
+        "h4": "C",
+        "h5": "I",
+        "h6": "II",
+        "catch_all": "N"
+      }
+    },
+    {
+      "id": "e10",
+      "text": "With pydantic==2.12.3 the commenter's script prints no validator references from the new Collection validator. With pydantic==2.12.4 it prints 'PredictiveModel: OLD (leaked!)'. They call this a 2.12.4 regression.",
+      "ref": "https://github.com/pydantic/pydantic/issues/12446#issuecomment-3732773271",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "h1": "N",
+        "h2": "N",
+        "h3": "CC",
+        "h4": "N",
+        "h5": "I",
+        "h6": "N",
+        "catch_all": "N"
+      }
+    },
+    {
+      "id": "e11",
+      "text": "Commenter reports the regression bisects to pydantic-core commit 4c9bec8a. The rest of the comment is cut off in the provided material.",
+      "ref": "https://github.com/pydantic/pydantic/issues/12446#issuecomment-3732773271",
+      "credibility": "medium",
+      "relevance": "medium",
+      "status": "observed",
+      "ratings": {
+        "h1": "C",
+        "h2": "N",
+        "h3": "C",
+        "h4": "N",
+        "h5": "I",
+        "h6": "N",
+        "catch_all": "N"
+      }
+    },
+    {
+      "id": "t1",
+      "text": "PROPOSED: Run the comment-1 loop (count SchemaValidator and SchemaSerializer after gc.collect() every 1000 cycles) pinned to pydantic 2.12.3 and 2.12.4 with their matching pydantic-core. Rated on the outcome 'counts keep growing on 2.12.3 as well as 2.12.4'. The issue was reported on 2.12.3, but comment 4's 2.12.3 check showed no old reference, so this resolves the conflict.",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "proposed",
+      "ratings": {
+        "h1": "N",
+        "h2": "N",
+        "h3": "II",
+        "h4": "N",
+        "h5": "C",
+        "h6": "N",
+        "catch_all": "N"
+      }
+    },
+    {
+      "id": "t2",
+      "text": "PROPOSED: Rebuild only one model (for example Collection.model_rebuild(force=True) alone) in the loop and count validators after gc.collect(). Rated on the outcome 'no unbounded growth', because the other models' validators stay a single fixed generation.",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "proposed",
+      "ratings": {
+        "h1": "CC",
+        "h2": "II",
+        "h3": "N",
+        "h4": "C",
+        "h5": "II",
+        "h6": "II",
+        "catch_all": "N"
+      }
+    },
+    {
+      "id": "t3",
+      "text": "PROPOSED: Keep a handle on the old PredictiveModel validator, run N rebuild cycles, then list its holders with gc.get_referrers() and gc.get_referents() along the chain. Rated on the outcome 'the only holders are next-generation SchemaValidator objects (no Python-side dict, cache or class attribute)'.",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "proposed",
+      "ratings": {
+        "h1": "CC",
+        "h2": "I",
+        "h3": "N",
+        "h4": "C",
+        "h5": "II",
+        "h6": "II",
+        "catch_all": "N"
+      }
+    },
+    {
+      "id": "t4",
+      "text": "PROPOSED: Build pydantic-core at the parent of commit 4c9bec8a and at 4c9bec8a, then run the comment-1 loop on both. Rated on the outcome 'validator count grows only at and after that commit'.",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "proposed",
+      "ratings": {
+        "h1": "C",
+        "h2": "N",
+        "h3": "CC",
+        "h4": "N",
+        "h5": "II",
+        "h6": "N",
+        "catch_all": "N"
+      }
+    },
+    {
+      "id": "t5",
+      "text": "PROPOSED: Run the loop under tracemalloc and compare Python-allocated memory with RSS and the validator count. Rated on the outcome 'tracemalloc stays flat while RSS and validator count grow', meaning the retained memory is native, owned by validators and not Python-level caches.",
+      "credibility": "medium",
+      "relevance": "medium",
+      "status": "proposed",
+      "ratings": {
+        "h1": "C",
+        "h2": "C",
+        "h3": "N",
+        "h4": "C",
+        "h5": "II",
+        "h6": "C",
+        "catch_all": "N"
+      }
+    }
+  ]
+}

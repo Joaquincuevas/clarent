@@ -1,0 +1,122 @@
+{
+  "schema": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "Every URL stored in ver.URLs[0] from the cached index is directly usable as the download URL (absolute), with no need for the relative-URL resolution that FindChartInRepoURL performed.",
+      "quote": "urls[d.Repository+ver.Name+ver.Version] = ver.URLs[0]",
+      "status": "unverified",
+      "check": "Read repo.FindChartInRepoURL / ChartRepository URL handling and run `helm dependency update` against a repo whose index.yaml has relative urls (e.g. `charts/foo-1.0.0.tgz`)."
+    },
+    {
+      "id": "A2",
+      "text": "Skipping the index download and load yields a meaningful performance gain, and nothing else depended on the skipped work.",
+      "quote": "improve performance of the dependency update command",
+      "status": "unverified",
+      "check": "Benchmark `helm dependency update` on a chart with many dependencies sharing one repository, before and after."
+    },
+    {
+      "id": "A3",
+      "text": "Repositories that map to the same cached index file are interchangeable, so a single in-memory load is valid for all of them.",
+      "quote": "If repositories share the",
+      "status": "unverified",
+      "check": "Check helmpath.CacheIndexFile(repoName) and how repoNames are derived, to see whether different repo URLs or credentials can map to one cache file."
+    },
+    {
+      "id": "A4",
+      "text": "Exact string equality of repository URLs is a sufficient test for 'same repository'.",
+      "quote": "If repository is already present don't add to array",
+      "status": "unverified",
+      "check": "Run `helm dependency update` with deps using `https://x/charts` and `https://x/charts/` and count index downloads. Also check whether two entries with equal URLs but different credentials or CA settings can exist."
+    },
+    {
+      "id": "A5",
+      "text": "The lookup key repository+name+version is unambiguous and the version the resolver stores is the same string findChartURL later receives.",
+      "quote": "urlsKey := repoURL + name + version",
+      "status": "unverified",
+      "check": "Confirm that dep.Version in the lock equals ver.Version, which the resolver sets via v.Original(). Construct two dependencies whose concatenations collide."
+    }
+  ],
+  "attacks": [
+    {
+      "id": "T1",
+      "class": "failure-modes",
+      "assumption": "A1",
+      "quote": "url = urls[urlsKey]",
+      "attack": "The new fast path returns the raw ver.URLs[0] from the index. The function's own doc says a relative URL is resolved by prepending repoURL, which FindChartInRepoURL did. For repositories whose index.yaml uses relative chart URLs, `helm dependency update` now tries to download a relative path and fails (or hits the wrong location). Previously it worked.",
+      "check": "Serve a repo with index.yaml `urls: [foo-1.0.0.tgz]` and run `helm dependency update` on this branch vs main. Add a test with a relative URL to TestFindChartURL.",
+      "impact": 4,
+      "plausibility": 4,
+      "evidence": [
+        {
+          "ref": "change.diff:223",
+          "observation": "The doc comment says relative URLs get repoURL prepended."
+        },
+        {
+          "ref": "change.diff:237",
+          "observation": "The cached branch assigns urls[urlsKey] directly with no prefixing or normalization."
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "class": "key-assumptions",
+      "assumption": "A2",
+      "quote": "improve performance of the dependency update command",
+      "attack": "The performance claim is not backed by any measurement, and the diff adds no tests for the new caching (loadedIndexFiles), the dedupe loop, or the urls bypass; the test edits only add the new parameter. A regression in these paths would pass CI and the speedup is unquantified.",
+      "check": "Run the benchmark from A2 and look for tests that cover shared-repo dedupe and the cached-URL path.",
+      "impact": 3,
+      "plausibility": 4,
+      "evidence": [
+        {
+          "ref": "change.diff:271",
+          "observation": "The test change only adds make(map[string]string) to downloadAll; there is no new case for the urls map or the dedupe."
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "class": "abuse",
+      "assumption": "A5",
+      "quote": "urls[d.Repository+ver.Name+ver.Version] = ver.URLs[0]",
+      "attack": "The key is built by plain concatenation with no separator. Different (repo, name, version) triples can yield the same key, e.g. repo `https://h/a`+name `bc` vs repo `https://h/ab`+name `c`. A colliding entry would overwrite another dependency's download URL, so the wrong chart (possibly from an attacker-influenced index) is fetched without going through FindChartInRepoURL. Both entries come from the chart author's own Chart.yaml, so exploitation is narrow.",
+      "check": "Write a unit test with two dependencies whose concatenated keys collide and verify the resulting URLs.",
+      "impact": 3,
+      "plausibility": 1
+    },
+    {
+      "id": "T4",
+      "class": "dependency",
+      "assumption": "A3",
+      "quote": "repo.FindChartInRepoURL(repoURL, name, version, certFile, keyFile, caFile, m.Getters)",
+      "attack": "The download-URL lookup used to depend on FindChartInRepoURL, which fetched and interpreted the index using the repo's cert, key and CA. Now the resolver and downloader are coupled through an implicit map contract, and the index is read from disk once and shared across repos keyed only by cache file path. If two repo entries share a cache file but differ in TLS or credential settings, the cached result is applied to both and the per-repo settings are no longer exercised for URL discovery.",
+      "check": "Inspect how CacheIndexFile names are derived from repoNames and whether differing credentials for the same URL are possible. Test with two entries of the same URL and different CA files.",
+      "impact": 3,
+      "plausibility": 2
+    },
+    {
+      "id": "T5",
+      "class": "scale",
+      "assumption": "A4",
+      "quote": "if item.URL == dd.Repository {",
+      "attack": "Deduplication is exact-string only, so `https://x/charts` and `https://x/charts/` (or differing case or scheme) are still treated as distinct and their index is downloaded repeatedly. On charts with many dependencies spread over such variants the claimed saving does not materialize. The check also only covers repos added in this call (`ru`), not repos already in the repo file.",
+      "check": "Count index fetches in `helm dependency update` for a Chart.yaml with URL variants and compare with the identical-URL case.",
+      "impact": 2,
+      "plausibility": 3
+    }
+  ],
+  "skipped_classes": [
+    {
+      "class": "reversibility",
+      "reason": "The change only modifies in-process control flow and internal or unexported function signatures. It writes no new persisted state and does not change the lock file format, so a plain git revert restores the previous behavior."
+    }
+  ]
+}

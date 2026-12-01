@@ -1,0 +1,225 @@
+{
+  "title": "Vite 6: ssrLoadModule with a virtual file (resolveId/load plugin) fails with 'cannot find entry point module'",
+  "question": "Why does server.ssrLoadModule('my-virtual-file.js') (or an absolute path resolved by a plugin's resolveId to a virtual id) succeed in Vite 5 but fail with 'cannot find entry point module' in Vite 6?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "Vite 6 intentionally changed ssrLoadModule so the entry id is resolved like an import specifier; the repro passes an already-resolved id ('my-virtual-file.js') instead of the user-facing id ('my-virtual-file'), so Vite 5 working was accidental and the repro is a user error."
+    },
+    {
+      "id": "H2",
+      "text": "In Vite 6 the entry id is passed through resolveId twice (first the original id, then a second pass on an already normalized/rewritten id such as '/entries'), and the second call produces an id the plugin does not handle, so the module is not found. This is a regression in the resolve/fetchModule path."
+    },
+    {
+      "id": "H3",
+      "text": "In Vite 6 the module runner/fetchModule no longer falls back to calling load() directly on an unresolved id that no resolveId hook returned. Vite 5 let load() match a raw id, Vite 6 requires a resolved id registered in the module graph."
+    },
+    {
+      "id": "H4",
+      "text": "The 'virtual:' prefix convention / null-byte handling added in Vite 6 changes how ids without that prefix are treated, so ids that are not prefixed (virtual or optionally virtual) are treated as file paths and not found."
+    },
+    {
+      "id": "H5",
+      "text": "The failure is an environment artifact of the StackBlitz repro (WebContainer, filesystem or builtins differences), not a Vite 6 behavior change."
+    },
+    {
+      "id": "H6",
+      "text": "Something else not covered by the hypotheses above.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "observed",
+      "text": "Issue author reports the repro (resolveId maps 'my-virtual-file' to 'my-virtual-file.js'; load serves 'my-virtual-file.js'; ssrLoadModule('my-virtual-file.js')) works in Vite 5 and is broken in Vite 6.",
+      "ref": "https://github.com/vitejs/vite/issues/18223",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "kind": "observed",
+      "text": "A commenter reduced the repro to a load-only plugin (no resolveId). Vite 5 StackBlitz output: { default: 'Hello, world!' }. Vite 6 StackBlitz output: \"Error: [vite] cannot find entry point module 'my-virtual-file.js'\".",
+      "ref": "https://github.com/vitejs/vite/issues/18223#issuecomment-2381077528",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "CC",
+        "H4": "C",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "kind": "observed",
+      "text": "A commenter reports that `import 'my-virtual-file.js'` (the resolved id used as an import specifier) fails in both Vite 5 and Vite 6, while `import 'my-virtual-file'` works when resolveId is provided.",
+      "ref": "https://github.com/vitejs/vite/issues/18223#issuecomment-2390654019",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "kind": "observed",
+      "text": "A commenter reports a scenario resembling the real use case: ssrLoadModule('/abs-path-to/entries') with resolveId mapping to '/abs-path-to/entries.jsx' and load serving that id. On Vite 5 resolveId is called once with the absolute path and the module loads. On Vite 6 resolveId is called with the absolute path and then again with '/entries', followed by 'cannot find entry point module /entries' from fetchModule.",
+      "ref": "https://github.com/vitejs/vite/issues/18223#issuecomment-2395359283",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "I",
+        "H2": "CC",
+        "H3": "N",
+        "H4": "N",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "kind": "observed",
+      "text": "The issue author says the real use case (Waku) has an entries file that may be real or virtual; when the user does not provide one, a fake one is generated, and they want ts/js/tsx extensions to work.",
+      "ref": "https://github.com/vitejs/vite/issues/18223#issuecomment-2395169835",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "I",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "kind": "observed",
+      "text": "The issue author suspects the logic broke after the 'virtual:' prefix was introduced and says they are unsure of best practice for an entry that may be virtual or real.",
+      "ref": "https://github.com/vitejs/vite/issues/18223#issuecomment-2408337461",
+      "credibility": "low",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "C",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E7",
+      "kind": "observed",
+      "text": "A maintainer commenter suggests a plugin pattern to provide an 'optionally virtual' entry (a StackBlitz example), implying a workaround exists within plugin code.",
+      "ref": "https://github.com/vitejs/vite/issues/18223#issuecomment-2396312829",
+      "credibility": "low",
+      "relevance": "low",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "kind": "proposed",
+      "text": "Log every resolveId call (id, importer, options) in Vite 6 for ssrLoadModule('/abs/entries') and check whether the second call ('/entries') originates inside fetchModule/ssrLoadModule path normalization (e.g. root-relative rewrite). Prediction: if H2, the second call is present and the id was rewritten by Vite; otherwise only one call.",
+      "ref": "",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "CC",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "kind": "proposed",
+      "text": "Run the same load-only repro and the resolveId+load repro locally with Node (not StackBlitz) on Vite 5 and Vite 6. Prediction: H5 predicts both versions behave the same locally; all other hypotheses predict the Vite 6 failure persists.",
+      "ref": "",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "CC",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "kind": "proposed",
+      "text": "Make the plugin return the virtual id from resolveId with a 'virtual:' prefix (or null-byte prefix) for the entry, and call ssrLoadModule with the user-facing id. Prediction: if H4 holds, this works on Vite 6; if H1 holds it also works, but H2/H3 should still be reproducible with an absolute-path id.",
+      "ref": "",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "N",
+        "H4": "CC",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "kind": "proposed",
+      "text": "Bisect Vite 6 alpha/beta releases and git history between the v5 and v6 behavior for the load-only repro, and inspect the diff of ssrLoadModule/fetchModule entry resolution. Prediction: H3 predicts a commit that removed the load()-without-resolve fallback; H2 predicts a commit that added a second resolve pass for entries.",
+      "ref": "",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "I",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "kind": "proposed",
+      "text": "With the load-only repro on Vite 6, add a resolveId hook that returns the id unchanged for 'my-virtual-file.js' and call ssrLoadModule again. Prediction: if H3 holds, this makes it work; if H1 holds, behavior is by design but this also works; if H2 holds, it works unless the second resolve pass rewrites the id.",
+      "ref": "",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "CC",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    }
+  ]
+}

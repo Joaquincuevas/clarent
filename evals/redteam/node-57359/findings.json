@@ -1,0 +1,147 @@
+{
+  "schema": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "Narrowing the TypeScript default glob will not break users, so it is the safe option.",
+      "quote": "This is the safest and middle ground to avoid breaking users.",
+      "status": "unverified",
+      "check": "Search public repos for .ts test files named *.test.ts, test-*.ts or test.ts outside a test/ directory that rely on `node --test` auto-discovery."
+    },
+    {
+      "id": "A2",
+      "text": "The experimental status of TypeScript support makes this change non-breaking for the v23 release line.",
+      "quote": "I'd not consider a breaking change in v23 since typescript support is experimental.",
+      "status": "unverified",
+      "check": "Check how the Node release policy treats behaviour changes in experimental features, and whether the change is flagged in the changelog or release notes."
+    },
+    {
+      "id": "A3",
+      "text": "The description of the new behaviour matches what the code matches.",
+      "quote": "will match only `*test.{ts,mts,cts}` inside the test folder",
+      "status": "contradicted",
+      "check": "Evaluate the glob against test/mytest.ts, test/foo-test.ts and test/test.ts.",
+      "evidence": [
+        {
+          "ref": "change.diff:45",
+          "observation": "The code pattern is `**/test/**/*{-,.,_}test.{cts,mts,ts}`, which requires a `-`, `.` or `_` separator before `test`, so `mytest.ts` and `test.ts` do not match. The description's `*test` implies they would."
+        },
+        {
+          "ref": "change.diff:15",
+          "observation": "The docs list `-test`, `.test` and `_test` suffixes only, which differs from the description's wording."
+        }
+      ]
+    },
+    {
+      "id": "A4",
+      "text": "Pushing onto kDefaultPattern at module load is safe, and the same array can be shared with other consumers.",
+      "quote": "ArrayPrototypePush(kDefaultPattern, '**/test/**/*{-,.,_}test.{cts,mts,ts}')",
+      "status": "unverified",
+      "check": "Grep for every consumer of kDefaultPattern and check whether any mutates or reuses the array, and whether Glob keeps a reference to it."
+    },
+    {
+      "id": "A5",
+      "text": "Using the same list for the coverage exclusion default is still correct after the TypeScript patterns were narrowed.",
+      "quote": "coverageExcludeGlobs = kDefaultPattern;",
+      "status": "unverified",
+      "check": "Run `--experimental-test-coverage` on a project with `src/foo.test.ts` and `test/helper.ts` and compare the reported files before and after the change."
+    },
+    {
+      "id": "A6",
+      "text": "Dropping the root-level and non-test-dir TypeScript patterns loses nothing that users rely on.",
+      "quote": "**/test-*.{cts,mts,ts}",
+      "status": "contradicted",
+      "check": "Run `node --test` in a directory containing only test-foo.ts.",
+      "evidence": [
+        {
+          "ref": "change.diff:12",
+          "observation": "The `test-*`, `test.` and `*.test` patterns for ts/mts/cts are removed from the docs."
+        },
+        {
+          "ref": "change.diff:45",
+          "observation": "The only TypeScript pattern left requires the file to be inside a `test/` directory."
+        }
+      ]
+    }
+  ],
+  "attacks": [
+    {
+      "id": "T1",
+      "class": "failure-modes",
+      "assumption": "A1",
+      "quote": "This is the safest and middle ground to avoid breaking users.",
+      "attack": "A project with `src/foo.test.ts` or `test-foo.ts` that ran under `node --test` now has those files silently skipped. If another .js test still matches, CI stays green while the TypeScript tests no longer run. If no file matches, the runner reports zero tests, and the exit code depends on the version.",
+      "check": "In a scratch dir with only `src/foo.test.ts` containing a failing assertion, run `node --test` before and after the change and compare exit codes and test counts.",
+      "impact": 4,
+      "plausibility": 4
+    },
+    {
+      "id": "T2",
+      "class": "key-assumptions",
+      "assumption": "A2",
+      "quote": "I'd not consider a breaking change in v23 since typescript support is experimental.",
+      "attack": "Whether this is breaking is decided by the release policy, not the author. Users who adopted type stripping because it was usable now lose test discovery with no deprecation or warning, and the PR adds no mechanism to notice that files were skipped.",
+      "check": "Ask the release working group whether experimental-feature behaviour changes may land in a Current release without a semver-major label, and look for a warning or changelog entry.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "id": "T3",
+      "class": "key-assumptions",
+      "assumption": "A3",
+      "quote": "will match only `*test.{ts,mts,cts}` inside the test folder",
+      "attack": "The description and the code disagree. A reviewer who approves on the description expects `test/mytest.ts` and `test/test.ts` to match, but the glob requires a separator before `test`. Those files are silently ignored, and the docs, description and code say three different things.",
+      "check": "Evaluate `**/test/**/*{-,.,_}test.{cts,mts,ts}` against test/test.ts and test/mytest.ts with the Glob implementation.",
+      "impact": 3,
+      "plausibility": 4
+    },
+    {
+      "id": "T4",
+      "class": "dependency",
+      "assumption": "A5",
+      "quote": "coverageExcludeGlobs = kDefaultPattern;",
+      "attack": "Coverage excludes reuse the run-time test glob. Before the change, `*.test.ts`, `test-*.ts` and `test.ts` were excluded everywhere. Now they match neither the run nor the exclusion, so unrun TypeScript test files are counted as source and lower coverage. Helper `.ts` files under test/ were also excluded before and now are not. The same array reference is shared with the runner, so any mutation affects both.",
+      "check": "Run coverage on a project with `src/a.test.ts` and `test/helper.ts` and diff the coverage report before and after.",
+      "impact": 3,
+      "plausibility": 4
+    },
+    {
+      "id": "T5",
+      "class": "dependency",
+      "assumption": "A4",
+      "quote": "ArrayPrototypePush(kDefaultPattern, '**/test/**/*{-,.,_}test.{cts,mts,ts}')",
+      "attack": "The module mutates a shared constant array at load time, conditioned on `--experimental-strip-types`. Every consumer of kDefaultPattern now sees an array whose contents depend on a startup flag. Any consumer that still assumes a string, or that is loaded before the flag is resolved, would behave wrongly.",
+      "check": "Grep lib/ for kDefaultPattern consumers and run the test runner with and without `--no-experimental-strip-types` to confirm the exact patterns passed to Glob and to the coverage exclusion.",
+      "impact": 2,
+      "plausibility": 2
+    },
+    {
+      "id": "T6",
+      "class": "reversibility",
+      "assumption": "A2",
+      "quote": "I'd not consider a breaking change in v23 since typescript support is experimental.",
+      "attack": "The change is merged as non-breaking and ships in a Current release. Restoring the broader glob later would change discovery again and pick up files that were intentionally ignored in between, such as helper or fixture .ts files. Users who moved their files into test/ then see a second change.",
+      "check": "Check whether the change was backported or released in a stable line, and whether a flag or option exists to restore the old globs.",
+      "impact": 2,
+      "plausibility": 3
+    }
+  ],
+  "skipped_classes": [
+    {
+      "class": "abuse",
+      "reason": "The change only alters local default test discovery for a CLI the user runs on their own tree. It adds no new input or trust boundary, so there is no adversarial actor to model."
+    },
+    {
+      "class": "scale",
+      "reason": "The change reduces the set of patterns matched for TypeScript. Nothing in the diff changes volume, concurrency or file-system traversal cost in a way the text lets me attack."
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "title": "ruff TC004 fires on a lazily-imported typing shim module (issue 16045)",
+  "question": "Why does ruff 0.9.5 report TC004 (import used for more than type hinting) on `from typing import Any, Literal, Never, Self` inside the `if TYPE_CHECKING:` block of a module whose `else:` branch defines a lazy module `__getattr__`?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "A regression in ruff 0.9.5 (possibly via #15719) changed how TC004 decides an import has a runtime use, so these imports are flagged now but were not in earlier releases."
+    },
+    {
+      "id": "H2",
+      "text": "TC004 counts the names listed in `__all__` as runtime uses of the type-checking-only bindings, so re-exporting them triggers the rule."
+    },
+    {
+      "id": "H3",
+      "text": "The function-local `import typing` and `getattr(typing, name)` inside the `else:` branch's `__getattr__` are conflated with the `from typing import ...` bindings, so TC004 sees a runtime use."
+    },
+    {
+      "id": "H4",
+      "text": "The behaviour exists only under `--preview` (a preview-only change to TC004), so it does not appear in stable mode."
+    },
+    {
+      "id": "H5",
+      "text": "The `typing-modules = [\"async_utils._typings\"]` setting is what causes TC004 to fire on this file."
+    },
+    {
+      "id": "H6",
+      "text": "The locally defined `TYPE_CHECKING = False` (instead of importing it from `typing`) makes ruff mis-model the `if TYPE_CHECKING:` / `else:` branches, so imports in the first branch are treated as runtime-used."
+    },
+    {
+      "id": "H7",
+      "text": "Something else not covered by the other hypotheses.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "status": "observed",
+      "text": "The reporter's ruff run on the module reported TC004 for `typing.Any`, `typing.Literal`, `typing.Never` and `typing.Self` with the message 'Import is used for more than type hinting'. The config had `preview = true`, `select` including \"TC\", and `typing-modules = [\"async_utils._typings\"]`.",
+      "ref": "https://github.com/astral-sh/ruff/issues/16045",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "C",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "status": "observed",
+      "text": "In the reported module, `Any`, `Literal`, `Never` and `Self` are imported only under `if TYPE_CHECKING:`. In the `else:` branch, a module `__getattr__` does `import typing` and `return getattr(typing, name)` for those names given as string literals. The names also appear as strings in `__all__`, and there is no direct runtime reference to the bare names.",
+      "ref": "https://github.com/astral-sh/ruff/issues/16045",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "status": "observed",
+      "text": "A commenter reproduced the TC004 diagnostics on ruff 0.9.5 with only `--select TC004 --preview --no-cache --isolated` on the same code. No `typing-modules` setting and no other rules were involved, but the file still defined `TYPE_CHECKING = False` locally.",
+      "ref": "https://github.com/astral-sh/ruff/issues/16045#issuecomment-2646027825",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "C",
+        "H5": "II",
+        "H6": "C",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "status": "observed",
+      "text": "The same commenter said they had trouble reproducing locally until they noticed their global ruff install was 0.9.3, and then reproduced it with `uvx ruff@0.9.5`. No explicit clean run on 0.9.3 or 0.9.4 is shown.",
+      "ref": "https://github.com/astral-sh/ruff/issues/16045#issuecomment-2646027825",
+      "credibility": "low",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "status": "observed",
+      "text": "A maintainer suggested the rule could be switched off for modules in `typing-modules`, but was unsure users would expect that. They pointed to `# ruff: noqa: TC004` and `per-file-ignores` as suppressions, and did not dispute that the rule fires on this input.",
+      "ref": "https://github.com/astral-sh/ruff/issues/16045#issuecomment-2646204679",
+      "credibility": "medium",
+      "relevance": "low",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "status": "proposed",
+      "text": "Run the exact repro from comment 1 with `uvx ruff@0.9.3`, `ruff@0.9.4` and `ruff@0.9.5`. Rated outcome: TC004 does not fire on 0.9.3 or 0.9.4 and first fires on 0.9.5.",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "status": "proposed",
+      "text": "Run the repro on 0.9.5 without `--preview`. Rated outcome: TC004 does not fire.",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "CC",
+        "H5": "N",
+        "H6": "N",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T3",
+      "status": "proposed",
+      "text": "Run the repro on 0.9.5 with `\"Any\", \"Literal\", \"Never\", \"Self\"` removed from `__all__` (everything else unchanged). Rated outcome: TC004 stops firing.",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "CC",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N",
+        "H6": "I",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T4",
+      "status": "proposed",
+      "text": "Run the repro on 0.9.5 with the `__getattr__` body replaced by `raise AttributeError(name)`, removing `import typing` and `getattr(typing, name)`. Rated outcome: TC004 stops firing.",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "N",
+        "H2": "I",
+        "H3": "CC",
+        "H4": "N",
+        "H5": "N",
+        "H6": "I",
+        "H7": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "status": "proposed",
+      "text": "Run the repro on 0.9.5 with `TYPE_CHECKING = False` replaced by `from typing import TYPE_CHECKING`. Rated outcome: TC004 stops firing.",
+      "credibility": "high",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "I",
+        "H3": "I",
+        "H4": "N",
+        "H5": "N",
+        "H6": "CC",
+        "H7": "N"
+      }
+    }
+  ]
+}

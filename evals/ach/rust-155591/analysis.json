@@ -1,0 +1,246 @@
+{
+  "title": "[1.94+] Build error on windows-gnu when absolute path includes whitespace (dlltool import library creation fails)",
+  "question": "Why does rustc 1.94+ on x86_64-pc-windows-gnu fail to create import libraries with dlltool when the project's absolute path contains a space, when 1.93 built the same project fine?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "Since 1.94 the dlltool temp files (.def, .lib, --temp-prefix) are placed in the build directory (target/debug/deps/rustcXXXX) instead of the system TEMP directory, so a space in the project path now reaches dlltool and breaks it (PR #150311).",
+      "catch_all": false
+    },
+    {
+      "id": "H2",
+      "text": "The --temp-prefix argument (or other path arguments) is passed to dlltool without correct quoting/escaping, so dlltool or its child 'as' splits the path at the space; the quoting bug lies in how rustc builds the command line for dlltool.",
+      "catch_all": false
+    },
+    {
+      "id": "H3",
+      "text": "dlltool/as in MinGW (Brecht Sanders build) internally re-invokes the assembler through a shell/command line without quoting the temp prefix, so it cannot handle spaces regardless of how rustc quotes; rustc only newly exposes this by using a path with spaces.",
+      "catch_all": false
+    },
+    {
+      "id": "H4",
+      "text": "Rust 1.94+ picks up a different dlltool.exe (different PATH resolution or default name) than 1.93, and that one mishandles spaces.",
+      "catch_all": false
+    },
+    {
+      "id": "H5",
+      "text": "The user's TEMP/TMP path has no spaces, so 1.93 worked because temp files lived there; the regression is purely the move away from TEMP and not a rustc quoting bug (a narrower variant of H1 that excludes H2).",
+      "catch_all": false
+    },
+    {
+      "id": "H6",
+      "text": "Something else (e.g. a change in the Rust std Command argument quoting on Windows, a getrandom/windows-sys raw-dylib change, or an environment-specific problem).",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "Error output shows dlltool invoked with unquoted-looking paths containing 'Code Workspace'; the assembler then reports it cannot open 'Workspace\\rs_test\\target\\debug\\deps\\rustcuRynkC\\bcryptprimitives.dllh.o' and 'C:\\Users\\NAME\\Desktop\\Code:' as separate files, i.e. the path is split at the space inside the as invocation. The temp dir is under target/debug/deps.",
+      "ref": "https://github.com/rust-lang/rust/issues/155591",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "text": "Same project builds fine on rustc 1.93 and fails on 1.94.1 (reporter's claim, same MinGW install).",
+      "ref": "https://github.com/rust-lang/rust/issues/155591",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "C",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "text": "Reporter verified the problem disappears when all whitespace is removed from the project path.",
+      "ref": "https://github.com/rust-lang/rust/issues/155591#issuecomment-4288705394",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "C",
+        "H6": "I"
+      }
+    },
+    {
+      "id": "E4",
+      "text": "Reporter states the occurrence depends only on the rustc version, not the mingw version.",
+      "ref": "https://github.com/rust-lang/rust/issues/155591#issuecomment-4288705394",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "I",
+        "H4": "I",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "text": "The same getrandom project does not fail on Linux with rustc 1.95.0 and a path containing spaces (/home/.../test rust issue/reproduce); note this is a different target and does not use dlltool.",
+      "ref": "https://github.com/rust-lang/rust/issues/155591#issuecomment-4288567905",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "low",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "text": "A rustc maintainer reports that the last change to the relevant archive.rs code was in 1.93 and does not seem related to the failure.",
+      "ref": "https://github.com/rust-lang/rust/issues/155591#issuecomment-4328733022",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "N",
+        "H2": "I",
+        "H3": "N",
+        "H4": "C",
+        "H5": "N",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "E7",
+      "text": "A maintainer says the symptom matches PR #150311 (dlltool temp files moved from the temp directory to the build directory) and that quoting paths given to dlltool should suffice.",
+      "ref": "https://github.com/rust-lang/rust/issues/155591#issuecomment-4330121759",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "N",
+        "H4": "I",
+        "H5": "C",
+        "H6": "I"
+      }
+    },
+    {
+      "id": "E8",
+      "text": "A maintainer notes that rustc uses the Command API, which already quotes arguments containing spaces on Windows, so paths should already be quoted; force_quotes would only matter for glob characters.",
+      "ref": "https://github.com/rust-lang/rust/issues/155591#issuecomment-4330483456",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "I",
+        "H3": "CC",
+        "H4": "N",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T1",
+      "text": "Proposed: run the failing build with `-Cdlltool=<full path to dlltool.exe>` in RUSTFLAGS on both 1.93 and 1.94 and see whether the result changes (rules out a different dlltool being picked up).",
+      "ref": "https://github.com/rust-lang/rust/issues/155591#issuecomment-4328733022",
+      "status": "proposed",
+      "credibility": "medium",
+      "relevance": "medium",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T2",
+      "text": "Proposed: check whether the reporter's TEMP/TMP path contains spaces; if it does, 1.93 should also have failed, which would contradict H5 and the premise that the temp dir avoided spaces.",
+      "ref": "https://github.com/rust-lang/rust/issues/155591#issuecomment-4328792637",
+      "status": "proposed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "I",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "II",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "T3",
+      "text": "Proposed: set CARGO_TARGET_DIR (or build with a TMP-independent target dir) to a path without spaces while keeping the project in the spaced path, then build with 1.94.1; success would show that only the location of the rustc temp directory matters.",
+      "ref": "https://github.com/rust-lang/rust/issues/155591",
+      "status": "proposed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "I",
+        "H3": "I",
+        "H4": "N",
+        "H5": "C",
+        "H6": "I"
+      }
+    },
+    {
+      "id": "T4",
+      "text": "Proposed: run dlltool manually with the exact arguments from the error message, once with the --temp-prefix path quoted and once from a spaced directory, to see whether dlltool/as fails independently of rustc's quoting.",
+      "ref": "https://github.com/rust-lang/rust/issues/155591",
+      "status": "proposed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "C",
+        "H2": "I",
+        "H3": "CC",
+        "H4": "N",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "T5",
+      "text": "Proposed: build 1.93 and 1.94 with a project at a spaced path and print the dlltool temp-prefix path each uses (e.g. via `-Z print-link-args` or process monitor) to confirm whether 1.93 used TEMP and 1.94 uses target/debug/deps.",
+      "ref": "https://github.com/rust-lang/rust/pull/150311",
+      "status": "proposed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ratings": {
+        "H1": "CC",
+        "H2": "N",
+        "H3": "N",
+        "H4": "N",
+        "H5": "CC",
+        "H6": "I"
+      }
+    }
+  ]
+}

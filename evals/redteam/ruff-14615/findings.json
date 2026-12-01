@@ -1,0 +1,122 @@
+{
+  "format": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "A class decorated with @no_type_check suppresses F821/F722 for the annotations inside it, as the description says.",
+      "quote": "this context is also checked when visiting class definitions",
+      "status": "contradicted",
+      "check": "Run ruff on F722_1.py and F821_30.py and confirm class C still reports errors; grep the diff for any change in the class-definition visitor.",
+      "evidence": [
+        {
+          "ref": "change.diff:142",
+          "observation": "F722_1 snapshot still reports F722 at 20:16, inside the @no_type_check class C."
+        },
+        {
+          "ref": "change.diff:177",
+          "observation": "F821_30 snapshot still reports F821 for `B` inside the @no_type_check class C. The only visitor change in the diff is in the function-definition decorator loop (change.diff:64-73)."
+        }
+      ]
+    },
+    {
+      "id": "A2",
+      "text": "The NO_TYPE_CHECK flag is restored after the decorated function is visited, so it does not leak to sibling or later definitions.",
+      "quote": "self.semantic.flags |= SemanticModelFlags::NO_TYPE_CHECK;",
+      "status": "unverified",
+      "check": "Add a fixture with an undecorated `def g(a: \"Undefined\")` after a @no_type_check function and run F821; confirm F821 is still reported for g. Read where Checker restores semantic.flags around function definitions."
+    },
+    {
+      "id": "A3",
+      "text": "Skipping visit_type_definition only affects F821/F722. It does not change binding resolution or other rules that depend on annotations being visited.",
+      "quote": "the code now skips visiting type definitions",
+      "status": "unverified",
+      "check": "Write a fixture where an import is used only in an annotation of a @no_type_check function and run F401, then the TCH and UP rules. See whether the import is reported as unused."
+    },
+    {
+      "id": "A4",
+      "text": "match_typing_expr recognises every spelling of the decorator that users write (aliased module, typing_extensions, from-import alias).",
+      "quote": ".match_typing_expr(&decorator.expression",
+      "status": "unverified",
+      "check": "Run F821 on fixtures using `import typing as t; @t.no_type_check`, `from typing import no_type_check as ntc`, and `from typing_extensions import no_type_check`."
+    },
+    {
+      "id": "A5",
+      "text": "Deferred function bodies inherit the flag, so annotated assignments in the body are also suppressed.",
+      "quote": "to make sure the `no_type_check` context applied to the bodies too",
+      "status": "verified",
+      "check": "Inspect snapshots for errors from the body of the module-level decorated function.",
+      "evidence": [
+        {
+          "ref": "change.diff:142-166",
+          "observation": "The F722_1 snapshot lists errors only for class C (lines 20-21). Nothing is reported for the decorated module-level function's body."
+        }
+      ]
+    }
+  ],
+  "attacks": [
+    {
+      "class": "key-assumptions",
+      "assumption": "A1",
+      "quote": "this context is also checked when visiting class definitions",
+      "attack": "The description says classes are handled, but the diff only sets the flag in the function-definition decorator loop. The committed snapshots show F722/F821 still firing inside a @no_type_check class. A reviewer who trusts the description would believe class-level suppression ships when it does not. The snapshots lock in the opposite behaviour, and the test plan's \"class variants\" only assert that errors remain.",
+      "check": "Run `ruff check --select F821,F722` on F821_30.py and compare against the description. Either fix the description or add class handling and update the snapshots.",
+      "impact": 3,
+      "plausibility": 5
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A2",
+      "quote": "self.semantic.flags |= SemanticModelFlags::NO_TYPE_CHECK;",
+      "attack": "The flag is OR-ed into the shared semantic flags inside the decorator loop, and the diff shows no restore. If the enclosing visit does not snapshot and restore flags, every later function, annotation and class in the module is silently exempt from F821/F722. Real undefined-name bugs would then go unreported after the first @no_type_check. Within the same decorator list, any decorator visited after no_type_check is also visited under the flag.",
+      "check": "Fixture: a @no_type_check function followed by `def g(a: \"Undefined\"): ...`. Expect F821 on g.",
+      "impact": 4,
+      "plausibility": 2
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A3",
+      "quote": "if self.semantic.in_no_type_check() {",
+      "attack": "visit_type_definition returns early, so the annotation expression is never visited. Names used only inside those annotations are never resolved, so their bindings are never marked used. An import used only in a @no_type_check annotation can then raise a new F401 false positive, which trades one false positive for another. Other annotation-driven rules (TCH, UP037) also skip these annotations.",
+      "check": "Fixture: `from foo import A` plus `@no_type_check def f(x: \"A\"): ...`. Run F401.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "abuse",
+      "assumption": "A5",
+      "quote": "the code now skips visiting type definitions",
+      "attack": "@no_type_check becomes a blanket linter switch. Placing it on a function hides undefined names and bad forward references in the signature and the whole body, including nested definitions. A contributor, or generated code, can use it to get past CI, and real typos in annotations in that function are never flagged.",
+      "check": "Fixture: a @no_type_check function containing nested defs with undefined names. Confirm nothing is reported.",
+      "impact": 2,
+      "plausibility": 3
+    },
+    {
+      "class": "dependency",
+      "assumption": "A4",
+      "quote": ".match_typing_expr(&decorator.expression",
+      "attack": "Correctness depends on match_typing_expr resolving the decorator. Aliased imports, typing_extensions, or a shadowed name may go unmatched, so the original false positives return for those spellings. The class behaviour also leans on an external typing discussion, \"https://github.com/python/typing/pull/1615/files\", so ruff may diverge from other type checkers' semantics.",
+      "check": "Run the alias and typing_extensions fixtures from A4 and compare with mypy and pyright behaviour on classes.",
+      "impact": 2,
+      "plausibility": 3
+    }
+  ],
+  "skipped_classes": [
+    {
+      "class": "scale",
+      "reason": "The change adds one bitflag check per type definition and one decorator match per function; there is no volume or complexity dimension to attack."
+    },
+    {
+      "class": "reversibility",
+      "reason": "A pure lint-behaviour change with no persisted state or migration; the file renames and snapshots revert with a plain git revert."
+    }
+  ],
+  "schema": "clarent.redteam/1"
+}

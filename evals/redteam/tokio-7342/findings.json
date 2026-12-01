@@ -1,0 +1,136 @@
+{
+  "format": "clarent.redteam/1",
+  "root": ".",
+  "target": {
+    "kind": "pr",
+    "files": [
+      "description.md",
+      "change.diff"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "The new generic `waker::<W>` plus the existing `waker_vtable::<W>()` produce a vtable whose clone/wake/wake_by_ref/drop correctly pair with a pointer obtained from `Arc::into_raw`. The vtable body is not in the diff, so it is never shown.",
+      "quote": "Arc::into_raw(wake).cast(),",
+      "status": "unverified",
+      "check": "Read waker_vtable, clone_arc_raw, wake_arc_raw, wake_by_ref_arc_raw and drop_arc_raw in tokio/src/util/wake.rs. Confirm that each treats the pointer as the one from Arc::into_raw, and that wake_by_ref does not decrement the count."
+    },
+    {
+      "id": "A2",
+      "text": "`MockTask::clone()` only clones the Arc, so `self.clone().into_waker()` has the same refcount behavior as the old `self.waker.clone()`. Tests that use `waker_ref_count` depend on this.",
+      "quote": "let waker = self.clone().into_waker();",
+      "status": "unverified",
+      "check": "grep 'impl Clone for MockTask|derive.*Clone' tokio-test/src/task.rs and check whether any other field is cloned. Run the tokio-test tests that call waker_ref_count."
+    },
+    {
+      "id": "A3",
+      "text": "Removing `cfg_rt!` from the `wake` module declaration and re-export is warning-free in every feature combination. `ManuallyDrop` and `waker` must be used (or allowed) even when `rt` is off.",
+      "quote": "use std::mem::ManuallyDrop;",
+      "status": "unverified",
+      "check": "Run `cargo check -p tokio --no-default-features` and `cargo check -p tokio --no-default-features --features sync`, with RUSTFLAGS=-Dwarnings. Check whether `waker` and `ManuallyDrop` are used outside the cfg_rt block."
+    },
+    {
+      "id": "A4",
+      "text": "`Inner::unpark` has the same semantics whether it is reached through `wake` (which consumes the Arc) or through `wake_by_ref`, and no caller relied on the old raw vtable's refcount handling.",
+      "quote": "arc_self.unpark();",
+      "status": "unverified",
+      "check": "Read Inner::unpark in tokio/src/runtime/park.rs and compare it with the removed unsafe wake and wake_by_ref. Run the park and block_on tests, including the loom ones."
+    },
+    {
+      "id": "A5",
+      "text": "The loom `Arc` supports `into_raw`/`from_raw`, so routing park.rs through the shared `waker()` helper still compiles under `cfg(loom)`.",
+      "quote": "use crate::loom::sync::{Arc, Condvar, Mutex};",
+      "status": "verified",
+      "check": "Already visible in the diff: the removed code called Arc::into_raw on the same imported Arc.",
+      "evidence": [
+        {
+          "ref": "change.diff:104",
+          "observation": "park.rs imports Arc from crate::loom::sync."
+        },
+        {
+          "ref": "change.diff:133",
+          "observation": "The removed code already called Arc::into_raw on that Arc, so loom support for raw conversion was already relied on."
+        }
+      ]
+    },
+    {
+      "id": "A6",
+      "text": "The refactor is purely behavior-preserving and needs no new tests. The description gives no testing or loom evidence.",
+      "quote": "Replaces some `RawWakerVTable` instances with `Wake`.",
+      "status": "unverified",
+      "check": "Look at CI results for this PR (loom job, miri, feature-matrix job) and check whether the diff adds or changes any tests."
+    }
+  ],
+  "attacks": [
+    {
+      "class": "key-assumptions",
+      "assumption": "A1",
+      "quote": "Arc::into_raw(wake).cast(),",
+      "attack": "The new `waker()` hands `Arc::into_raw` pointers to `waker_vtable::<W>()`, which this diff does not show. That vtable was previously exercised only with `Arc::as_ptr` pointers from `waker_ref`, which are wrapped in `ManuallyDrop`. If its clone or drop assumes a borrowed pointer, or wake_by_ref decrements the count, the refcount gets corrupted. The result is a use-after-free or leak in the runtime's park/unpark path, which is soundness-critical.",
+      "check": "Read waker_vtable and its four functions in tokio/src/util/wake.rs. Run the park and block_on tests under miri (`cargo +nightly miri test -p tokio --lib runtime::park`).",
+      "impact": 5,
+      "plausibility": 1
+    },
+    {
+      "class": "key-assumptions",
+      "assumption": "A2",
+      "quote": "let waker = self.clone().into_waker();",
+      "attack": "MockTask is now cloned to build the waker, where before only the Arc was cloned. If MockTask's Clone is not just an Arc clone, or `into_waker(self)` changes the count seen by `waker_ref_count`, tokio-test users' assertions on wake counts silently change. Downstream tests that call `waker_ref_count` would then fail or pass incorrectly.",
+      "check": "Inspect the Clone impl of MockTask and run the tokio-test tests that assert on `waker_ref_count`.",
+      "impact": 2,
+      "plausibility": 2
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A3",
+      "quote": "use std::mem::ManuallyDrop;",
+      "attack": "`ManuallyDrop` is now imported at module level, but the visible users (`WakerRef` and `waker_ref`) moved inside `cfg_rt!`. Without the `rt` feature the import, and possibly the unconditional `waker` helper, can trigger unused-import or dead_code warnings. Under `-D warnings` that breaks the build for users or CI jobs with narrow feature sets.",
+      "check": "Run `RUSTFLAGS=-Dwarnings cargo check -p tokio --no-default-features` and with only `--features sync`, `net` or `time`.",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "failure-modes",
+      "assumption": "A6",
+      "quote": "Replaces some `RawWakerVTable` instances with `Wake`.",
+      "attack": "The description presents this as a mechanical swap, yet the diff rewrites unsafe waker construction in the runtime park path and in tokio-test. It also restructures cfg gating in util/mod.rs. No test changes appear in the diff and no loom or miri run is mentioned, so a subtle refcount or wake-ordering regression would not be caught by this PR's own evidence.",
+      "check": "Confirm the loom, miri and feature-matrix CI jobs ran green on this PR. Check whether any test covers wake_by_ref on UnparkThread.",
+      "impact": 4,
+      "plausibility": 2
+    },
+    {
+      "class": "dependency",
+      "assumption": "A3",
+      "quote": "pub(crate) use wake::{waker, Wake};",
+      "attack": "The `wake` module and the `Wake` trait were previously compiled only under `cfg_rt!`. They are now always compiled and always re-exported. Any feature set where neither `waker` nor `Wake` has a caller gets an unused-import or dead_code failure. The park.rs import `use crate::util::{waker, Wake};` also couples it to this unconditional export.",
+      "check": "grep -rn 'util::{waker\\|util::Wake\\|waker(' tokio/src and check every feature combination in the CI feature matrix (`cargo hack check --each-feature -p tokio`).",
+      "impact": 3,
+      "plausibility": 3
+    },
+    {
+      "class": "dependency",
+      "assumption": "A4",
+      "quote": "fn wake_by_ref(arc_self: &Arc<Self>) {",
+      "attack": "park.rs now implements tokio's own internal `Wake` trait, while tokio-test implements `std::task::Wake` for ThreadWaker. The two traits have the same method names but different signatures. A later 'unify' change, or an import mix-up, could silently bind to the wrong trait or break wake-by-ref semantics in one crate. The refactor leaves two parallel unsafe-vs-safe waker paths to keep in sync.",
+      "check": "Confirm that tokio-test uses only std::task::Wake (change.diff:14) and park.rs only crate::util::Wake. Check that no other crate in the workspace re-exports either.",
+      "impact": 2,
+      "plausibility": 2
+    }
+  ],
+  "skipped_classes": [
+    {
+      "class": "abuse",
+      "reason": "Internal refactor of pub(crate) waker helpers and a test-utility crate. There is no untrusted input, privilege boundary or new public API surface for a hostile caller."
+    },
+    {
+      "class": "scale",
+      "reason": "Neither the number of wakers nor the work done per wake changes. `wake_by_ref` still takes `&Arc` without touching the refcount, and the generic vtable is monomorphized per type. No new loops, allocations or contention appear in the diff."
+    },
+    {
+      "class": "reversibility",
+      "reason": "A pure code refactor with no persisted state, migration, wire format or public API change. `git revert` restores the previous behavior, and the only residual risk is the soundness question already covered in A1."
+    }
+  ],
+  "schema": "clarent.redteam/1"
+}

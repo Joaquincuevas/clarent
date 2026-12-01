@@ -1,0 +1,257 @@
+{
+  "title": "Vite 6.0.0-beta.7: intermittent 'spawn EBADF' when opening the browser after dependency re-optimization (vitejs/vite#18527)",
+  "question": "Why does every child_process exec/spawn call from the Vite dev server process fail with EBADF on macOS after chokidar v4 was adopted, in a large codebase that re-optimizes dependencies?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "chokidar v4 uses fs.watch on macOS instead of fsevents, creating ~17k concurrent watchers. This exhausts an OS or process-level resource other than the shell's soft fd limit, and that leaves the process unable to set up spawn stdio.",
+      "catch_all": false
+    },
+    {
+      "id": "H2",
+      "text": "The per-process file descriptor soft limit (ulimit -n, 256 by default) is exhausted by the fs.watch handles, so spawn cannot allocate pipes and fails with EBADF.",
+      "catch_all": false
+    },
+    {
+      "id": "H3",
+      "text": "A Node/libuv bug on macOS corrupts child-process spawning once fs.watch is in use, independent of the watcher count.",
+      "catch_all": false
+    },
+    {
+      "id": "H4",
+      "text": "A Vite-specific bug (openBrowser code or the optimizer re-run) closes or corrupts file descriptors or child-process state in the Vite process. Chokidar is incidental.",
+      "catch_all": false
+    },
+    {
+      "id": "H5",
+      "text": "A bug specific to the Node 20.17 runtime causes the failure, and newer Node versions are not affected.",
+      "catch_all": false
+    },
+    {
+      "id": "H6",
+      "text": "Something else, for example an interaction between another dependency and the watchers, or a macOS kernel limit.",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "The reporter instrumented exec: exec('ps cax') throws synchronously, its callback is never called, and the openBrowser spawn fallback throws EBADF too.",
+      "ref": "https://github.com/vitejs/vite/issues/18527",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "I",
+        "H5": "C",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E2",
+      "text": "The reporter's git bisect, noted as unreliable because the bug is intermittent, points to the commit 'feat!: update to chokidar v4' (192d555).",
+      "ref": "https://github.com/vitejs/vite/issues/18527",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "I",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E3",
+      "text": "The failure only appears on a large codebase. It is more likely with more optimizeDeps.include entries and only when yarn.lock changed and forced re-optimization.",
+      "ref": "https://github.com/vitejs/vite/issues/18527",
+      "credibility": "medium",
+      "relevance": "medium",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "N",
+        "H4": "C",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E4",
+      "text": "server.watch.usePolling: true avoided the failure in a 6-attempt test (3 with it, 3 without).",
+      "ref": "https://github.com/vitejs/vite/issues/18527#issuecomment-2448943951",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "C",
+        "H4": "I",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E5",
+      "text": "A commenter states that chokidar v4 dropped fsevents on macOS and uses Node's fs.watch, while usePolling makes it use fs.watchFile.",
+      "ref": "https://github.com/vitejs/vite/issues/18527#issuecomment-2448963633",
+      "credibility": "medium",
+      "relevance": "medium",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E6",
+      "text": "After raising ulimit -n from 256 to 65536 (checked in the shell), the issue persisted.",
+      "ref": "https://github.com/vitejs/vite/issues/18527#issuecomment-2449844527",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "II",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "E7",
+      "text": "Switching to Node v22 (the crash output shows v22.11.0) still produced spawn EBADF.",
+      "ref": "https://github.com/vitejs/vite/issues/18527#issuecomment-2449844527",
+      "credibility": "high",
+      "relevance": "medium",
+      "status": "observed",
+      "ratings": {
+        "H1": "N",
+        "H2": "N",
+        "H3": "C",
+        "H4": "N",
+        "H5": "II",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E8",
+      "text": "An async spawn retried 10s after the first crash also failed with EBADF (errno -9), so the failure is persistent process state rather than a transient one.",
+      "ref": "https://github.com/vitejs/vite/issues/18527#issuecomment-2449844527",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "I",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "E9",
+      "text": "Wrapping fs.watch in createFsWatchInstance showed about 16723 concurrent watchers at crash time, rising slowly to 17268 and then stable. They were app TypeScript files and nothing in node_modules.",
+      "ref": "https://github.com/vitejs/vite/issues/18527#issuecomment-2449844527",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "observed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "I",
+        "H3": "N",
+        "H4": "N",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P1",
+      "text": "PROPOSED: In a standalone Node script with no Vite and ulimit -n 65536, open ~17k fs.watch handles on a file tree, then call spawn('true'). Rated for the outcome 'spawn fails with EBADF'.",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "II",
+        "H3": "C",
+        "H4": "II",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P2",
+      "text": "PROPOSED: In the same standalone script, open only ~100 fs.watch handles, then spawn. Rated for the outcome 'spawn fails with EBADF even with few watchers'.",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "proposed",
+      "ratings": {
+        "H1": "II",
+        "H2": "II",
+        "H3": "CC",
+        "H4": "II",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P3",
+      "text": "PROPOSED: In the real project, cut the watcher count well below 5k with server.watch.ignored on the large directories and re-run with a changed lockfile several times. Rated for the outcome 'crash disappears'.",
+      "credibility": "medium",
+      "relevance": "high",
+      "status": "proposed",
+      "ratings": {
+        "H1": "CC",
+        "H2": "C",
+        "H3": "I",
+        "H4": "I",
+        "H5": "N",
+        "H6": "N"
+      }
+    },
+    {
+      "id": "P4",
+      "text": "PROPOSED: At crash time run lsof -p <vite pid> | wc -l and sysctl kern.maxfiles kern.maxfilesperproc, and check launchctl limit maxfiles. Rated for the outcome 'open fd count is far below all limits'.",
+      "credibility": "high",
+      "relevance": "high",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "II",
+        "H3": "C",
+        "H4": "N",
+        "H5": "N",
+        "H6": "C"
+      }
+    },
+    {
+      "id": "P5",
+      "text": "PROPOSED: Add a probe spawn('true') right after watcher setup but before the optimizer re-run, and another after the re-run, to find the phase where spawn starts failing. Rated for the outcome 'spawn already fails before re-optimization'.",
+      "credibility": "high",
+      "relevance": "medium",
+      "status": "proposed",
+      "ratings": {
+        "H1": "C",
+        "H2": "C",
+        "H3": "C",
+        "H4": "II",
+        "H5": "N",
+        "H6": "N"
+      }
+    }
+  ]
+}

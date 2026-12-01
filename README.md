@@ -103,7 +103,7 @@ pip install 'clarent-methods[mcp]' && claude mcp add --scope project clarent -- 
 ```
 
 - **MCP server** (optional extra): one tool per method for Claude Code, Cursor and other clients — [docs](https://joaquincuevas.github.io/clarent/integrations/mcp/).
-- **GitHub Action** (`uses: Joaquincuevas/clarent@v0.2.1`): one PR comment with red team findings checked against the code and an SPC chart of CI duration — [docs](https://joaquincuevas.github.io/clarent/integrations/github-action/).
+- **GitHub Action** (`uses: Joaquincuevas/clarent@v0.3.0`): one PR comment with red team findings checked against the code and an SPC chart of CI duration — [docs](https://joaquincuevas.github.io/clarent/integrations/github-action/).
 - **Claude Code hooks** (optional): suggest `ach` after the same test fails twice, `aar` when an incident closes, and keep a subagent inside its `intent` contract — [docs](https://joaquincuevas.github.io/clarent/integrations/hooks/).
 
 ## Why another methods repo?<!-- id: why -->

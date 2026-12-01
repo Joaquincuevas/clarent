@@ -1,6 +1,6 @@
 {
-  "version": "0.2.1",
-  "sha256": "22aca8a227e77e3a9996f012f807330aec8f1e6f486cfe6141d3bea430f08cb1",
+  "version": "0.3.0",
+  "sha256": "3292a89deaa3d06199bf72c13cbc18ef80ae22bbd5a769a23cd32d4e24275764",
   "sources": {
     "LICENSE": "c95bae1d1ce0235ecccd3560b772ec1efb97f348a79f0fbe0a634f0c2ccefe2c",
     "NOTICE": "766ac3017dabda200230778b9580b4a76047956d841b1ecb0f17bb4845e2d982",
@@ -56,6 +56,6 @@
     "methods/triz-matrix/clarent_triz/model.py": "dd2e2c5f8bac4e411a17c82658f045d2cbbf65f580fd0fc58fea789fe95ab724",
     "methods/triz-matrix/clarent_triz/render.py": "e9754a53c950d8ac2d058d3b80c950320636d008c75f45559a9a883c44a66a0e",
     "methods/triz-matrix/method.toml": "23843d9a9f6276a56c2cfe4536575c890926250be0ca8718b68dbfa03374846a",
-    "pyproject.toml": "122a4a5e68faaf5eeec400ae37ba971356c08a94ae11fd65a041d768897684fb"
+    "pyproject.toml": "13e3cbf4c5f427b568f30357146cb982610235723b4e27ed2c8bc22c2c8cd74d"
   }
 }

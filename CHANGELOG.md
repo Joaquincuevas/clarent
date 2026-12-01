@@ -4,25 +4,41 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-01
+
+A new method, a browser playground, and the first fixes from outside contributors.
 
 ### Added
 
 - Method `kt` (Kepner-Tregoe IS / IS NOT over CI runs): Fisher exact test per value with Holm correction, refusal
   below `min_n`, distinctions on the IS side only, changes between the last pass and the first failure, and
-  `kt to-ach` to seed an ACH analysis; a real case on pytest's CI in `evals/` (#4).
+  `kt to-ach` to seed an ACH analysis; a real case on pytest's CI in `evals/`. Its Kepner-Tregoe source is read
+  and cited by page; very small p-values keep 3 significant digits in the JSON report instead of showing as 0 (#4).
+- Playground (<https://joaquincuevas.github.io/clarent/playground/>): ACH, TRIZ and red team run in the browser on
+  the repository's own engines (Pyodide), with the ten real ACH cases from the eval. A byte-for-byte bundle is
+  checked in CI, and a Playwright smoke test compares every result with the native engines.
+- Eval: 40 ACH and 16 red team cases curated with frozen pre-fix evidence; `run.py` reports curated cases that
+  have no generated inputs yet.
+
+### Changed
+
+- The documentation site contacts no third party: no Google Fonts, and the GitHub repository widget (which called
+  api.github.com from every page) is now a static footer link. The playground's Pyodide, from jsDelivr, is the one
+  exception (#24 tracks self-hosting it).
 
 ### Fixed
 
 - CLI argument errors: `clarent list --format` accepts only `text` or `json` (exit 2 otherwise), an unknown method
   gets the closest suggestion and the list of installed methods, and every method named without a subcommand
   shows `<command>` and its choices, by [arin30](https://github.com/arin30) (#22, fixes #14).
-
 - `kt`: a dimension with exactly two values (both tested) counts once in Holm's family instead of twice, so the
   correction is no longer more conservative than needed, by [haseemajaz](https://github.com/haseemajaz) (#27, fixes #23).
 
 ### Contributors
 
+Thank you to the outside contributors so far:
+
+- [mamoun123121314](https://github.com/mamoun123121314) — Spanish red team PR example (#15, released in 0.2.0).
 - [arin30](https://github.com/arin30) — CLI argument validation and error messages (#22).
 - [haseemajaz](https://github.com/haseemajaz) — `kt`: count a two-valued dimension once in Holm's correction (#27).
 
@@ -117,7 +133,7 @@ First public release, published on PyPI as `clarent-methods` (the CLI is still `
 - Standard-library-only runtime: no dependencies, Python >= 3.11.
 - Release workflow publishing to PyPI through Trusted Publishing (OIDC).
 
-[Unreleased]: https://github.com/Joaquincuevas/clarent/compare/v0.2.1...HEAD
+[0.3.0]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.3.0
 [0.2.1]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.1.1

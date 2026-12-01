@@ -97,7 +97,7 @@ pip install 'clarent-methods[mcp]' && claude mcp add --scope project clarent -- 
 ```
 
 - **Servidor MCP** (extra opcional): una herramienta por método para Claude Code, Cursor y otros clientes: [documentación](https://joaquincuevas.github.io/clarent/es/integrations/mcp/).
-- **GitHub Action** (`uses: Joaquincuevas/clarent@v0.2.1`): un comentario por PR con los findings de red team verificados contra el código y una carta SPC de la duración del CI: [documentación](https://joaquincuevas.github.io/clarent/es/integrations/github-action/).
+- **GitHub Action** (`uses: Joaquincuevas/clarent@v0.3.0`): un comentario por PR con los findings de red team verificados contra el código y una carta SPC de la duración del CI: [documentación](https://joaquincuevas.github.io/clarent/es/integrations/github-action/).
 - **Hooks de Claude Code** (opcionales): sugieren `ach` cuando el mismo test falla dos veces, `aar` cuando se cierra un incidente, y mantienen a un subagente dentro de su contrato `intent`: [documentación](https://joaquincuevas.github.io/clarent/es/integrations/hooks/).
 
 ## ¿Por qué otro repositorio de métodos?<!-- id: why -->

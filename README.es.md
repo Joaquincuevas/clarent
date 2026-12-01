@@ -256,6 +256,7 @@ El ranking es juicio del autor, no una medición; las puntuaciones, los criterio
 
 - [mamoun123121314](https://github.com/mamoun123121314): traducción al español del ejemplo de red team sobre un PR ([#15](https://github.com/Joaquincuevas/clarent/pull/15)).
 - [arin30](https://github.com/arin30): validación de argumentos y mensajes de error del CLI ([#22](https://github.com/Joaquincuevas/clarent/pull/22)).
+- [haseemajaz](https://github.com/haseemajaz): en `kt`, una dimensión de dos valores cuenta una sola vez en la corrección de Holm ([#27](https://github.com/Joaquincuevas/clarent/pull/27)).
 
 ## Contribuir<!-- id: contributing -->
 

@@ -18,9 +18,13 @@ All notable changes to this project are documented here. The format follows
   gets the closest suggestion and the list of installed methods, and every method named without a subcommand
   shows `<command>` and its choices, by [arin30](https://github.com/arin30) (#22, fixes #14).
 
+- `kt`: a dimension with exactly two values (both tested) counts once in Holm's family instead of twice, so the
+  correction is no longer more conservative than needed, by [haseemajaz](https://github.com/haseemajaz) (#27, fixes #23).
+
 ### Contributors
 
 - [arin30](https://github.com/arin30) — CLI argument validation and error messages (#22).
+- [haseemajaz](https://github.com/haseemajaz) — `kt`: count a two-valued dimension once in Holm's correction (#27).
 
 ## [0.2.1] - 2026-11-29
 

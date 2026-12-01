@@ -6,5 +6,10 @@
     "https://github.com/helm/helm/issues/13324"
   ],
   "failed_assumption": "Skipping downloads and reusing loaded indexes was not representation-preserving: dependency updates encountered repository references in a format the subsequent resolution path rejected.",
-  "failed_class": "key-assumptions"
+  "failed_class": "key-assumptions",
+  "truth_attacks": [
+    "T1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: T1 names the relative download URL that is no longer resolved against the repo URL and says `helm dependency update` fails, which is the 'non-absolute chart URL' failure.",
+  "matched_by": "agent"
 }

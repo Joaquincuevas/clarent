@@ -25,5 +25,10 @@
     "comments_before_cutoff": 10,
     "comments_to_cause": 12,
     "hours_to_cause": 38672.9
-  }
+  },
+  "truth_hypothesis": [
+    "H2"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H2 puts the cause in the printer-markdown looseness heuristic that turns the separator before the nested list into a blank line ('double hardline before list', fix in the printer). H1 puts it in the parser.",
+  "matched_by": "agent"
 }

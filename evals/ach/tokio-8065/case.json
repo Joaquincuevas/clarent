@@ -25,5 +25,10 @@
     "comments_to_cause": 13,
     "hours_to_cause": 64.2
   },
-  "kind": "Enabling LIFO slot stealing changed notification behavior, causing excessive wakeups and lost throughput for short handlers."
+  "kind": "Enabling LIFO slot stealing changed notification behavior, causing excessive wakeups and lost throughput for short handlers.",
+  "truth_hypothesis": [
+    "H2"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H2 names the 'LIFO slot made stealable' machinery (atomic cell, steal-from-LIFO), which adds overhead and loses locality.",
+  "matched_by": "agent"
 }

@@ -25,5 +25,8 @@
     "comments_to_cause": 5,
     "hours_to_cause": 22.8
   },
-  "kind": "Selecting the package manager version from packageManager in an affected configuration could relaunch pnpm recursively."
+  "kind": "Selecting the package manager version from packageManager in an affected configuration could relaunch pnpm recursively.",
+  "truth_hypothesis": [],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H2 names the 'packageManager field version switch' path but not the 'switchCliVersion recursion' or the child process finding pnpm-workspace.yaml.",
+  "matched_by": "agent"
 }

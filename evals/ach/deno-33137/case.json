@@ -25,5 +25,8 @@
     "comments_to_cause": 9,
     "hours_to_cause": 143.7
   },
-  "kind": "Native class wrappers were stored with a private key that was not shared across the relevant contexts."
+  "kind": "Native class wrappers were stored with a private key that was not shared across the relevant contexts.",
+  "truth_hypothesis": [],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: No hypothesis names a v8::Private key created per addon in op_napi_open instead of per isolate. h1 only touches how the napi_wrap private property is stored, and blames a deno_core bump.",
+  "matched_by": "agent"
 }

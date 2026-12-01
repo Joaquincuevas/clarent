@@ -25,5 +25,10 @@
     "comments_to_cause": 17,
     "hours_to_cause": 96.6
   },
-  "kind": "Babel's generator failed to preserve grouping when a comment after return involved a line break; the parser then interpreted the printed return as a bare return."
+  "kind": "Babel's generator failed to preserve grouping when a comment after return involved a line break; the parser then interpreted the printed return as a bare return.",
+  "truth_hypothesis": [
+    "H2"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H2 puts it in @babel/generator, says the parser AST is fine, and describes the missing parentheses around the return argument with a leading comment turning into a bare return. It does not mention compact: true or _parenPushNewlineState.",
+  "matched_by": "agent"
 }

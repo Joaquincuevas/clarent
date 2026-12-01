@@ -25,5 +25,8 @@
     "comments_to_cause": 8,
     "hours_to_cause": 14.0
   },
-  "kind": "The option parser began supplying global=false rather than leaving the option unset."
+  "kind": "The option parser began supplying global=false rather than leaving the option unset.",
+  "truth_hypothesis": [],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H3 names commit b352d2a in main.ts but attributes it to install --global resolution, not 'cliOptions.global set to false' or 'config set no longer global'. H2 has the value landing in the wrong file but blames the install side.",
+  "matched_by": "agent"
 }

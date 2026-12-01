@@ -25,5 +25,10 @@
     "comments_before_cutoff": 8,
     "comments_to_cause": 9,
     "hours_to_cause": 8.3
-  }
+  },
+  "truth_hypothesis": [
+    "H2"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H2 names 'runtime-required base class DeclarativeBase' making the annotations runtime-evaluated, so forward refs are flagged. H4 names only the config setting, and H1 the regression while calling the base class incidental.",
+  "matched_by": "agent"
 }

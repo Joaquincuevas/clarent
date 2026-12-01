@@ -25,5 +25,10 @@
     "comments_before_cutoff": 12,
     "comments_to_cause": 13,
     "hours_to_cause": 202.7
-  }
+  },
+  "truth_hypothesis": [
+    "H3"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H3 is a pytest 8.1 regression in resolving the root and module name for namespace packages, which matches resolve_pkg_root_and_module_name and 'namespace package detection'. The other hypotheses blame the user's layout or environment.",
+  "matched_by": "agent"
 }

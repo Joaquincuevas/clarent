@@ -29,5 +29,8 @@
     "comments_to_cause": 13,
     "hours_to_cause": 6.1
   },
-  "kind": "The fallback macro for title-bar icons when both Font Awesome packages are absent had not been updated for the 8.1.0 admonition renderer, so the generated PDF build failed in that configuration."
+  "kind": "The fallback macro for title-bar icons when both Font Awesome packages are absent had not been updated for the 8.1.0 admonition renderer, so the generated PDF build failed in that configuration.",
+  "truth_hypothesis": [],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H1 names the trigger ('missing fontawesome5') but implies installing the package, not fixing the 'fallback \\spx@faIcon definition'. H2 names the 'admonition title icon' code but not the stale fallback's argument count.",
+  "matched_by": "agent"
 }

@@ -6,5 +6,8 @@
     "https://github.com/rust-lang/rust/issues/123495"
   ],
   "failed_assumption": "An OS thread name obtained for a foreign thread is not necessarily valid UTF-8.",
-  "failed_class": "dependency"
+  "failed_class": "dependency",
+  "truth_attacks": [],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: No attack says OS thread names may not be valid UTF-8, which breaks the UTF-8 invariant and makes thread::current().name() unsound. X4 only raises UB from interior NULs in foreign-thread names.",
+  "matched_by": "agent"
 }

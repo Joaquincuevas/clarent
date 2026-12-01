@@ -29,5 +29,10 @@
     "comments_to_cause": 15,
     "hours_to_cause": 351.5
   },
-  "kind": "The macOS regression was introduced by upgrading to Chokidar 4, which replaced the native fsevents watcher with Node's fs.watch."
+  "kind": "The macOS regression was introduced by upgrading to Chokidar 4, which replaced the native fsevents watcher with Node's fs.watch.",
+  "truth_hypothesis": [
+    "H1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H1 blames the 'chokidar v4 upgrade' on macOS causing the spawn failure, and the fix (revert to v3) follows. H2 blames fd-limit exhaustion, which implies a ulimit fix rather than the revert.",
+  "matched_by": "agent"
 }

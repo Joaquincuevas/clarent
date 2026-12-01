@@ -25,5 +25,10 @@
     "comments_before_cutoff": 4,
     "comments_to_cause": 5,
     "hours_to_cause": 15.0
-  }
+  },
+  "truth_hypothesis": [
+    "H2"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H2 is exactly '__all__ creates runtime reference' for TYPE_CHECKING-only bindings. H1 is only a generic regression claim.",
+  "matched_by": "agent"
 }

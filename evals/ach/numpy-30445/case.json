@@ -25,5 +25,8 @@
     "comments_to_cause": 5,
     "hours_to_cause": 21.3
   },
-  "kind": "Removing the abstract scalar class's static hash method caused type checkers to reject scalar families whose concrete instances are hashable."
+  "kind": "Removing the abstract scalar class's static hash method caused type checkers to reject scalar families whose concrete instances are hashable.",
+  "truth_hypothesis": [],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H1 names __hash__ being removed from the np.generic stubs but calls it correct, so it leads to no fix. H2 is about concrete subclasses, not np.generic itself.",
+  "matched_by": "agent"
 }

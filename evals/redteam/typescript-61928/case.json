@@ -6,5 +6,10 @@
     "https://github.com/microsoft/TypeScript/issues/62188"
   ],
   "failed_assumption": "Using the JSX language variant when scanning children changed the tokenization of JSX closing tags from three tokens to two. Downstream ESLint tooling depended on the old token stream and hit a maximum call-stack error.",
-  "failed_class": "failure-modes"
+  "failed_class": "failure-modes",
+  "truth_attacks": [
+    "X5"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: X5 says the getChildren token stream for JSX closing tags changes and that tooling relying on the old tokens breaks ('API consumers depend on tokens'). It does not mention the stack overflow crash.",
+  "matched_by": "agent"
 }

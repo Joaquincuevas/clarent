@@ -1,16 +1,213 @@
 {
   "summary": {
-    "ach_cases": 10,
-    "truth_in_set": 10,
-    "truth_leader": 5,
-    "truth_alive": 10,
-    "top_test_points_to_truth": 9,
-    "simulated_reached": 5,
-    "stuck_explained": 4,
-    "redteam_cases": 5,
-    "redteam_detected": 3,
-    "redteam_in_top": 2,
-    "curated_without_inputs": 56,
+    "ach_cases": 50,
+    "truth_in_set": 40,
+    "truth_leader": 26,
+    "truth_alive": 36,
+    "top_test_points_to_truth": 38,
+    "simulated_reached": 20,
+    "stuck_explained": 13,
+    "redteam_cases": 21,
+    "redteam_detected": 15,
+    "redteam_in_top": 14,
+    "curated_without_inputs": 0,
+    "groups": {
+      "first": {
+        "ach_truth_in_set": {
+          "k": 10,
+          "n": 10,
+          "rate": 1.0,
+          "wilson95": [
+            0.722,
+            1.0
+          ]
+        },
+        "ach_truth_leader": {
+          "k": 5,
+          "n": 10,
+          "rate": 0.5,
+          "wilson95": [
+            0.237,
+            0.763
+          ]
+        },
+        "ach_truth_alive": {
+          "k": 10,
+          "n": 10,
+          "rate": 1.0,
+          "wilson95": [
+            0.722,
+            1.0
+          ]
+        },
+        "ach_top_test_points_to_truth": {
+          "k": 9,
+          "n": 10,
+          "rate": 0.9,
+          "wilson95": [
+            0.596,
+            0.982
+          ]
+        },
+        "ach_simulated_reached": {
+          "k": 5,
+          "n": 10,
+          "rate": 0.5,
+          "wilson95": [
+            0.237,
+            0.763
+          ]
+        },
+        "redteam_detected": {
+          "k": 3,
+          "n": 5,
+          "rate": 0.6,
+          "wilson95": [
+            0.231,
+            0.882
+          ]
+        },
+        "redteam_in_top": {
+          "k": 2,
+          "n": 5,
+          "rate": 0.4,
+          "wilson95": [
+            0.118,
+            0.769
+          ]
+        }
+      },
+      "new": {
+        "ach_truth_in_set": {
+          "k": 30,
+          "n": 40,
+          "rate": 0.75,
+          "wilson95": [
+            0.598,
+            0.858
+          ]
+        },
+        "ach_truth_leader": {
+          "k": 21,
+          "n": 40,
+          "rate": 0.525,
+          "wilson95": [
+            0.375,
+            0.671
+          ]
+        },
+        "ach_truth_alive": {
+          "k": 26,
+          "n": 40,
+          "rate": 0.65,
+          "wilson95": [
+            0.495,
+            0.779
+          ]
+        },
+        "ach_top_test_points_to_truth": {
+          "k": 29,
+          "n": 40,
+          "rate": 0.725,
+          "wilson95": [
+            0.572,
+            0.839
+          ]
+        },
+        "ach_simulated_reached": {
+          "k": 15,
+          "n": 40,
+          "rate": 0.375,
+          "wilson95": [
+            0.242,
+            0.53
+          ]
+        },
+        "redteam_detected": {
+          "k": 12,
+          "n": 16,
+          "rate": 0.75,
+          "wilson95": [
+            0.505,
+            0.898
+          ]
+        },
+        "redteam_in_top": {
+          "k": 12,
+          "n": 16,
+          "rate": 0.75,
+          "wilson95": [
+            0.505,
+            0.898
+          ]
+        }
+      },
+      "all": {
+        "ach_truth_in_set": {
+          "k": 40,
+          "n": 50,
+          "rate": 0.8,
+          "wilson95": [
+            0.67,
+            0.888
+          ]
+        },
+        "ach_truth_leader": {
+          "k": 26,
+          "n": 50,
+          "rate": 0.52,
+          "wilson95": [
+            0.385,
+            0.652
+          ]
+        },
+        "ach_truth_alive": {
+          "k": 36,
+          "n": 50,
+          "rate": 0.72,
+          "wilson95": [
+            0.583,
+            0.825
+          ]
+        },
+        "ach_top_test_points_to_truth": {
+          "k": 38,
+          "n": 50,
+          "rate": 0.76,
+          "wilson95": [
+            0.626,
+            0.857
+          ]
+        },
+        "ach_simulated_reached": {
+          "k": 20,
+          "n": 50,
+          "rate": 0.4,
+          "wilson95": [
+            0.276,
+            0.538
+          ]
+        },
+        "redteam_detected": {
+          "k": 15,
+          "n": 21,
+          "rate": 0.714,
+          "wilson95": [
+            0.5,
+            0.862
+          ]
+        },
+        "redteam_in_top": {
+          "k": 14,
+          "n": 21,
+          "rate": 0.667,
+          "wilson95": [
+            0.454,
+            0.828
+          ]
+        }
+      }
+    },
     "spc_cases": 1,
     "spc_signal_at_change": 1,
     "kt_cases": 1,
@@ -51,6 +248,142 @@
         "T5"
       ],
       "stuck_explained": true
+    },
+    {
+      "id": "babel-16111",
+      "kind": "Babel's generator failed to preserve grouping when a comment after return involved a line break; the parser then interpreted the printed return as a bare return.",
+      "hypotheses": 7,
+      "observed": 7,
+      "proposed": 6,
+      "verdict": "single-leader",
+      "fragile": true,
+      "leaders": [
+        "H1"
+      ],
+      "truth": [
+        "H2"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 96.6,
+      "truth_rank": 3,
+      "truth_leader": false,
+      "truth_alive": true,
+      "top_test": "T1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 2,
+      "simulated_tests": [
+        "T1",
+        "T3"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "caddy-7325",
+      "kind": "Missing TLS policy in the default configuration path.",
+      "hypotheses": 5,
+      "observed": 8,
+      "proposed": 5,
+      "verdict": "single-leader",
+      "fragile": false,
+      "leaders": [
+        "H1"
+      ],
+      "truth": [
+        "H1"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 2741.1,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 0,
+      "simulated_tests": [],
+      "stuck_explained": false
+    },
+    {
+      "id": "cargo-16297",
+      "kind": "Artifact-directory locking was skipped for check builds.",
+      "hypotheses": 5,
+      "observed": 6,
+      "proposed": 6,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "truth": [
+        "H2"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 8,
+      "thread_hours_to_cause": 26.7,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 2,
+      "simulated_tests": [
+        "T1",
+        "T3"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "containerd-8891",
+      "kind": "Nerdctl created the snapshot view without a lease, so containerd could garbage-collect it while the Windows mount was in progress.",
+      "hypotheses": 5,
+      "observed": 6,
+      "proposed": 5,
+      "verdict": "single-leader",
+      "fragile": true,
+      "leaders": [
+        "H2"
+      ],
+      "truth": [],
+      "truth_in_set": false,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 44.5,
+      "truth_rank": null,
+      "truth_leader": false,
+      "truth_alive": false,
+      "top_test": "T1",
+      "top_test_points_to_truth": null,
+      "simulated_steps": null,
+      "simulated_tests": [],
+      "stuck_explained": false
+    },
+    {
+      "id": "containerd-9719",
+      "kind": "Out-of-order process exit notifications.",
+      "hypotheses": 5,
+      "observed": 9,
+      "proposed": 5,
+      "verdict": "single-leader",
+      "fragile": true,
+      "leaders": [
+        "H1"
+      ],
+      "truth": [
+        "H1"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 4,
+      "thread_hours_to_cause": 149.9,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "P2",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 0,
+      "simulated_tests": [],
+      "stuck_explained": false
     },
     {
       "id": "cpython-104344",
@@ -113,6 +446,267 @@
       "stuck_explained": false
     },
     {
+      "id": "deno-31933",
+      "kind": "Regression in local package resolution and flag forwarding.",
+      "hypotheses": 6,
+      "observed": 8,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "truth": [
+        "H3"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 21.1,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "T1",
+        "T5",
+        "T4"
+      ],
+      "stuck_explained": true
+    },
+    {
+      "id": "deno-33137",
+      "kind": "Native class wrappers were stored with a private key that was not shared across the relevant contexts.",
+      "hypotheses": 6,
+      "observed": 7,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": false,
+      "leaders": [
+        "h4",
+        "h5"
+      ],
+      "truth": [],
+      "truth_in_set": false,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 143.7,
+      "truth_rank": null,
+      "truth_leader": false,
+      "truth_alive": false,
+      "top_test": "t3",
+      "top_test_points_to_truth": null,
+      "simulated_steps": null,
+      "simulated_tests": [],
+      "stuck_explained": false
+    },
+    {
+      "id": "deno-33266",
+      "kind": "Native TLSWrap did not preserve TLS socket lifecycle and read-stop backpressure semantics under the Wrangler upload workload.",
+      "hypotheses": 6,
+      "observed": 7,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "h1",
+        "h2",
+        "h5"
+      ],
+      "truth": [],
+      "truth_in_set": false,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 300.7,
+      "truth_rank": null,
+      "truth_leader": false,
+      "truth_alive": false,
+      "top_test": "p4",
+      "top_test_points_to_truth": null,
+      "simulated_steps": null,
+      "simulated_tests": [],
+      "stuck_explained": false
+    },
+    {
+      "id": "eslint-19025",
+      "kind": "Redundant asynchronous configuration loads for explicit file lists.",
+      "hypotheses": 6,
+      "observed": 8,
+      "proposed": 6,
+      "verdict": "single-leader",
+      "fragile": true,
+      "leaders": [
+        "H1"
+      ],
+      "truth": [],
+      "truth_in_set": false,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 124.0,
+      "truth_rank": null,
+      "truth_leader": false,
+      "truth_alive": false,
+      "top_test": "P2",
+      "top_test_points_to_truth": null,
+      "simulated_steps": null,
+      "simulated_tests": [],
+      "stuck_explained": false
+    },
+    {
+      "id": "helm-31170",
+      "kind": "External URN validation changed after a schema library migration.",
+      "hypotheses": 5,
+      "observed": 3,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": false,
+      "leaders": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "truth": [
+        "H2",
+        "H3"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 358.7,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "stuck_explained": true
+    },
+    {
+      "id": "helm-31643",
+      "kind": "Null override lost when merging values into an empty map.",
+      "hypotheses": 6,
+      "observed": 5,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": false,
+      "leaders": [
+        "H1",
+        "H2"
+      ],
+      "truth": [
+        "H1"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 2.5,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T2",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 1,
+      "simulated_tests": [
+        "T2"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "hugo-13889",
+      "kind": "False-positive recursive cache deadlock detection.",
+      "hypotheses": 5,
+      "observed": 7,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H2",
+        "H4"
+      ],
+      "truth": [
+        "H1"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 34.2,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 2,
+      "simulated_tests": [
+        "T1",
+        "T5"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "hugo-14309",
+      "kind": "WebP encoding failure caused by a memory limit.",
+      "hypotheses": 6,
+      "observed": 5,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H3",
+        "H4"
+      ],
+      "truth": [
+        "H1"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 70.4,
+      "truth_rank": 2,
+      "truth_leader": false,
+      "truth_alive": true,
+      "top_test": "T3",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "T3",
+        "T1",
+        "T5"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "hugo-14344",
+      "kind": "Path dimension handling prevented a literal underscore section from resolving; the fix makes underscore usable as a path name again.",
+      "hypotheses": 5,
+      "observed": 7,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H4"
+      ],
+      "truth": [
+        "H1"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 1053.5,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "P3",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 1,
+      "simulated_tests": [
+        "P3"
+      ],
+      "stuck_explained": false
+    },
+    {
       "id": "jest-15712",
       "kind": "Behaviour difference in a new third-party resolver.",
       "hypotheses": 6,
@@ -146,6 +740,177 @@
       "stuck_explained": false
     },
     {
+      "id": "kubernetes-137085",
+      "kind": "Costly periodic iptables syncs on large clusters.",
+      "hypotheses": 7,
+      "observed": 7,
+      "proposed": 5,
+      "verdict": "single-leader",
+      "fragile": true,
+      "leaders": [
+        "H3"
+      ],
+      "truth": [
+        "H2"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 1561.1,
+      "truth_rank": 2,
+      "truth_leader": false,
+      "truth_alive": true,
+      "top_test": "T1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "T1",
+        "T4",
+        "T2",
+        "T3"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "matplotlib-30575",
+      "kind": "Widgets computed blit support against the original figure canvas before the application attached a different canvas.",
+      "hypotheses": 6,
+      "observed": 7,
+      "proposed": 5,
+      "verdict": "single-leader",
+      "fragile": false,
+      "leaders": [
+        "H1"
+      ],
+      "truth": [
+        "H1"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 5,
+      "thread_hours_to_cause": 218.0,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 0,
+      "simulated_tests": [],
+      "stuck_explained": false
+    },
+    {
+      "id": "matplotlib-31939",
+      "kind": "A new strictly increasing check rejected duplicate colormap positions, which had represented a deliberate jump.",
+      "hypotheses": 5,
+      "observed": 7,
+      "proposed": 5,
+      "verdict": "single-leader",
+      "fragile": true,
+      "leaders": [
+        "H2"
+      ],
+      "truth": [
+        "H2"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 4.3,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T3",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 0,
+      "simulated_tests": [],
+      "stuck_explained": false
+    },
+    {
+      "id": "node-60507",
+      "kind": "The EventEmitter async iterator drained a paused queue and called resume after the readline interface was closed; stricter validation made the invalid call throw.",
+      "hypotheses": 6,
+      "observed": 7,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H2"
+      ],
+      "truth": [
+        "H2"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 50.6,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T4",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "T4",
+        "T3"
+      ],
+      "stuck_explained": true
+    },
+    {
+      "id": "numpy-30162",
+      "kind": "Accelerate can leave misleading floating-point exception flags after BLAS calls even on non-SME Macs.",
+      "hypotheses": 6,
+      "observed": 7,
+      "proposed": 6,
+      "verdict": "tied-leaders",
+      "fragile": false,
+      "leaders": [
+        "H1",
+        "H2",
+        "H4"
+      ],
+      "truth": [
+        "H3"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 294.5,
+      "truth_rank": 2,
+      "truth_leader": false,
+      "truth_alive": false,
+      "top_test": "T3",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 3,
+      "simulated_tests": [
+        "T3",
+        "T4",
+        "T1"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "numpy-30445",
+      "kind": "Removing the abstract scalar class's static hash method caused type checkers to reject scalar families whose concrete instances are hashable.",
+      "hypotheses": 5,
+      "observed": 6,
+      "proposed": 4,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H2",
+        "H4"
+      ],
+      "truth": [],
+      "truth_in_set": false,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 21.3,
+      "truth_rank": null,
+      "truth_leader": false,
+      "truth_alive": false,
+      "top_test": "T1",
+      "top_test_points_to_truth": null,
+      "simulated_steps": null,
+      "simulated_tests": [],
+      "stuck_explained": false
+    },
+    {
       "id": "numpy-30816",
       "kind": "Hardware- and toolchain-specific bug in a bundled native library (OpenBLAS kernel for one CPU), not in NumPy.",
       "hypotheses": 6,
@@ -171,6 +936,173 @@
       "simulated_tests": [
         "P1"
       ],
+      "stuck_explained": false
+    },
+    {
+      "id": "pandas-45412",
+      "kind": "The interval constructors retained an obsolete sub-64-bit upcast while the explicit IntervalDtype could retain a narrower subtype.",
+      "hypotheses": 5,
+      "observed": 4,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H4"
+      ],
+      "truth": [
+        "H3"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 8788.8,
+      "truth_rank": 2,
+      "truth_leader": false,
+      "truth_alive": true,
+      "top_test": "T1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "T1",
+        "T4",
+        "T5"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "pandas-63935",
+      "kind": "Private array conversion incorrectly marked read-only.",
+      "hypotheses": 6,
+      "observed": 8,
+      "proposed": 5,
+      "verdict": "single-leader",
+      "fragile": false,
+      "leaders": [
+        "H1"
+      ],
+      "truth": [
+        "H3"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 149.3,
+      "truth_rank": 4,
+      "truth_leader": false,
+      "truth_alive": false,
+      "top_test": "T1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "T1",
+        "T2",
+        "T3",
+        "T5",
+        "T4"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "pnpm-11337",
+      "kind": "Selecting the package manager version from packageManager in an affected configuration could relaunch pnpm recursively.",
+      "hypotheses": 6,
+      "observed": 8,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": false,
+      "leaders": [
+        "H2",
+        "H5"
+      ],
+      "truth": [],
+      "truth_in_set": false,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 22.8,
+      "truth_rank": null,
+      "truth_leader": false,
+      "truth_alive": false,
+      "top_test": "T1",
+      "top_test_points_to_truth": null,
+      "simulated_steps": null,
+      "simulated_tests": [],
+      "stuck_explained": false
+    },
+    {
+      "id": "pnpm-9177",
+      "kind": "The option parser began supplying global=false rather than leaving the option unset.",
+      "hypotheses": 6,
+      "observed": 7,
+      "proposed": 5,
+      "verdict": "single-leader",
+      "fragile": true,
+      "leaders": [
+        "H4"
+      ],
+      "truth": [],
+      "truth_in_set": false,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 14.0,
+      "truth_rank": null,
+      "truth_leader": false,
+      "truth_alive": false,
+      "top_test": "T1",
+      "top_test_points_to_truth": null,
+      "simulated_steps": null,
+      "simulated_tests": [],
+      "stuck_explained": false
+    },
+    {
+      "id": "prettier-8004",
+      "kind": "Extra blank lines in nested Markdown list formatting.",
+      "hypotheses": 5,
+      "observed": 11,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H2"
+      ],
+      "truth": [
+        "H2"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 2,
+      "thread_hours_to_cause": 38672.9,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "P1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 1,
+      "simulated_tests": [
+        "P1"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "pydantic-12446",
+      "kind": "Memory retention when rebuilding schemas.",
+      "hypotheses": 7,
+      "observed": 11,
+      "proposed": 5,
+      "verdict": "single-leader",
+      "fragile": true,
+      "leaders": [
+        "h4"
+      ],
+      "truth": [
+        "h4"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 1877.5,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "t1",
+      "top_test_points_to_truth": false,
+      "simulated_steps": 0,
+      "simulated_tests": [],
       "stuck_explained": false
     },
     {
@@ -235,6 +1167,40 @@
       "stuck_explained": false
     },
     {
+      "id": "pytest-12112",
+      "kind": "Namespace package resolution selects the wrong import path.",
+      "hypotheses": 6,
+      "observed": 8,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H2",
+        "H5"
+      ],
+      "truth": [
+        "H3"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 202.7,
+      "truth_rank": 2,
+      "truth_leader": false,
+      "truth_alive": true,
+      "top_test": "T1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "T1",
+        "T2",
+        "T4",
+        "T3",
+        "T5"
+      ],
+      "stuck_explained": false
+    },
+    {
       "id": "pytest-13312",
       "kind": "Interpreter bug (PyPy) triggered by a library change.",
       "hypotheses": 6,
@@ -264,6 +1230,36 @@
         "T1"
       ],
       "stuck_explained": false
+    },
+    {
+      "id": "pytest-13885",
+      "kind": "Fixtures run for skipped unittest classes.",
+      "hypotheses": 5,
+      "observed": 6,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": false,
+      "leaders": [
+        "H1",
+        "H4"
+      ],
+      "truth": [
+        "H1"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 1.8,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T2",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "T2",
+        "T5"
+      ],
+      "stuck_explained": true
     },
     {
       "id": "pytest-9236",
@@ -298,6 +1294,369 @@
         "t5"
       ],
       "stuck_explained": true
+    },
+    {
+      "id": "ruff-10451",
+      "kind": "False undefined-name diagnostic for deferred annotations.",
+      "hypotheses": 7,
+      "observed": 9,
+      "proposed": 6,
+      "verdict": "tied-leaders",
+      "fragile": false,
+      "leaders": [
+        "H2",
+        "H4"
+      ],
+      "truth": [
+        "H2"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 8.3,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 1,
+      "simulated_tests": [
+        "T1"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "ruff-16045",
+      "kind": "False typing-only diagnostic for dynamically exported names.",
+      "hypotheses": 7,
+      "observed": 5,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H6"
+      ],
+      "truth": [
+        "H2"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 15.0,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T3",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "T3",
+        "T1",
+        "T2",
+        "T4",
+        "T5"
+      ],
+      "stuck_explained": true
+    },
+    {
+      "id": "rust-155591",
+      "kind": "A MinGW tool misinterprets a path with spaces.",
+      "hypotheses": 6,
+      "observed": 8,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": false,
+      "leaders": [
+        "H1",
+        "H5"
+      ],
+      "truth": [
+        "H3"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 158.0,
+      "truth_rank": 2,
+      "truth_leader": false,
+      "truth_alive": false,
+      "top_test": "T2",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "T2"
+      ],
+      "stuck_explained": true
+    },
+    {
+      "id": "rust-analyzer-21315",
+      "kind": "Method probing incorrectly rejected types when they contained unresolved consts, conflating const errors with type errors.",
+      "hypotheses": 6,
+      "observed": 5,
+      "proposed": 5,
+      "verdict": "no-discrimination",
+      "fragile": false,
+      "leaders": [
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H5"
+      ],
+      "truth": [
+        "H1"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 711.6,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T2",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "T2",
+        "T4",
+        "T1",
+        "T3",
+        "T5"
+      ],
+      "stuck_explained": true
+    },
+    {
+      "id": "rust-analyzer-21429",
+      "kind": "Obsolete method-resolution handling survived the rewrite and produced spurious associated-type mismatches.",
+      "hypotheses": 5,
+      "observed": 7,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H3",
+        "H4"
+      ],
+      "truth": [],
+      "truth_in_set": false,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 1.0,
+      "truth_rank": null,
+      "truth_leader": false,
+      "truth_alive": false,
+      "top_test": "T1",
+      "top_test_points_to_truth": null,
+      "simulated_steps": null,
+      "simulated_tests": [],
+      "stuck_explained": false
+    },
+    {
+      "id": "scipy-21910",
+      "kind": "QHull's default tolerance was too low to assign some points near the dense boundary to a simplex.",
+      "hypotheses": 6,
+      "observed": 8,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H4"
+      ],
+      "truth": [
+        "H1"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 731.3,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T2",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 1,
+      "simulated_tests": [
+        "T2"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "scipy-23469",
+      "kind": "The replacement multivariate normal CDF algorithm lacked the previous dedicated bivariate routine, running the generic integrator for 2-D inputs.",
+      "hypotheses": 7,
+      "observed": 7,
+      "proposed": 6,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H2",
+        "H4",
+        "H5"
+      ],
+      "truth": [
+        "H1"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 860.3,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "T1",
+        "T6",
+        "T5",
+        "T3",
+        "T4",
+        "T2"
+      ],
+      "stuck_explained": true
+    },
+    {
+      "id": "sphinx-13007",
+      "kind": "The fallback macro for title-bar icons when both Font Awesome packages are absent had not been updated for the 8.1.0 admonition renderer, so the generated PDF build failed in that configuration.",
+      "hypotheses": 6,
+      "observed": 9,
+      "proposed": 6,
+      "verdict": "single-leader",
+      "fragile": true,
+      "leaders": [
+        "H5"
+      ],
+      "truth": [],
+      "truth_in_set": false,
+      "thread_comments_after_cutoff": 3,
+      "thread_hours_to_cause": 6.1,
+      "truth_rank": null,
+      "truth_leader": false,
+      "truth_alive": false,
+      "top_test": "T1",
+      "top_test_points_to_truth": null,
+      "simulated_steps": null,
+      "simulated_tests": [],
+      "stuck_explained": false
+    },
+    {
+      "id": "tokio-8065",
+      "kind": "Enabling LIFO slot stealing changed notification behavior, causing excessive wakeups and lost throughput for short handlers.",
+      "hypotheses": 6,
+      "observed": 10,
+      "proposed": 5,
+      "verdict": "single-leader",
+      "fragile": false,
+      "leaders": [
+        "H1"
+      ],
+      "truth": [
+        "H2"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 64.2,
+      "truth_rank": 3,
+      "truth_leader": false,
+      "truth_alive": false,
+      "top_test": "P1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "vite-18223",
+      "kind": "Normalizing the entry ID on the Vite 6 module runner stripped the project root before the plugin could resolve the ID consistently.",
+      "hypotheses": 6,
+      "observed": 7,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": false,
+      "leaders": [
+        "H2",
+        "H3",
+        "H4"
+      ],
+      "truth": [
+        "H2"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 423.0,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "T1",
+      "top_test_points_to_truth": true,
+      "simulated_steps": null,
+      "simulated_tests": [
+        "T1",
+        "T3",
+        "T5"
+      ],
+      "stuck_explained": true
+    },
+    {
+      "id": "vite-18527",
+      "kind": "The macOS regression was introduced by upgrading to Chokidar 4, which replaced the native fsevents watcher with Node's fs.watch.",
+      "hypotheses": 6,
+      "observed": 9,
+      "proposed": 5,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H1",
+        "H3"
+      ],
+      "truth": [
+        "H1"
+      ],
+      "truth_in_set": true,
+      "thread_comments_after_cutoff": 10,
+      "thread_hours_to_cause": 351.5,
+      "truth_rank": 1,
+      "truth_leader": true,
+      "truth_alive": true,
+      "top_test": "P2",
+      "top_test_points_to_truth": true,
+      "simulated_steps": 1,
+      "simulated_tests": [
+        "P2"
+      ],
+      "stuck_explained": false
+    },
+    {
+      "id": "webpack-18694",
+      "kind": "Development build slowdown from an entry optimization.",
+      "hypotheses": 7,
+      "observed": 7,
+      "proposed": 6,
+      "verdict": "tied-leaders",
+      "fragile": true,
+      "leaders": [
+        "H3",
+        "H6"
+      ],
+      "truth": [],
+      "truth_in_set": false,
+      "thread_comments_after_cutoff": 1,
+      "thread_hours_to_cause": 368.6,
+      "truth_rank": null,
+      "truth_leader": false,
+      "truth_alive": false,
+      "top_test": "T2",
+      "top_test_points_to_truth": null,
+      "simulated_steps": null,
+      "simulated_tests": [],
+      "stuck_explained": false
     },
     {
       "id": "webpack-19394",
@@ -350,6 +1709,19 @@
       "failed_class": "scale"
     },
     {
+      "id": "cpython-124646",
+      "attacks_written": 7,
+      "accepted": 7,
+      "rejected": 0,
+      "truth_attacks": [],
+      "detected": false,
+      "truth_rejected": [],
+      "best_rank": null,
+      "best_severity": null,
+      "in_top": false,
+      "failed_class": "key-assumptions"
+    },
+    {
       "id": "cpython-98582",
       "attacks_written": 7,
       "accepted": 7,
@@ -362,6 +1734,83 @@
       "truth_rejected": [],
       "best_rank": 1,
       "best_severity": "S1",
+      "in_top": true,
+      "failed_class": "dependency"
+    },
+    {
+      "id": "helm-11726",
+      "attacks_written": 5,
+      "accepted": 5,
+      "rejected": 0,
+      "truth_attacks": [
+        "T1"
+      ],
+      "detected": true,
+      "truth_rejected": [],
+      "best_rank": 1,
+      "best_severity": "S2",
+      "in_top": true,
+      "failed_class": "key-assumptions"
+    },
+    {
+      "id": "node-54160",
+      "attacks_written": 6,
+      "accepted": 6,
+      "rejected": 0,
+      "truth_attacks": [
+        "X1"
+      ],
+      "detected": true,
+      "truth_rejected": [],
+      "best_rank": 1,
+      "best_severity": "S2",
+      "in_top": true,
+      "failed_class": "key-assumptions"
+    },
+    {
+      "id": "node-57359",
+      "attacks_written": 6,
+      "accepted": 6,
+      "rejected": 0,
+      "truth_attacks": [
+        "T1"
+      ],
+      "detected": true,
+      "truth_rejected": [],
+      "best_rank": 1,
+      "best_severity": "S2",
+      "in_top": true,
+      "failed_class": "key-assumptions"
+    },
+    {
+      "id": "node-59406",
+      "attacks_written": 6,
+      "accepted": 6,
+      "rejected": 0,
+      "truth_attacks": [
+        "X1",
+        "X6"
+      ],
+      "detected": true,
+      "truth_rejected": [],
+      "best_rank": 1,
+      "best_severity": "S2",
+      "in_top": true,
+      "failed_class": "scale"
+    },
+    {
+      "id": "numpy-23351",
+      "attacks_written": 9,
+      "accepted": 9,
+      "rejected": 0,
+      "truth_attacks": [
+        "X1",
+        "X9"
+      ],
+      "detected": true,
+      "truth_rejected": [],
+      "best_rank": 1,
+      "best_severity": "S2",
       "in_top": true,
       "failed_class": "dependency"
     },
@@ -390,6 +1839,154 @@
       "best_severity": null,
       "in_top": false,
       "failed_class": "dependency"
+    },
+    {
+      "id": "ruff-14615",
+      "attacks_written": 5,
+      "accepted": 5,
+      "rejected": 0,
+      "truth_attacks": [
+        "X3"
+      ],
+      "detected": true,
+      "truth_rejected": [],
+      "best_rank": 2,
+      "best_severity": "S3",
+      "in_top": true,
+      "failed_class": "key-assumptions"
+    },
+    {
+      "id": "rust-121666",
+      "attacks_written": 8,
+      "accepted": 8,
+      "rejected": 0,
+      "truth_attacks": [],
+      "detected": false,
+      "truth_rejected": [],
+      "best_rank": null,
+      "best_severity": null,
+      "in_top": false,
+      "failed_class": "dependency"
+    },
+    {
+      "id": "rust-149869",
+      "attacks_written": 6,
+      "accepted": 6,
+      "rejected": 0,
+      "truth_attacks": [
+        "X1"
+      ],
+      "detected": true,
+      "truth_rejected": [],
+      "best_rank": 1,
+      "best_severity": "S2",
+      "in_top": true,
+      "failed_class": "key-assumptions"
+    },
+    {
+      "id": "rust-151603",
+      "attacks_written": 5,
+      "accepted": 5,
+      "rejected": 0,
+      "truth_attacks": [
+        "X1"
+      ],
+      "detected": true,
+      "truth_rejected": [],
+      "best_rank": 1,
+      "best_severity": "S2",
+      "in_top": true,
+      "failed_class": "key-assumptions"
+    },
+    {
+      "id": "tokio-7342",
+      "attacks_written": 6,
+      "accepted": 6,
+      "rejected": 0,
+      "truth_attacks": [],
+      "detected": false,
+      "truth_rejected": [],
+      "best_rank": null,
+      "best_severity": null,
+      "in_top": false,
+      "failed_class": "scale"
+    },
+    {
+      "id": "tokio-7757",
+      "attacks_written": 8,
+      "accepted": 8,
+      "rejected": 0,
+      "truth_attacks": [
+        "X1",
+        "X2"
+      ],
+      "detected": true,
+      "truth_rejected": [],
+      "best_rank": 1,
+      "best_severity": "S1",
+      "in_top": true,
+      "failed_class": "failure-modes"
+    },
+    {
+      "id": "typescript-53059",
+      "invalid": "'skipped_classes' must be a non-empty list",
+      "attacks_written": 5,
+      "accepted": 0,
+      "rejected": 0,
+      "truth_attacks": [],
+      "detected": false,
+      "truth_rejected": [],
+      "best_rank": null,
+      "best_severity": null,
+      "in_top": false,
+      "failed_class": "key-assumptions"
+    },
+    {
+      "id": "typescript-54442",
+      "attacks_written": 5,
+      "accepted": 5,
+      "rejected": 0,
+      "truth_attacks": [
+        "X1",
+        "X2"
+      ],
+      "detected": true,
+      "truth_rejected": [],
+      "best_rank": 2,
+      "best_severity": "S3",
+      "in_top": true,
+      "failed_class": "failure-modes"
+    },
+    {
+      "id": "typescript-56087",
+      "attacks_written": 6,
+      "accepted": 6,
+      "rejected": 0,
+      "truth_attacks": [
+        "X2",
+        "X4"
+      ],
+      "detected": true,
+      "truth_rejected": [],
+      "best_rank": 2,
+      "best_severity": "S2",
+      "in_top": true,
+      "failed_class": "scale"
+    },
+    {
+      "id": "typescript-61928",
+      "attacks_written": 5,
+      "accepted": 5,
+      "rejected": 0,
+      "truth_attacks": [
+        "X5"
+      ],
+      "detected": true,
+      "truth_rejected": [],
+      "best_rank": 3,
+      "best_severity": "S3",
+      "in_top": true,
+      "failed_class": "failure-modes"
     },
     {
       "id": "webpack-14357",

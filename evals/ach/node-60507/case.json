@@ -25,5 +25,10 @@
     "comments_to_cause": 3,
     "hours_to_cause": 50.6
   },
-  "kind": "The EventEmitter async iterator drained a paused queue and called resume after the readline interface was closed; stricter validation made the invalid call throw."
+  "kind": "The EventEmitter async iterator drained a paused queue and called resume after the readline interface was closed; stricter validation made the invalid call throw.",
+  "truth_hypothesis": [
+    "H2"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H2 says resume() throws after close since #58283 and the async iterator calls resume() when it drains below the low watermark. H5 has the highWatermark pause but drops the close interaction.",
+  "matched_by": "agent"
 }

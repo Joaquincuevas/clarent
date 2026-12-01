@@ -25,5 +25,10 @@
     "comments_before_cutoff": 7,
     "comments_to_cause": 8,
     "hours_to_cause": 158.0
-  }
+  },
+  "truth_hypothesis": [
+    "H3"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H3 says MinGW dlltool 'splits argument on whitespace' internally whatever the quoting. H2 is the ruled-out rustc quoting bug, and H1/H5 only explain why the path now contains spaces.",
+  "matched_by": "agent"
 }

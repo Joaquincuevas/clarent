@@ -25,5 +25,10 @@
     "comments_to_cause": 8,
     "hours_to_cause": 294.5
   },
-  "kind": "Accelerate can leave misleading floating-point exception flags after BLAS calls even on non-SME Macs."
+  "kind": "Accelerate can leave misleading floating-point exception flags after BLAS calls even on non-SME Macs.",
+  "truth_hypothesis": [
+    "H3"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H3 says Accelerate BLAS spuriously sets FPE flags, which numpy reports as matmul RuntimeWarnings. It does not mention the flaky blas_supports_fpe import-time probe.",
+  "matched_by": "agent"
 }

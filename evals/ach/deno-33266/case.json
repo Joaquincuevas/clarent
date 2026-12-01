@@ -25,5 +25,8 @@
     "comments_to_cause": 5,
     "hours_to_cause": 300.7
   },
-  "kind": "Native TLSWrap did not preserve TLS socket lifecycle and read-stop backpressure semantics under the Wrangler upload workload."
+  "kind": "Native TLSWrap did not preserve TLS socket lifecycle and read-stop backpressure semantics under the Wrangler upload workload.",
+  "truth_hypothesis": [],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: None mention the native TLSWrap, the readStop/onread backpressure bypass, or allowHalfOpen end(). h5 (close handling) and h1 (node:net layer) only touch the area.",
+  "matched_by": "agent"
 }

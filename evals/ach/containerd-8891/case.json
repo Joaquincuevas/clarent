@@ -25,5 +25,8 @@
     "comments_to_cause": 6,
     "hours_to_cause": 44.5
   },
-  "kind": "Nerdctl created the snapshot view without a lease, so containerd could garbage-collect it while the Windows mount was in progress."
+  "kind": "Nerdctl created the snapshot view without a lease, so containerd could garbage-collect it while the Windows mount was in progress.",
+  "truth_hypothesis": [],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: No hypothesis mentions a snapshot view without a lease being removed by the containerd garbage collector. H3 only points at nerdctl's mount code.",
+  "matched_by": "agent"
 }

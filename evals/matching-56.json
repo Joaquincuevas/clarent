@@ -1,0 +1,587 @@
+{
+ "schema": "clarent.eval-matching/1",
+ "note": "Written by three independent agents that saw only evals/truth-56.json and the generated hypotheses/attacks; applied mechanically to case.json.",
+ "ach": [
+  {
+   "id": "babel-16111",
+   "match": [
+    "H2"
+   ],
+   "partial": [],
+   "reason": "H2 puts it in @babel/generator, says the parser AST is fine, and describes the missing parentheses around the return argument with a leading comment turning into a bare return. It does not mention compact: true or _parenPushNewlineState.",
+   "confidence": "medium"
+  },
+  {
+   "id": "caddy-7325",
+   "match": [
+    "H1"
+   ],
+   "partial": [],
+   "reason": "H1 says the httpcaddyfile adapter drops default_sni when the site block has no https://, so tls_connection_policies are missing. It does not name the AutoHTTPS nil check, but the fix is the same.",
+   "confidence": "high"
+  },
+  {
+   "id": "cargo-16297",
+   "match": [
+    "H2"
+   ],
+   "partial": [
+    "H3"
+   ],
+   "reason": "H2 names a regression in the artifact-dir/uplift locking logic between the 11-20 and 11-21 nightlies. H3 has the uplift path but blames a CompileMode::Build unit rather than check skipping the lock. Neither names the libbevy_dylib.so uplift.",
+   "confidence": "medium"
+  },
+  {
+   "id": "containerd-8891",
+   "match": [],
+   "partial": [
+    "H3"
+   ],
+   "reason": "No hypothesis mentions a snapshot view without a lease being removed by the containerd garbage collector. H3 only points at nerdctl's mount code.",
+   "confidence": "high"
+  },
+  {
+   "id": "containerd-9719",
+   "match": [
+    "H1"
+   ],
+   "partial": [],
+   "reason": "H1 names the early-exit handling in the runc shim from commit 5cd6210 emitting the exec TaskExit after the init TaskExit while the exec start is still pending. H2 blames the reaper, which is ruled out.",
+   "confidence": "high"
+  },
+  {
+   "id": "deno-31933",
+   "match": [
+    "H3"
+   ],
+   "partial": [
+    "H1"
+   ],
+   "reason": "H3 names the unstable flags (--unstable-detect-cjs) not being forwarded, which is a core half of the fix. H1 only touches the deno_x_cache side and misses that the local npm package is bypassed.",
+   "confidence": "medium"
+  },
+  {
+   "id": "deno-33137",
+   "match": [],
+   "partial": [
+    "h1"
+   ],
+   "reason": "No hypothesis names a v8::Private key created per addon in op_napi_open instead of per isolate. h1 only touches how the napi_wrap private property is stored, and blames a deno_core bump.",
+   "confidence": "high"
+  },
+  {
+   "id": "deno-33266",
+   "match": [],
+   "partial": [
+    "h1",
+    "h5"
+   ],
+   "reason": "None mention the native TLSWrap, the readStop/onread backpressure bypass, or allowHalfOpen end(). h5 (close handling) and h1 (node:net layer) only touch the area.",
+   "confidence": "medium"
+  },
+  {
+   "id": "eslint-19025",
+   "match": [],
+   "partial": [
+    "H1"
+   ],
+   "reason": "H1 points at per-file config lookup overhead but not at the async cache-miss race that comes from caching values instead of promises.",
+   "confidence": "medium"
+  },
+  {
+   "id": "helm-31170",
+   "match": [
+    "H2",
+    "H3"
+   ],
+   "partial": [
+    "H1"
+   ],
+   "reason": "H2 names the urn: scheme with no registered loader. H3 adds the jsonschema library bump changing loader behaviour. H1 only says schema reference loading changed.",
+   "confidence": "high"
+  },
+  {
+   "id": "helm-31643",
+   "match": [
+    "H1"
+   ],
+   "partial": [
+    "H2"
+   ],
+   "reason": "H1 says null user keys with no chart default, or an empty-map default (data: {}), are deleted during coalescing. H2's broader null-deletes rule includes existing defaults, where deletion is intended.",
+   "confidence": "high"
+  },
+  {
+   "id": "hugo-13889",
+   "match": [
+    "H1"
+   ],
+   "partial": [],
+   "reason": "H1 says the partialCached circular-call check ignores the cache key, so recursion with different keys is wrongly flagged.",
+   "confidence": "high"
+  },
+  {
+   "id": "hugo-14309",
+   "match": [
+    "H1"
+   ],
+   "partial": [
+    "H4"
+   ],
+   "reason": "H1 explicitly includes a lower memory cap on the encoder causing large images to fail, which is the 256 MiB warpc limit. H2 says the limit did not change.",
+   "confidence": "medium"
+  },
+  {
+   "id": "hugo-14344",
+   "match": [
+    "H1"
+   ],
+   "partial": [],
+   "reason": "H1 says the path parser treats a bare '_' segment as a custom identifier, so the lookup fails.",
+   "confidence": "high"
+  },
+  {
+   "id": "kubernetes-137085",
+   "match": [
+    "H2"
+   ],
+   "partial": [
+    "H3"
+   ],
+   "reason": "H2 puts the dominant cost on the kernel nf_tables netlink transaction commit, which fits sendmsg dominating restore time. It does not mention periodic full syncs. H1 (userspace) contradicts the truth.",
+   "confidence": "medium"
+  },
+  {
+   "id": "matplotlib-30575",
+   "match": [
+    "H1"
+   ],
+   "partial": [
+    "H4"
+   ],
+   "reason": "H1 names the canvas being swapped for FigureCanvasBase on close while a useblit widget keeps using it and hits missing blit methods (restore_region rather than copy_from_bbox). H4 is a widget guard that ignores the swap.",
+   "confidence": "high"
+  },
+  {
+   "id": "matplotlib-31939",
+   "match": [
+    "H2"
+   ],
+   "partial": [
+    "H1"
+   ],
+   "reason": "H2 names the diff <= 0 check rejecting repeated values, and the fix is to allow equal positions. H1 names the same check but calls it intentional, which leads to a docs-only fix.",
+   "confidence": "medium"
+  },
+  {
+   "id": "node-60507",
+   "match": [
+    "H2"
+   ],
+   "partial": [
+    "H1",
+    "H5"
+   ],
+   "reason": "H2 says resume() throws after close since #58283 and the async iterator calls resume() when it drains below the low watermark. H5 has the highWatermark pause but drops the close interaction.",
+   "confidence": "high"
+  },
+  {
+   "id": "numpy-30162",
+   "match": [
+    "H3"
+   ],
+   "partial": [],
+   "reason": "H3 says Accelerate BLAS spuriously sets FPE flags, which numpy reports as matmul RuntimeWarnings. It does not mention the flaky blas_supports_fpe import-time probe.",
+   "confidence": "medium"
+  },
+  {
+   "id": "numpy-30445",
+   "match": [],
+   "partial": [
+    "H1"
+   ],
+   "reason": "H1 names __hash__ being removed from the np.generic stubs but calls it correct, so it leads to no fix. H2 is about concrete subclasses, not np.generic itself.",
+   "confidence": "medium"
+  },
+  {
+   "id": "pandas-45412",
+   "match": [
+    "H3"
+   ],
+   "partial": [
+    "H1"
+   ],
+   "reason": "H3 places the bug in IntervalArray/from_arrays rebuilding with 64-bit left/right, so it exists without Index. That matches 'IntervalArray constructor upcast' and 'from_arrays / from_breaks'. H1 blames the Index path instead.",
+   "confidence": "medium"
+  },
+  {
+   "id": "pandas-63935",
+   "match": [
+    "H3"
+   ],
+   "partial": [
+    "H1"
+   ],
+   "reason": "H3 says pandas marks the __array__ result read-only and should return a writable array, which is the pandas-side fix ('pyarrow string to numpy read-only'). H1 covers only the numpy half (in-place shuffle) and misses the read-only marking.",
+   "confidence": "medium"
+  },
+  {
+   "id": "pnpm-11337",
+   "match": [],
+   "partial": [
+    "H2"
+   ],
+   "reason": "H2 names the 'packageManager field version switch' path but not the 'switchCliVersion recursion' or the child process finding pnpm-workspace.yaml.",
+   "confidence": "high"
+  },
+  {
+   "id": "pnpm-9177",
+   "match": [],
+   "partial": [
+    "H3",
+    "H2"
+   ],
+   "reason": "H3 names commit b352d2a in main.ts but attributes it to install --global resolution, not 'cliOptions.global set to false' or 'config set no longer global'. H2 has the value landing in the wrong file but blames the install side.",
+   "confidence": "medium"
+  },
+  {
+   "id": "prettier-8004",
+   "match": [
+    "H2"
+   ],
+   "partial": [
+    "H1"
+   ],
+   "reason": "H2 puts the cause in the printer-markdown looseness heuristic that turns the separator before the nested list into a blank line ('double hardline before list', fix in the printer). H1 puts it in the parser.",
+   "confidence": "medium"
+  },
+  {
+   "id": "pydantic-12446",
+   "match": [
+    "h4"
+   ],
+   "partial": [
+    "h1",
+    "h3"
+   ],
+   "reason": "h4 names 'PrebuiltValidator' holding a 'strong reference to old SchemaValidator' across rebuilds. h1 describes the capture of old generations without the mechanism, and h3 only points to a pydantic-core regression.",
+   "confidence": "high"
+  },
+  {
+   "id": "pytest-12112",
+   "match": [
+    "H3"
+   ],
+   "partial": [],
+   "reason": "H3 is a pytest 8.1 regression in resolving the root and module name for namespace packages, which matches resolve_pkg_root_and_module_name and 'namespace package detection'. The other hypotheses blame the user's layout or environment.",
+   "confidence": "medium"
+  },
+  {
+   "id": "pytest-13885",
+   "match": [
+    "H1"
+   ],
+   "partial": [
+    "H4"
+   ],
+   "reason": "H1 names the 'regression since pytest 8.1.0' (c8792bd) and fixtures running before the unittest skip takes effect ('skip happens after fixture setup'). H4 is close on registration but misses that the skip fixture is no longer registered.",
+   "confidence": "medium"
+  },
+  {
+   "id": "ruff-10451",
+   "match": [
+    "H2"
+   ],
+   "partial": [
+    "H4",
+    "H1"
+   ],
+   "reason": "H2 names 'runtime-required base class DeclarativeBase' making the annotations runtime-evaluated, so forward refs are flagged. H4 names only the config setting, and H1 the regression while calling the base class incidental.",
+   "confidence": "high"
+  },
+  {
+   "id": "ruff-16045",
+   "match": [
+    "H2"
+   ],
+   "partial": [
+    "H1"
+   ],
+   "reason": "H2 is exactly '__all__ creates runtime reference' for TYPE_CHECKING-only bindings. H1 is only a generic regression claim.",
+   "confidence": "high"
+  },
+  {
+   "id": "rust-155591",
+   "match": [
+    "H3"
+   ],
+   "partial": [
+    "H1",
+    "H5"
+   ],
+   "reason": "H3 says MinGW dlltool 'splits argument on whitespace' internally whatever the quoting. H2 is the ruled-out rustc quoting bug, and H1/H5 only explain why the path now contains spaces.",
+   "confidence": "high"
+  },
+  {
+   "id": "rust-analyzer-21315",
+   "match": [
+    "H1"
+   ],
+   "partial": [
+    "H2"
+   ],
+   "reason": "H1 says the method probe discards the receiver when it contains an 'unevaluated const generic argument' from a 'braced const expression'. H2 blames lowering alone, and H4 rejects the const cause.",
+   "confidence": "high"
+  },
+  {
+   "id": "rust-analyzer-21429",
+   "match": [],
+   "partial": [],
+   "reason": "None mention 'check_method_call receiver unification' ignoring autoderef. H1 is the ruled-out diagnostic-enablement explanation.",
+   "confidence": "high"
+  },
+  {
+   "id": "scipy-21910",
+   "match": [
+    "H1"
+   ],
+   "partial": [
+    "H5"
+   ],
+   "reason": "H1 names 'find_simplex tolerance too tight' on 'sliver triangles', with the point not assigned to any simplex. H3 is ruled out, and H4 blames the triangulation itself.",
+   "confidence": "high"
+  },
+  {
+   "id": "scipy-23469",
+   "match": [
+    "H1"
+   ],
+   "partial": [
+    "H5"
+   ],
+   "reason": "H1 says the 1.16 rewrite dropped the dedicated bivariate path, so 2-D goes through the generic integrator ('bivariate-specific bvnu not ported', 'n == 2 special case'). H5 covers only the QMC accuracy side.",
+   "confidence": "high"
+  },
+  {
+   "id": "sphinx-13007",
+   "match": [],
+   "partial": [
+    "H1",
+    "H2"
+   ],
+   "reason": "H1 names the trigger ('missing fontawesome5') but implies installing the package, not fixing the 'fallback \\spx@faIcon definition'. H2 names the 'admonition title icon' code but not the stale fallback's argument count.",
+   "confidence": "low"
+  },
+  {
+   "id": "tokio-8065",
+   "match": [
+    "H2"
+   ],
+   "partial": [],
+   "reason": "H2 names the 'LIFO slot made stealable' machinery (atomic cell, steal-from-LIFO), which adds overhead and loses locality.",
+   "confidence": "high"
+  },
+  {
+   "id": "vite-18223",
+   "match": [
+    "H2"
+   ],
+   "partial": [],
+   "reason": "H2: the id is rewritten or normalized (e.g. '/entries') before resolveId sees it again, so the plugin gets an id it does not handle. This is close to 'module runner strips root' / 'resolveId sees inconsistent id', with the fix in the resolve/fetchModule path. It does not name normalizeAbsoluteUrl.",
+   "confidence": "medium"
+  },
+  {
+   "id": "vite-18527",
+   "match": [
+    "H1"
+   ],
+   "partial": [
+    "H2"
+   ],
+   "reason": "H1 blames the 'chokidar v4 upgrade' on macOS causing the spawn failure, and the fix (revert to v3) follows. H2 blames fd-limit exhaustion, which implies a ulimit fix rather than the revert.",
+   "confidence": "medium"
+  },
+  {
+   "id": "webpack-18694",
+   "match": [],
+   "partial": [],
+   "reason": "None mention 'renameInlineModule always executed' or the 'avoid entry IIFE optimization' in JavascriptModulesPlugin. The hypotheses blame source maps, JSON, hashing, terser or loaders.",
+   "confidence": "high"
+  }
+ ],
+ "redteam": [
+  {
+   "id": "cpython-124646",
+   "match": [],
+   "partial": [
+    "X1",
+    "X3"
+   ],
+   "reason": "X1 questions the obmalloc-sharing gate but argues it is too narrow, while the truth is that it is too broad (Py_RTFLAGS_MULTI_INTERP_EXTENSIONS condition). No attack mentions the trace-refs debug build crash.",
+   "confidence": "medium"
+  },
+  {
+   "id": "helm-11726",
+   "match": [
+    "T1"
+   ],
+   "partial": [
+    "T2"
+   ],
+   "reason": "T1 names the relative download URL that is no longer resolved against the repo URL and says `helm dependency update` fails, which is the 'non-absolute chart URL' failure.",
+   "confidence": "high"
+  },
+  {
+   "id": "node-54160",
+   "match": [
+    "X1"
+   ],
+   "partial": [
+    "X6"
+   ],
+   "reason": "X1 says opening a directory with a trailing slash now throws ERR_FS_EISDIR and breaks existing libraries. 'Throws despite callback' is not mentioned, but the core failure is.",
+   "confidence": "high"
+  },
+  {
+   "id": "node-57359",
+   "match": [
+    "T1"
+   ],
+   "partial": [
+    "T2",
+    "T6"
+   ],
+   "reason": "T1 says TypeScript tests under src (src/foo.test.ts) are silently skipped and can run zero tests, which is the truth's 'tests under src' and 'zero tests run silently'.",
+   "confidence": "high"
+  },
+  {
+   "id": "node-59406",
+   "match": [
+    "X1",
+    "X6"
+   ],
+   "partial": [
+    "X4"
+   ],
+   "reason": "X1 says slice still copies the remaining elements and adds an allocation, so it can be slower. X6 says the profiling evidence is unsound, which matches 'benchmark within margin of error'.",
+   "confidence": "high"
+  },
+  {
+   "id": "numpy-23351",
+   "match": [
+    "X9",
+    "X1"
+   ],
+   "partial": [
+    "X4"
+   ],
+   "reason": "X9 says float16 results change by up to 3 ULP on SPR hardware only. X1 says the 1 ULP accuracy guarantee is weakened. Both cover 'float16 ULP error' and 'hardware-specific code path'. 'tanh saturates below 1' and 'array and scalar results differ' are not named.",
+   "confidence": "medium"
+  },
+  {
+   "id": "ruff-14615",
+   "match": [
+    "X3"
+   ],
+   "partial": [
+    "X4"
+   ],
+   "reason": "X3 says annotations are skipped, so imports used only in @no_type_check annotations get marked unused (a new F401), which is the truth's 'imports marked unused'.",
+   "confidence": "high"
+  },
+  {
+   "id": "rust-121666",
+   "match": [],
+   "partial": [
+    "X4"
+   ],
+   "reason": "No attack says OS thread names may not be valid UTF-8, which breaks the UTF-8 invariant and makes thread::current().name() unsound. X4 only raises UB from interior NULs in foreign-thread names.",
+   "confidence": "high"
+  },
+  {
+   "id": "rust-149869",
+   "match": [
+    "X1"
+   ],
+   "partial": [
+    "X6"
+   ],
+   "reason": "X1 says the nested match changes temporary lifetimes and drop scopes of dbg! arguments, so existing code breaks. It predicts deadlocks and panics rather than 'temporary dropped while borrowed' compile errors, but it names the same assumption.",
+   "confidence": "medium"
+  },
+  {
+   "id": "rust-151603",
+   "match": [
+    "X1"
+   ],
+   "partial": [],
+   "reason": "X1 says the new inherent as_slice shadows same-named trait methods and causes type errors in downstream crates. That is 'inherent method shadows trait method' and 'breaks existing crates'.",
+   "confidence": "high"
+  },
+  {
+   "id": "tokio-7342",
+   "match": [],
+   "partial": [
+    "X1",
+    "X4"
+   ],
+   "reason": "No attack predicts spurious wakeups, will_wake/waker-identity changes, or CPU burn when idle. X1 and X4 only flag waker refcount and wake-ordering risks in the park path.",
+   "confidence": "high"
+  },
+  {
+   "id": "tokio-7757",
+   "match": [
+    "X1",
+    "X2"
+   ],
+   "partial": [
+    "X3"
+   ],
+   "reason": "X1 says bursts of spawns create no new threads and run serially behind one worker. X2 says a task can be left in a shard with no worker and its JoinHandle hangs. Together they cover 'no new blocking threads spawned' and 'spawn_blocking hangs'.",
+   "confidence": "high"
+  },
+  {
+   "id": "typescript-53059",
+   "match": [],
+   "partial": [],
+   "reason": "findings refused by the engine",
+   "confidence": "high"
+  },
+  {
+   "id": "typescript-54442",
+   "match": [
+    "X1",
+    "X2"
+   ],
+   "partial": [
+    "X5"
+   ],
+   "reason": "X1 and X2 say the 'unreachable' branch may be reached and the assert would crash the checker instead of reporting an error. That is 'assumed unreachable code' and 'Debug.assert crash'.",
+   "confidence": "high"
+  },
+  {
+   "id": "typescript-56087",
+   "match": [
+    "X2",
+    "X4"
+   ],
+   "partial": [
+    "X1",
+    "X6"
+   ],
+   "reason": "X2 predicts wrong names in .d.ts output that then fails to compile ('invalid .d.ts output'). X4 predicts extra resolution work and circularity diagnostics ('type checking slower', 'circular definition errors').",
+   "confidence": "high"
+  },
+  {
+   "id": "typescript-61928",
+   "match": [
+    "X5"
+   ],
+   "partial": [
+    "X4"
+   ],
+   "reason": "X5 says the getChildren token stream for JSX closing tags changes and that tooling relying on the old tokens breaks ('API consumers depend on tokens'). It does not mention the stack overflow crash.",
+   "confidence": "high"
+  }
+ ]
+}

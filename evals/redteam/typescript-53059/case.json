@@ -6,5 +6,8 @@
     "https://github.com/microsoft/TypeScript/issues/54522"
   ],
   "failed_assumption": "Making indexed-access constraints more permissive was not compatible with generic narrowing: a typeof function check stopped narrowing some valid generic types, and a union containing keyof a generic type was wrongly narrowed.",
-  "failed_class": "key-assumptions"
+  "failed_class": "key-assumptions",
+  "truth_attacks": [],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: findings refused by the engine",
+  "matched_by": "agent"
 }

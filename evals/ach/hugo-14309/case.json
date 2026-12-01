@@ -25,5 +25,10 @@
     "comments_before_cutoff": 5,
     "comments_to_cause": 6,
     "hours_to_cause": 70.4
-  }
+  },
+  "truth_hypothesis": [
+    "H1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H1 explicitly includes a lower memory cap on the encoder causing large images to fail, which is the 256 MiB warpc limit. H2 says the limit did not change.",
+  "matched_by": "agent"
 }

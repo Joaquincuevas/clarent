@@ -5,5 +5,10 @@
     "https://github.com/nodejs/node/pull/58202"
   ],
   "failed_assumption": "Changing the default TypeScript test glob did not preserve test discovery for ordinary TypeScript test filenames.",
-  "failed_class": "key-assumptions"
+  "failed_class": "key-assumptions",
+  "truth_attacks": [
+    "T1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: T1 says TypeScript tests under src (src/foo.test.ts) are silently skipped and can run zero tests, which is the truth's 'tests under src' and 'zero tests run silently'.",
+  "matched_by": "agent"
 }

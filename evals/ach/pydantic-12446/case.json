@@ -25,5 +25,10 @@
     "comments_before_cutoff": 4,
     "comments_to_cause": 5,
     "hours_to_cause": 1877.5
-  }
+  },
+  "truth_hypothesis": [
+    "h4"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: h4 names 'PrebuiltValidator' holding a 'strong reference to old SchemaValidator' across rebuilds. h1 describes the capture of old generations without the mechanism, and h3 only points to a pydantic-core regression.",
+  "matched_by": "agent"
 }

@@ -25,5 +25,8 @@
     "comments_before_cutoff": 13,
     "comments_to_cause": 14,
     "hours_to_cause": 368.6
-  }
+  },
+  "truth_hypothesis": [],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: None mention 'renameInlineModule always executed' or the 'avoid entry IIFE optimization' in JavascriptModulesPlugin. The hypotheses blame source maps, JSON, hashing, terser or loaders.",
+  "matched_by": "agent"
 }

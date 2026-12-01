@@ -25,5 +25,8 @@
     "comments_to_cause": 7,
     "hours_to_cause": 1.0
   },
-  "kind": "Obsolete method-resolution handling survived the rewrite and produced spurious associated-type mismatches."
+  "kind": "Obsolete method-resolution handling survived the rewrite and produced spurious associated-type mismatches.",
+  "truth_hypothesis": [],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: None mention 'check_method_call receiver unification' ignoring autoderef. H1 is the ruled-out diagnostic-enablement explanation.",
+  "matched_by": "agent"
 }

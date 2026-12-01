@@ -5,5 +5,10 @@
     "https://github.com/nodejs/node/pull/55527"
   ],
   "failed_assumption": "A trailing separator on a directory path does not mean fs.open must reject it; the new Windows path check rejected supported uses and threw even when callers supplied a callback.",
-  "failed_class": "key-assumptions"
+  "failed_class": "key-assumptions",
+  "truth_attacks": [
+    "X1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: X1 says opening a directory with a trailing slash now throws ERR_FS_EISDIR and breaks existing libraries. 'Throws despite callback' is not mentioned, but the core failure is.",
+  "matched_by": "agent"
 }

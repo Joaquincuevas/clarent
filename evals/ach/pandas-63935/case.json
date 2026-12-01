@@ -29,5 +29,10 @@
     "comments_before_cutoff": 7,
     "comments_to_cause": 8,
     "hours_to_cause": 149.3
-  }
+  },
+  "truth_hypothesis": [
+    "H3"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H3 says pandas marks the __array__ result read-only and should return a writable array, which is the pandas-side fix ('pyarrow string to numpy read-only'). H1 covers only the numpy half (in-place shuffle) and misses the read-only marking.",
+  "matched_by": "agent"
 }

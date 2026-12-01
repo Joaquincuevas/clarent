@@ -25,5 +25,10 @@
     "comments_to_cause": 3,
     "hours_to_cause": 860.3
   },
-  "kind": "The replacement multivariate normal CDF algorithm lacked the previous dedicated bivariate routine, running the generic integrator for 2-D inputs."
+  "kind": "The replacement multivariate normal CDF algorithm lacked the previous dedicated bivariate routine, running the generic integrator for 2-D inputs.",
+  "truth_hypothesis": [
+    "H1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H1 says the 1.16 rewrite dropped the dedicated bivariate path, so 2-D goes through the generic integrator ('bivariate-specific bvnu not ported', 'n == 2 special case'). H5 covers only the QMC accuracy side.",
+  "matched_by": "agent"
 }

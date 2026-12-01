@@ -25,5 +25,10 @@
     "comments_to_cause": 6,
     "hours_to_cause": 8788.8
   },
-  "kind": "The interval constructors retained an obsolete sub-64-bit upcast while the explicit IntervalDtype could retain a narrower subtype."
+  "kind": "The interval constructors retained an obsolete sub-64-bit upcast while the explicit IntervalDtype could retain a narrower subtype.",
+  "truth_hypothesis": [
+    "H3"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H3 places the bug in IntervalArray/from_arrays rebuilding with 64-bit left/right, so it exists without Index. That matches 'IntervalArray constructor upcast' and 'from_arrays / from_breaks'. H1 blames the Index path instead.",
+  "matched_by": "agent"
 }

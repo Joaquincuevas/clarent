@@ -6,5 +6,11 @@
     "https://github.com/tokio-rs/tokio/issues/8056"
   ],
   "failed_assumption": "Sharding the blocking inject queue was not transparent to existing spawn_blocking callers; some workloads hung. The revert did not establish the precise interleaving.",
-  "failed_class": "failure-modes"
+  "failed_class": "failure-modes",
+  "truth_attacks": [
+    "X1",
+    "X2"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: X1 says bursts of spawns create no new threads and run serially behind one worker. X2 says a task can be left in a shard with no worker and its JoinHandle hangs. Together they cover 'no new blocking threads spawned' and 'spawn_blocking hangs'.",
+  "matched_by": "agent"
 }

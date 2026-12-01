@@ -25,5 +25,10 @@
     "comments_before_cutoff": 6,
     "comments_to_cause": 7,
     "hours_to_cause": 1.8
-  }
+  },
+  "truth_hypothesis": [
+    "H1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H1 names the 'regression since pytest 8.1.0' (c8792bd) and fixtures running before the unittest skip takes effect ('skip happens after fixture setup'). H4 is close on registration but misses that the skip fixture is no longer registered.",
+  "matched_by": "agent"
 }

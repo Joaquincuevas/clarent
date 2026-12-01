@@ -25,5 +25,10 @@
     "comments_before_cutoff": 6,
     "comments_to_cause": 7,
     "hours_to_cause": 21.1
-  }
+  },
+  "truth_hypothesis": [
+    "H3"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H3 names the unstable flags (--unstable-detect-cjs) not being forwarded, which is a core half of the fix. H1 only touches the deno_x_cache side and misses that the local npm package is bypassed.",
+  "matched_by": "agent"
 }

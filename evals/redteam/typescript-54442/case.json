@@ -6,5 +6,11 @@
     "https://github.com/microsoft/TypeScript/issues/61438"
   ],
   "failed_assumption": "The check added for the original error case can encounter another erroneous input without a resolved signature; it cannot assume every call in that path has one.",
-  "failed_class": "failure-modes"
+  "failed_class": "failure-modes",
+  "truth_attacks": [
+    "X1",
+    "X2"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: X1 and X2 say the 'unreachable' branch may be reached and the assert would crash the checker instead of reporting an error. That is 'assumed unreachable code' and 'Debug.assert crash'.",
+  "matched_by": "agent"
 }

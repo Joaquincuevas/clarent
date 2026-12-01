@@ -6,5 +6,11 @@
     "https://github.com/nodejs/node/issues/59676"
   ],
   "failed_assumption": "The stream buffer-clearing optimization did not improve performance consistently; the follow-up benchmarks showed regressions in some cases and the measured gains were not statistically significant.",
-  "failed_class": "scale"
+  "failed_class": "scale",
+  "truth_attacks": [
+    "X1",
+    "X6"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: X1 says slice still copies the remaining elements and adds an allocation, so it can be slower. X6 says the profiling evidence is unsound, which matches 'benchmark within margin of error'.",
+  "matched_by": "agent"
 }

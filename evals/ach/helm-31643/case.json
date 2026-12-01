@@ -25,5 +25,10 @@
     "comments_before_cutoff": 2,
     "comments_to_cause": 3,
     "hours_to_cause": 2.5
-  }
+  },
+  "truth_hypothesis": [
+    "H1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H1 says null user keys with no chart default, or an empty-map default (data: {}), are deleted during coalescing. H2's broader null-deletes rule includes existing defaults, where deletion is intended.",
+  "matched_by": "agent"
 }

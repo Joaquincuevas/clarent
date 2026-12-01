@@ -25,5 +25,10 @@
     "comments_before_cutoff": 4,
     "comments_to_cause": 8,
     "hours_to_cause": 149.9
-  }
+  },
+  "truth_hypothesis": [
+    "H1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H1 names the early-exit handling in the runc shim from commit 5cd6210 emitting the exec TaskExit after the init TaskExit while the exec start is still pending. H2 blames the reaper, which is ruled out.",
+  "matched_by": "agent"
 }

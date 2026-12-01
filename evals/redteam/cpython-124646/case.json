@@ -6,5 +6,8 @@
     "https://github.com/python/cpython/pull/124796#issuecomment-2384257157"
   ],
   "failed_assumption": "Shared immortal interned strings do not behave like ordinary interned strings for the reference bookkeeping the tracerefs build checks.",
-  "failed_class": "key-assumptions"
+  "failed_class": "key-assumptions",
+  "truth_attacks": [],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: X1 questions the obmalloc-sharing gate but argues it is too narrow, while the truth is that it is too broad (Py_RTFLAGS_MULTI_INTERP_EXTENSIONS condition). No attack mentions the trace-refs debug build crash.",
+  "matched_by": "agent"
 }

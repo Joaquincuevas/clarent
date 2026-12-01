@@ -25,5 +25,11 @@
     "comments_before_cutoff": 2,
     "comments_to_cause": 3,
     "hours_to_cause": 358.7
-  }
+  },
+  "truth_hypothesis": [
+    "H2",
+    "H3"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H2 names the urn: scheme with no registered loader. H3 adds the jsonschema library bump changing loader behaviour. H1 only says schema reference loading changed.",
+  "matched_by": "agent"
 }

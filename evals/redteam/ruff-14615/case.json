@@ -6,5 +6,10 @@
     "https://github.com/astral-sh/ruff/issues/14698"
   ],
   "failed_assumption": "Disregarding annotations on no_type_check functions during lint analysis also hid uses of imports, so the unused-import autofix deleted names that were still referenced.",
-  "failed_class": "key-assumptions"
+  "failed_class": "key-assumptions",
+  "truth_attacks": [
+    "X3"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: X3 says annotations are skipped, so imports used only in @no_type_check annotations get marked unused (a new F401), which is the truth's 'imports marked unused'.",
+  "matched_by": "agent"
 }

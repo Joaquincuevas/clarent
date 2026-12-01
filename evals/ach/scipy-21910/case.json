@@ -25,5 +25,10 @@
     "comments_to_cause": 18,
     "hours_to_cause": 731.3
   },
-  "kind": "QHull's default tolerance was too low to assign some points near the dense boundary to a simplex."
+  "kind": "QHull's default tolerance was too low to assign some points near the dense boundary to a simplex.",
+  "truth_hypothesis": [
+    "H1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H1 names 'find_simplex tolerance too tight' on 'sliver triangles', with the point not assigned to any simplex. H3 is ruled out, and H4 blames the triangulation itself.",
+  "matched_by": "agent"
 }

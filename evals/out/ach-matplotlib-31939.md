@@ -1,0 +1,64 @@
+# ACH: Regression in matplotlib 3.11.0: LinearSegmentedColormap.from_list rejects repeated positions (0.80 twice)
+
+**Question:** Why does LinearSegmentedColormap.from_list accept (value, color) pairs with a repeated value (0.80, 0.80) in matplotlib 3.10.8 but raise 'must increase monotonically from 0 to 1' in 3.11.0?
+
+## Conclusion
+
+- One hypothesis has fewer inconsistencies than the rest.
+- Leader(s): H2 (margin over the next: 6)
+- ⚠ **Fragile** conclusion (see Sensitivity).
+- This is a ranking of inconsistencies, **not a probability**.
+
+## Hypothesis ranking (lower inconsistency = better)
+
+| # | Hypothesis | Inconsistency | State | Contradicted by |
+|---|-----------|---------------:|--------|-----------------|
+| 1 | **H2** Unintended over-strict check: the validation was meant to catch decreasing positions (diff < 0), but is implemented as diff <= 0, so equal neighbouring positions are rejected as a side effect. | 0 | alive | — |
+| 2 | **H1** Intentional stricter validation added in 3.11 (PR #29052, commit d9b8020): from_list now requires strictly increasing positions, so the repeated 0.80 is rejected by design, and the omission from the API-change notes is only a documentation gap. | 6 | contested | E6 |
+| 2 | **H5** Something else not listed above. | 6 | catch-all | E5 |
+| 3 | **H4** An environment or dependency change (e.g. a newer numpy pulled in alongside 3.11.0) changes how the pairs are converted or compared, independent of matplotlib's own validation logic. | 10 | refuted | E5, E4 |
+| 4 | **H3** A changed input-parsing path in from_list in 3.11 mishandles lists of (value, color) pairs whose colors are tuples, so even strictly increasing pairs would fail, and the repeated 0.80 is incidental. | 12 | refuted | E3, E5 |
+
+## Matrix
+
+| Evidence | weight | H1 | H2 | H3 | H4 | H5 |
+|-----------|-----:|:-:|:-:|:-:|:-:|:-:|
+| **E1** The reporter states the same script prints 'Done' on matplotlib 3.10.8 and raises ValueError ('the values passed in the (value, color) pairs must increase monotonically from 0 to 1') on 3.11.0. _(https://github.com/matplotlib/matplotlib/issues/31939)_ | 9 | C | C | C | C | N |
+| **E2** The reproduction input contains the position 0.80 twice (GREY then DULL_BLUE); all other positions (0.00, 0.95, 1.00) are strictly increasing. _(https://github.com/matplotlib/matplotlib/issues/31939)_ | 9 | CC | CC | N | N | N |
+| **E3** The traceback shows a TypeError in to_rgba (comparing int with tuple) inside a try block at colors.py:1218, and while handling it the ValueError is raised from from_list at colors.py:1229. The final error is the monotonic-increase message. _(https://github.com/matplotlib/matplotlib/issues/31939)_ | 6 | C | C | I | N | N |
+| **E4** The reporter says it failed on macOS and on Linux via CI, with Python 3.11, 3.12 and 3.13, installed via pip. _(https://github.com/matplotlib/matplotlib/issues/31939)_ | 4 | C | C | C | I | N |
+| **E5** A commenter reports that the change appears to have been made in commit d9b8020 on PR #29052 (stricter validation) and was not documented in the API changes. _(https://github.com/matplotlib/matplotlib/issues/31939#issuecomment-4777984716)_ | 6 | CC | C | I | I | I |
+| **E6** A maintainer says that making the check strictly monotonic does not appear to have been the main aim of the PR that introduced the restriction, and suggests checking diffs < 0 rather than <= 0. _(https://github.com/matplotlib/matplotlib/issues/31939#issuecomment-4778582089)_ | 6 | I | CC | N | N | N |
+| **E7** Another commenter says 3.11 requiring strictly increasing values makes sense because a jump discontinuity has no single right color at 0.8, and that 3.10.x returned GREY at 0.8 for this colormap. _(https://github.com/matplotlib/matplotlib/issues/31939#issuecomment-4779770625)_ | 4 | C | N | N | N | N |
+
+## Evidence diagnosticity
+
+| Evidence | Type | Spread | Spread×weight |
+|---|---|--:|--:|
+| E3 | diagnostic | 1 | 6 |
+| E5 | diagnostic | 1 | 6 |
+| E6 | diagnostic | 1 | 6 |
+| E4 | diagnostic | 1 | 4 |
+| E1 | supports-only | 0 | 0 |
+| E2 | supports-only | 0 | 0 |
+| E7 | supports-only | 0 | 0 |
+
+Evidence that does **not discriminate** under ACH logic: E1, E2, E7. Consistent with several hypotheses ≠ proof of any.
+
+## Sensitivity (what if this evidence is wrong?)
+
+- Without **E6** the leader becomes: H1, H2
+
+## Recommended next test
+
+| Test | Priority | Favors | Against |
+|---|--:|---|---|
+| **T3** Read the monotonicity check in from_list in the 3.11.0 source (around colors.py:1229) and in d9b8020 on PR #29052, and note whether the comparison is <= 0 or < 0, and whether the PR discussion or tests mention duplicate positions deliberately. | 2.0 | H2, H1 | — |
+
+## Warnings
+
+- H1 passes the refutation threshold on a single item (E6), so it is kept alive as contested. One observation is a weak reason to discard a cause: re-check E6 and its rating.
+- Fragile conclusion: removing E6 changes the leader. Verify that evidence first.
+
+---
+_Generated by Clarent · ACH method (Heuer, CIA). Weights and thresholds are Clarent's parametrization._

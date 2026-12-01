@@ -6,5 +6,11 @@
     "https://github.com/numpy/numpy/issues/30821"
   ],
   "failed_assumption": "The native half-precision tanh implementation on Sapphire Rapids could saturate below 1 for large inputs, unlike the previous path. The follow-up reverted the tanh implementation.",
-  "failed_class": "dependency"
+  "failed_class": "dependency",
+  "truth_attacks": [
+    "X9",
+    "X1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: X9 says float16 results change by up to 3 ULP on SPR hardware only. X1 says the 1 ULP accuracy guarantee is weakened. Both cover 'float16 ULP error' and 'hardware-specific code path'. 'tanh saturates below 1' and 'array and scalar results differ' are not named.",
+  "matched_by": "agent"
 }

@@ -25,5 +25,10 @@
     "comments_before_cutoff": 3,
     "comments_to_cause": 4,
     "hours_to_cause": 34.2
-  }
+  },
+  "truth_hypothesis": [
+    "H1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H1 says the partialCached circular-call check ignores the cache key, so recursion with different keys is wrongly flagged.",
+  "matched_by": "agent"
 }

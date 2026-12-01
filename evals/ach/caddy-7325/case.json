@@ -25,5 +25,10 @@
     "comments_before_cutoff": 6,
     "comments_to_cause": 7,
     "hours_to_cause": 2741.1
-  }
+  },
+  "truth_hypothesis": [
+    "H1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H1 says the httpcaddyfile adapter drops default_sni when the site block has no https://, so tls_connection_policies are missing. It does not name the AutoHTTPS nil check, but the fix is the same.",
+  "matched_by": "agent"
 }

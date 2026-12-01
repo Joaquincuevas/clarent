@@ -25,5 +25,10 @@
     "comments_to_cause": 6,
     "hours_to_cause": 218.0
   },
-  "kind": "Widgets computed blit support against the original figure canvas before the application attached a different canvas."
+  "kind": "Widgets computed blit support against the original figure canvas before the application attached a different canvas.",
+  "truth_hypothesis": [
+    "H1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H1 names the canvas being swapped for FigureCanvasBase on close while a useblit widget keeps using it and hits missing blit methods (restore_region rather than copy_from_bbox). H4 is a widget guard that ignores the swap.",
+  "matched_by": "agent"
 }

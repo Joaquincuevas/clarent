@@ -343,7 +343,7 @@ def table(res: dict) -> str:
             out.append(f"| {m} | {fmt(groups['first'][m])} | {fmt(groups['new'][m])} | {fmt(groups['all'][m])} |")
     if res["summary"].get("curated_without_inputs"):
         out += ["", f"{res['summary']['curated_without_inputs']} curated cases without generated inputs (not scored yet)"]
-    out += ["", "summary: " + ", ".join(f"{k}={v}" for k, v in s.items())]
+    out += ["", "summary: " + ", ".join(f"{k}={v}" for k, v in s.items() if k != "groups")]
     return "\n".join(out)
 
 

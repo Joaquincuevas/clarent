@@ -25,5 +25,10 @@
     "comments_to_cause": 5,
     "hours_to_cause": 1053.5
   },
-  "kind": "Path dimension handling prevented a literal underscore section from resolving; the fix makes underscore usable as a path name again."
+  "kind": "Path dimension handling prevented a literal underscore section from resolving; the fix makes underscore usable as a path name again.",
+  "truth_hypothesis": [
+    "H1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H1 says the path parser treats a bare '_' segment as a custom identifier, so the lookup fails.",
+  "matched_by": "agent"
 }

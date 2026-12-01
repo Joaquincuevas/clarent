@@ -25,5 +25,10 @@
     "comments_to_cause": 12,
     "hours_to_cause": 26.7
   },
-  "kind": "Artifact-directory locking was skipped for check builds."
+  "kind": "Artifact-directory locking was skipped for check builds.",
+  "truth_hypothesis": [
+    "H2"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H2 names a regression in the artifact-dir/uplift locking logic between the 11-20 and 11-21 nightlies. H3 has the uplift path but blames a CompileMode::Build unit rather than check skipping the lock. Neither names the libbevy_dylib.so uplift.",
+  "matched_by": "agent"
 }

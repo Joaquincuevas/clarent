@@ -8,5 +8,10 @@
     "https://github.com/rust-lang/rust/issues/155902"
   ],
   "failed_assumption": "Changing dbg! expansion to avoid interleaved output did not preserve the temporary lifetimes of existing invocations; downstream code produced new borrow-checker errors.",
-  "failed_class": "key-assumptions"
+  "failed_class": "key-assumptions",
+  "truth_attacks": [
+    "X1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: X1 says the nested match changes temporary lifetimes and drop scopes of dbg! arguments, so existing code breaks. It predicts deadlocks and panics rather than 'temporary dropped while borrowed' compile errors, but it names the same assumption.",
+  "matched_by": "agent"
 }

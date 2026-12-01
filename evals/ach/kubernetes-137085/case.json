@@ -25,5 +25,10 @@
     "comments_before_cutoff": 8,
     "comments_to_cause": 9,
     "hours_to_cause": 1561.1
-  }
+  },
+  "truth_hypothesis": [
+    "H2"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H2 puts the dominant cost on the kernel nf_tables netlink transaction commit, which fits sendmsg dominating restore time. It does not mention periodic full syncs. H1 (userspace) contradicts the truth.",
+  "matched_by": "agent"
 }

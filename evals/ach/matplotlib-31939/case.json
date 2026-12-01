@@ -25,5 +25,10 @@
     "comments_to_cause": 5,
     "hours_to_cause": 4.3
   },
-  "kind": "A new strictly increasing check rejected duplicate colormap positions, which had represented a deliberate jump."
+  "kind": "A new strictly increasing check rejected duplicate colormap positions, which had represented a deliberate jump.",
+  "truth_hypothesis": [
+    "H2"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H2 names the diff <= 0 check rejecting repeated values, and the fix is to allow equal positions. H1 names the same check but calls it intentional, which leads to a docs-only fix.",
+  "matched_by": "agent"
 }

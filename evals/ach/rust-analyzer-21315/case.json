@@ -25,5 +25,10 @@
     "comments_to_cause": 5,
     "hours_to_cause": 711.6
   },
-  "kind": "Method probing incorrectly rejected types when they contained unresolved consts, conflating const errors with type errors."
+  "kind": "Method probing incorrectly rejected types when they contained unresolved consts, conflating const errors with type errors.",
+  "truth_hypothesis": [
+    "H1"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H1 says the method probe discards the receiver when it contains an 'unevaluated const generic argument' from a 'braced const expression'. H2 blames lowering alone, and H4 rejects the const cause.",
+  "matched_by": "agent"
 }

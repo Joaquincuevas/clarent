@@ -29,5 +29,10 @@
     "comments_to_cause": 11,
     "hours_to_cause": 423.0
   },
-  "kind": "Normalizing the entry ID on the Vite 6 module runner stripped the project root before the plugin could resolve the ID consistently."
+  "kind": "Normalizing the entry ID on the Vite 6 module runner stripped the project root before the plugin could resolve the ID consistently.",
+  "truth_hypothesis": [
+    "H2"
+  ],
+  "truth_mapping_note": "Matched by an independent agent from evals/truth-56.json only: H2: the id is rewritten or normalized (e.g. '/entries') before resolveId sees it again, so the plugin gets an id it does not handle. This is close to 'module runner strips root' / 'resolveId sees inconsistent id', with the fix in the resolve/fetchModule path. It does not name normalizeAbsoluteUrl.",
+  "matched_by": "agent"
 }

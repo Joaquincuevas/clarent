@@ -121,6 +121,18 @@ class Engine(unittest.TestCase):
         self.assertEqual(by_branch["main"].p_adj, by_branch["dev"].p_adj)
         self.assertEqual(by_os["mac"].p_adj, holm([by_os["mac"].p, by_branch["main"].p])[0])
 
+    def test_two_tested_values_with_a_refused_third_are_not_twins(self):
+        # win has 3 rows (< min_n), so it is refused but stays in "the rest": mac-vs-rest and linux-vs-rest are
+        # different tables, and linux must keep its own Holm p instead of inheriting mac's
+        rows = ([{"os": "mac", "failed": int(i < 40)} for i in range(50)]
+                + [{"os": "linux", "failed": int(i < 5)} for i in range(50)]
+                + [{"os": "win", "failed": 1} for _ in range(3)])
+        by_os = {c.value: c for c in analyze(from_rows(rows, outcome="failed")).comparisons}
+        self.assertEqual(by_os["win"].verdict, "refused")
+        self.assertNotEqual(by_os["linux"].p_adj, by_os["mac"].p_adj)
+        self.assertEqual(holm([by_os["mac"].p, by_os["linux"].p]), [by_os["mac"].p_adj, by_os["linux"].p_adj])
+        self.assertAlmostEqual(by_os["linux"].p_adj / 1.7497390779721924e-13, 1, places=6)
+
     def test_pure_noise_rarely_flags_anything(self):
         flagged = sum(bool(analyze(from_rows(noise(s), outcome="failed")).distinctions) for s in range(40))
         self.assertLessEqual(flagged, 4)   # Holm holds the family-wise rate near alpha = 5%

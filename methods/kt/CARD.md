@@ -69,7 +69,7 @@ Everything; same input, same output.
 2. If both sides have at least `min_n` rows, a two-sided Fisher exact test on the 2×2 table, computed with exact
    integers (`math.comb`): the p-value is the share of tables with the same margins that are no more likely than
    the observed one. Otherwise the value is refused, never flagged.
-3. Holm's step-down correction over every tested value of every dimension. A dimension with exactly two tested values contributes one comparison to the Holm family (the two values are the same 2x2 table with the rows swapped); the other value receives the same adjusted p.
+3. Holm's step-down correction over every tested value of every dimension. A dimension with exactly two values (both tested) contributes one comparison to the Holm family (the two values are the same 2x2 table with the rows swapped); the other value receives the same adjusted p.
 4. Distinction: Holm p < alpha and the IS rate is higher. Spared: Holm p < alpha and the rate is lower (an IS NOT
    fact). A dimension with tested values and neither is "not specific to" that dimension.
 5. Specification: the rows that match a distinguishing value in every dimension that has one (values ORed within a

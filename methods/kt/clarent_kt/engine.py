@@ -171,12 +171,18 @@ def analyze(tab: Table, *, alpha: float = DEFAULT_ALPHA, min_n: int = DEFAULT_MI
     # Two-valued dimension: "linux vs rest" and "mac vs rest" are the same 2x2
     # table with the rows swapped, so they share one two-sided Fisher p.
     # Counting both in Holm's m double-counts one test.
+    # Only when the dimension has exactly two values in total (refused ones included) and both were tested: with
+    # a third value refused by min_n, its rows stay in "the rest", so the two tested tables differ.
     kept, twin_of = [], {}
     by_dim: dict[str, list] = {}
+    n_values: dict[str, int] = {}
+    for r in raw:
+        n_values[r[0]] = n_values.get(r[0], 0) + 1
     for r in tested:
         by_dim.setdefault(r[0], []).append(r)
-    for rows in by_dim.values():
-        if len(rows) == 2:
+    for dim, rows in by_dim.items():
+        if len(rows) == 2 and n_values[dim] == 2:
+            assert math.isclose(rows[0][7], rows[1][7], rel_tol=1e-9), (dim, rows[0][7], rows[1][7])
             rows.sort(key=lambda r: r[4] / r[3] if r[3] else 0.0)  # f_is / n_is
             keep, drop = rows[1], rows[0]
             kept.append(keep)

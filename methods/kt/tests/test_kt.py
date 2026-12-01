@@ -101,6 +101,26 @@ class Engine(unittest.TestCase):
         self.assertIn(("runner_image", "old"), {(c.dim, c.value) for c in r.spared})
         self.assertEqual({d for d, _ in r.joint.clauses}, {"shard", "runner_image"})
 
+    def test_two_valued_dimension_counted_once_in_holm(self):
+        rows = []
+        for i in range(100):
+            if i < 50:
+                os_v, failed = ("mac", 1) if i < 40 else ("mac", 0)
+            else:
+                os_v, failed = ("linux", 1) if i < 55 else ("linux", 0)
+            rows.append({"os": os_v, "branch": "main" if i % 2 == 0 else "dev", "failed": failed})
+        r = analyze(from_rows(rows, outcome="failed"))
+        by_os = {c.value: c for c in r.comparisons if c.dim == "os"}
+        self.assertEqual(by_os["mac"].p_adj, by_os["linux"].p_adj)
+        self.assertEqual(by_os["mac"].verdict, "distinction")
+        self.assertEqual(by_os["linux"].verdict, "spared")
+        # the Holm family holds one comparison per two-valued dimension, not
+        # two: the branch twins share one adjusted p as well, and the twins'
+        # adjusted p comes from the deduped two-value family
+        by_branch = {c.value: c for c in r.comparisons if c.dim == "branch"}
+        self.assertEqual(by_branch["main"].p_adj, by_branch["dev"].p_adj)
+        self.assertEqual(by_os["mac"].p_adj, holm([by_os["mac"].p, by_branch["main"].p])[0])
+
     def test_pure_noise_rarely_flags_anything(self):
         flagged = sum(bool(analyze(from_rows(noise(s), outcome="failed")).distinctions) for s in range(40))
         self.assertLessEqual(flagged, 4)   # Holm holds the family-wise rate near alpha = 5%

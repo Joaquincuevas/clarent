@@ -168,8 +168,24 @@ def analyze(tab: Table, *, alpha: float = DEFAULT_ALPHA, min_n: int = DEFAULT_MI
             p = fisher_two_sided(f_is, n_is - f_is, f_not, n_not - f_not) if ok else None
             raw.append([dim, value, "when" if dim in tab.when else "where", n_is, f_is, n_not, f_not, p, first])
     tested = [r for r in raw if r[7] is not None]
-    for r, q in zip(tested, holm([r[7] for r in tested])):
-        r.append(q)
+    # Two-valued dimension: "linux vs rest" and "mac vs rest" are the same 2x2
+    # table with the rows swapped, so they share one two-sided Fisher p.
+    # Counting both in Holm's m double-counts one test.
+    kept, twin_of = [], {}
+    by_dim: dict[str, list] = {}
+    for r in tested:
+        by_dim.setdefault(r[0], []).append(r)
+    for rows in by_dim.values():
+        if len(rows) == 2:
+            rows.sort(key=lambda r: r[4] / r[3] if r[3] else 0.0)  # f_is / n_is
+            keep, drop = rows[1], rows[0]
+            kept.append(keep)
+            twin_of[id(drop)] = keep
+        else:
+            kept.extend(rows)
+    adj = dict(zip((id(r) for r in kept), holm([r[7] for r in kept])))
+    for r in tested:
+        r.append(adj[id(twin_of.get(id(r), r))])
     comps = []
     for r in raw:
         dim, value, side, n_is, f_is, n_not, f_not, p, first = r[:9]

@@ -10,3 +10,6 @@ dist/
 # Private correspondence (kept outside the repo)
 research/outreach/
 site/
+
+# Outreach notes (kept outside the repo, in ~/clarent-promo)
+promo/

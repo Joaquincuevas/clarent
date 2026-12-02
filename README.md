@@ -13,6 +13,28 @@ English | [Español](https://github.com/Joaquincuevas/clarent/blob/main/README.e
 
 **Classic decision, optimization and engineering methods — as tools that compute, not prompts that sound smart.**
 
+## Quick start<!-- id: quickstart -->
+
+```bash
+pip install clarent-methods                  # Python >= 3.11, no dependencies
+curl -O https://raw.githubusercontent.com/Joaquincuevas/clarent/main/methods/ach/examples/flaky-test.json
+clarent ach score flaky-test.json            # rank the rival causes of a flaky test by contradicting evidence
+clarent ach next flaky-test.json             # the next experiment that tells the leaders apart
+clarent triz-matrix lookup latency "Device complexity"   # no input file needed
+```
+
+Real output of `ach score` (excerpt) and `ach next`, on the synthetic flaky-test example:
+
+```text
+Leader(s): H1, H5 (margin over the next: 21)
+This is a ranking of inconsistencies, **not a probability**.
+
+T1  priority=36.0  for=H5  against=H1
+    Reproducing serially with the same random order as the failure (pytest-randomly --randomly-seed=<seed of run #8812>) also fails
+T2  priority=9.0  for=H1  against=-
+    Changing the fixture from scope=session to scope=function removes the failures in 200 runs with '-n 4'
+```
+
 ### ▶ [Try it in your browser](https://joaquincuevas.github.io/clarent/playground/)<!-- id: try-it -->
 
 ACH, TRIZ and red team run on the real Python engines inside your browser tab (Pyodide): ten real bugs from the eval are preloaded, nothing is installed and nothing is uploaded.

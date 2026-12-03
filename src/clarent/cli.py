@@ -53,7 +53,7 @@ def _list(args: list[str]) -> int:
         return 1
     width = max(len(m.id) for m in methods)
     for m in methods:
-        print(f"{m.id:<{width}}  {m.manifest.get('status', '?'):<9}  {m.manifest.get('summary', '')}")
+        print(f"{m.id:<{width}}  {m.manifest.get('status', '?'):<12}  {m.manifest.get('summary', '')}")
     return 0
 
 
@@ -70,7 +70,8 @@ def _doctor(args: list[str]) -> int:
     bad = 0
     for m in methods:
         problems, stale = registry.doctor(m), registry.stale_claims(m)
-        print(f"{'FAIL' if problems or (stale and fail_on_stale) else 'ok  '} {m.id}")
+        tag = " (experimental)" if m.manifest.get("status") == "experimental" else ""
+        print(f"{'FAIL' if problems or (stale and fail_on_stale) else 'ok  '} {m.id}{tag}")
         for p in problems:
             print(f"     - {p}")
         for w in stale:

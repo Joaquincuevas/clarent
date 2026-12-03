@@ -20,7 +20,7 @@ from pathlib import Path
 
 REQUIRED_KEYS = ("id", "name", "version", "family", "status", "summary")
 FAMILIES = ("military", "lean", "soviet", "systems", "decision", "extra")
-STATUSES = ("spec", "beta", "stable", "reference")
+STATUSES = ("spec", "experimental", "beta", "stable", "reference")  # experimental: merged engine, not yet in the plugin or the counts
 VERIFICATION = ("read", "exists", "blocked", "unverified")
 NOVELTY = ("none", "exists-but-weak", "exists-but-abandoned", "well-covered")
 SURFACES = ("cli", "skill", "agent", "hook", "mcp", "action")

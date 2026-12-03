@@ -1,6 +1,7 @@
 import io
 import json
 import math
+import random
 import sys
 import tempfile
 import unittest
@@ -35,6 +36,12 @@ class FormulaTest(unittest.TestCase):
         with self.assertRaises(engine.FermiError):
             engine.parse_formula("a ** b")
 
+    def test_rejects_characters_outside_names_operators_and_spaces(self):
+        for bad in ("a * b ^ 2", "a * (b)", "a * b!", "a * b, c"):
+            with self.assertRaisesRegex(engine.FermiError, "unsupported character"):
+                engine.parse_formula(bad)
+        self.assertEqual(engine.parse_formula("  a\t* b /  c "), [(1, "a"), (1, "b"), (-1, "c")])
+
     def test_rejects_a_trailing_operator(self):
         with self.assertRaises(engine.FermiError):
             engine.parse_formula("a *")
@@ -67,7 +74,9 @@ class EstimateTest(unittest.TestCase):
     def test_median_and_interval_follow_the_log_space_formula(self):
         result = engine.estimate(spec())
         log_median = (math.log(1) + math.log(4)) / 2 + (math.log(10) + math.log(10.0001)) / 2
-        var = (math.log(4) - math.log(1)) ** 2 / 12 + (math.log(10.0001) - math.log(10)) ** 2 / 12
+        sigma = math.log(4 / 1) / (2 * engine.Z90)
+        sigma_b = math.log(10.0001 / 10) / (2 * engine.Z90)
+        var = sigma ** 2 + sigma_b ** 2
         self.assertAlmostEqual(result["median"], math.exp(log_median), places=9)
         self.assertAlmostEqual(result["interval90"][0], math.exp(log_median - engine.Z90 * math.sqrt(var)), places=6)
         self.assertAlmostEqual(result["interval90"][1], math.exp(log_median + engine.Z90 * math.sqrt(var)), places=6)
@@ -95,6 +104,54 @@ class EstimateTest(unittest.TestCase):
         plain = engine.estimate(spec())
         self.assertAlmostEqual(scaled["median"], plain["median"] / 1000)
         self.assertEqual([row["share"] for row in scaled["factors"]], [row["share"] for row in plain["factors"]])
+
+    def test_one_factor_reproduces_its_own_interval(self):
+        result = engine.estimate({"formula": "a", "factors": {"a": {"low": 2, "high": 20, "reason": "x"}}})
+        self.assertAlmostEqual(result["median"], math.sqrt(2 * 20), places=9)
+        self.assertAlmostEqual(result["interval90"][0], 2.0, places=9)
+        self.assertAlmostEqual(result["interval90"][1], 20.0, places=9)
+
+    def test_a_factor_used_twice_is_one_uncertainty_with_a_doubled_exponent(self):
+        result = engine.estimate({"formula": "a * a", "factors": {"a": {"low": 2, "high": 20, "reason": "x"}}})
+        sigma = math.log(20 / 2) / (2 * engine.Z90)
+        self.assertAlmostEqual(result["log_sigma"], 2 * sigma, places=12)
+        self.assertAlmostEqual(result["median"], 40.0, places=9)          # (sqrt(2 * 20)) ** 2
+        self.assertAlmostEqual(result["interval90"][0], 4.0, places=9)    # low ** 2
+        self.assertAlmostEqual(result["interval90"][1], 400.0, places=9)  # high ** 2
+        self.assertEqual(result["factors"][0]["exponent"], 2)
+
+    def test_a_factor_that_cancels_has_no_spread_left(self):
+        result = engine.estimate({"formula": "a / a", "factors": {"a": {"low": 2, "high": 20, "reason": "x"}}})
+        self.assertAlmostEqual(result["median"], 1.0, places=12)
+        self.assertEqual(result["log_sigma"], 0.0)
+        self.assertAlmostEqual(result["interval90"][0], 1.0, places=12)
+        self.assertAlmostEqual(result["interval90"][1], 1.0, places=12)
+        self.assertEqual(result["factors"][0]["share"], 0.0)
+        self.assertFalse(result["warn_dominant"])
+
+    def test_analytic_interval_matches_a_seeded_monte_carlo(self):
+        # Independent reference: draw every factor from the lognormal the card promises and compare quantiles.
+        rng = random.Random(20261203)
+        spec_ = {"formula": "a * b / c", "factors": {
+            "a": {"low": 2, "high": 20, "reason": "x"},
+            "b": {"low": 0.5, "high": 4, "reason": "y"},
+            "c": {"low": 100, "high": 300, "reason": "z"},
+        }}
+        result = engine.estimate(spec_)
+        draws = []
+        for _ in range(120_000):
+            value = 1.0
+            for sign, name in engine.parse_formula(spec_["formula"]):
+                low, high = engine._bounds(name, spec_["factors"][name])
+                mu = (math.log(low) + math.log(high)) / 2
+                sigma = math.log(high / low) / (2 * engine.Z90)
+                value *= math.exp(sign * rng.gauss(mu, sigma))
+            draws.append(value)
+        draws.sort()
+        n = len(draws)
+        self.assertAlmostEqual(math.log(draws[n // 2] / result["median"]), 0.0, delta=0.01)
+        self.assertAlmostEqual(math.log(draws[int(0.05 * n)] / result["interval90"][0]), 0.0, delta=0.03)
+        self.assertAlmostEqual(math.log(draws[int(0.95 * n)] / result["interval90"][1]), 0.0, delta=0.03)
 
     def test_quotient_terms_subtract_in_log_space(self):
         ratio = engine.estimate({"formula": "a / b", "factors": {

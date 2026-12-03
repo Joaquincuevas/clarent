@@ -5,11 +5,12 @@ estimated as a 90% interval with a reason, the factors are propagated in log
 space, and the engine reports the median, the 90% interval of the result and
 the share of the spread each factor is responsible for.
 
-Propagation is analytic, not Monte Carlo: a factor bounded by [low, high] is
-treated as log-uniform, so its log has mean (ln low + ln high) / 2 and variance
-(ln high - ln low) ** 2 / 12. The sum of independent log terms is approximately
-normal, which gives the median and the interval without a random seed. The
-choice is Clarent's, not the source's; see CARD.md, Limitations.
+Propagation is analytic, not Monte Carlo: [low, high] is read as the factor's
+90% interval, so its log is treated as normal with mean (ln low + ln high) / 2
+and sigma ln(high / low) / (2 * Z90). One factor then reproduces its own
+interval exactly, and the sum of independent log terms is approximately normal,
+which gives the median and the interval without a random seed. The choice is
+Clarent's, not the source's; see CARD.md, Limitations.
 """
 from __future__ import annotations
 
@@ -31,6 +32,11 @@ def parse_formula(formula: str) -> list[tuple[int, str]]:
     """Return [(sign, factor)] with sign +1 for a product term, -1 for a quotient term."""
     if not isinstance(formula, str) or not formula.strip():
         raise FermiError("formula must be a non-empty string, e.g. 'requests * kb * days'")
+    for char in formula:
+        if char in "*/" or char.isspace() or (char.isascii() and (char.isalnum() or char == "_")):
+            continue
+        raise FermiError(f"formula {formula!r} has an unsupported character {char!r}: "
+                         "only factor names, '*' and '/' are allowed")
     tokens = _TOKEN.findall(formula)
     if not tokens:
         raise FermiError(f"formula {formula!r} has no factor names")
@@ -87,21 +93,28 @@ def estimate(spec: dict) -> dict:
     if unknown:
         raise FermiError(f"formula references unknown factor(s): {', '.join(unknown)}")
 
-    rows, log_median, log_var = [], 0.0, 0.0
+    # A factor used more than once is one uncertainty with a net exponent, not several independent ones:
+    # a * a doubles its log, a / a cancels it exactly.
+    exponents: dict[str, int] = {}
     for sign, name in terms:
+        exponents[name] = exponents.get(name, 0) + sign
+
+    rows, log_median, log_var = [], 0.0, 0.0
+    for name, exponent in exponents.items():
         low, high = _bounds(name, factors[name])
         mean = (math.log(low) + math.log(high)) / 2
-        var = (math.log(high) - math.log(low)) ** 2 / 12
-        log_median += sign * mean
+        sigma = math.log(high / low) / (2 * Z90)
+        var = (exponent * sigma) ** 2
+        log_median += exponent * mean
         log_var += var
-        rows.append({"factor": name, "low": low, "high": high, "variance": var,
+        rows.append({"factor": name, "exponent": exponent, "low": low, "high": high, "variance": var,
                      "unit": factors[name].get("unit", ""), "reason": factors[name]["reason"].strip()})
     sigma = math.sqrt(log_var)
     scale = _number(spec.get("scale", 1), "scale")
     if scale <= 0:
         raise FermiError("scale must be greater than zero (it only converts the result for display)")
     for row in rows:
-        row["share"] = row["variance"] / log_var
+        row["share"] = row["variance"] / log_var if log_var else 0.0
     dominant = max(rows, key=lambda r: r["share"])
     return {
         "id": spec.get("id", ""),

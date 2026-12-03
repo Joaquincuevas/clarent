@@ -43,11 +43,13 @@ was rejected.
 1. Parse the formula into signed terms: `a * b / c` is `+a, +b, -c`, evaluated left to right.
 2. Reject a factor without a non-blank reason, an interval with `low >= high`, a `low <= 0`, a non-finite bound,
    and a formula that names an unknown factor.
-3. Treat each factor as log-uniform on `[low, high]`: log mean `(ln low + ln high) / 2`, log variance
-   `(ln high - ln low) ** 2 / 12`. Sum the signed means for the median and the variances for the spread.
-4. Median `exp(sum)`, 90% interval `median * exp(±1.645 * sigma)`, with `sigma` the square root of the summed
-   variance. No random seed is involved, so two runs on one file always agree.
-5. Each factor's share of the spread is its variance over the summed variance. Shares sum to 1. The largest one
+3. Reject any character outside factor names, `*`, `/` and spaces, so `a*b^2` is an error and not silently `a*b`.
+4. Read `[low, high]` as the factor's 90% interval: its log is normal with mean `(ln low + ln high) / 2` and
+   sigma `ln(high / low) / (2 * 1.645)`. One factor then gives back exactly its own interval. A factor used more
+   than once is one uncertainty with a net exponent, so `a * a` doubles its log and its sigma, and `a / a` cancels.
+5. Sum the signed means for the median and the squared signed sigmas for the spread. Median `exp(sum)`, 90%
+   interval `median * exp(±1.645 * sigma)`. No random seed is involved, so two runs on one file always agree.
+6. Each factor's share of the spread is its variance over the summed variance. Shares sum to 1. The largest one
    is reported as dominant; above 50% the run prints a warning to narrow that factor first.
 
 ## Limitations
@@ -58,8 +60,11 @@ was rejected.
   feature count) are counted twice, which narrows the interval too much.
 - **`low <= 0` is rejected** because the log is undefined there. A factor that can legitimately be zero needs a
   different treatment, and this engine does not have one.
-- **The 90% and the 50% dominance threshold are Clarent's constants**, as is the log-uniform shape. The source
-  gives the practice, not the arithmetic.
+- **The 90% and the 50% dominance threshold are Clarent's constants**, as is the lognormal shape behind them: the
+  card calls `[low, high]` a 90% interval, so the engine treats it as one. The source gives the practice, not the
+  arithmetic.
+- **The shape is an assumption, not a measurement.** A lognormal fits a factor someone bounded honestly by
+  "somewhere between 2 and 20"; it does not fit a factor with a hard floor or a hard ceiling.
 - **`scale` is presentation only.** It divides the printed median and interval so a result can be shown in TB; it
   changes no share and no decision.
 - The dominance share answers "which factor moves the answer most", not "which factor is most uncertain in

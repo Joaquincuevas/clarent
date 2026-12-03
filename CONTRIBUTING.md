@@ -73,6 +73,8 @@ python tools/build_plugin.py
 
 Use `methods/ach/` as the reference layout. Skill descriptions must stay under 300 characters: they are loaded into the context of every session.
 
+A method merged with only its engine, tests and card gets `status = "experimental"`: `clarent list` and `doctor` show it, but it stays out of the Claude Code plugin and the README method counts. It moves to `beta` once it has a skill, Spanish output and a Spanish example, the MCP surface, a docs page in the nav (en/es) and a demo in `tools/gen_demo.py`.
+
 ## Smaller contributions (good first issues)
 
 Open ones are listed under the [`good first issue` label](https://github.com/Joaquincuevas/clarent/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Larger pieces of work, one issue per method that is specified but not yet implemented, carry [`new-method`](https://github.com/Joaquincuevas/clarent/issues?q=is%3Aissue+is%3Aopen+label%3Anew-method) and [`help wanted`](https://github.com/Joaquincuevas/clarent/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22). Comment on an issue to claim it. The drafts those issues were created from are in [`research/issues/`](research/issues/).

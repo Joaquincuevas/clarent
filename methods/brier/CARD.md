@@ -38,31 +38,54 @@ predictor's score, a calibration table by probability bin, and whether the count
 anything. `--format json` and `--out` are available; exit 2 means the input was rejected.
 
 ```
-12 resolved. Brier 0.30 (base-rate predictor: 0.25): no better than always predicting the base rate.
+Too few resolved predictions to conclude: 12 resolved, need >= 20.
+```
+
+Above the minimum the report compares, and prints no verdict below it. This is the real output for a synthetic
+24-prediction ledger:
+
+```
+24 resolved. Brier 0.30 (base-rate predictor: 0.19): no better than always predicting the base rate.
+
 | bin | n | said | happened |
-| 20%-40% | 1 | 30% | 0% |
-| 40%-60% | 3 | 47% | 67% |
-| 60%-80% | 4 | 65% | 75% |
-| 80%-100% | 4 | 85% | 25% |
-Too few resolved predictions to conclude: need >= 20.
+| --- | --- | --- | --- |
+| 0%-20% | 4 | - | - |
+| 20%-40% | 6 | 30% | 67% |
+| 40%-60% | 7 | 49% | 71% |
+| 60%-80% | 7 | 70% | 86% |
+
+Murphy decomposition: reliability 0.117, resolution 0.005, uncertainty 0.188, residual 0.002 (within-bin spread of outcomes). The base-rate predictor uses the in-sample rate, so it is a benchmark on this ledger, not a forecast.
+24 resolved is enough to compare bins against their stated probability.
+1 bin(s) have fewer than 5 cases and are shown without a comparison.
 ```
 
 ## Algorithm (what is deterministic)
 1. Read the ledger. A prediction is `{kind: prediction, id, p, question, logged_at}`; a resolution is
    `{kind: resolution, id, outcome: yes|no, resolved_at}`. The last resolution for an id wins, so a corrected
    outcome is a new line and the history stays visible.
-2. Reject: a duplicate id, `p` outside `(0, 1)`, a blank question or id, a resolution for an id that was never
-   logged, an outcome other than yes/no, and a malformed line (the error names the line number).
+2. Reject: a duplicate id (compared after stripping spaces), `p` outside `(0, 1)`, a blank question or id, a
+   resolution for an id that was never logged, an outcome other than yes/no, and a hand-edited line with a missing
+   id, a non-numeric `p` or an unknown outcome. Every one of those is exit 2 with the line number, never a
+   traceback.
 3. Brier score: mean of `(p - observed)²` over resolved predictions, with `observed` 1 for yes and 0 for no.
 4. Base-rate predictor: the mean outcome over the same items, scored the same way. The report says whether the
    ledger beat it.
 5. Calibration table: five fixed bins (0–20, 20–40, 40–60, 60–80, 80–100%), each with its count, the average
-   probability said and the share that happened. Empty bins are not printed.
-6. Below 20 resolved predictions the report refuses to conclude anything about calibration.
+   probability said and the share that happened. Empty bins are not printed. A bin with fewer than 5 cases is
+   listed with its count but no comparison, whatever the total: one or two cases in a bin say nothing.
+6. Below 20 resolved predictions the report prints only the refusal. It does not print a verdict, because "no
+   better than the base rate" over five predictions reads as a finding.
+7. Murphy decomposition: reliability, resolution and uncertainty over the same bins, plus the residual that the
+   three-term identity leaves when a bin mixes yes and no. The base-rate predictor is scored on the in-sample
+   rate, so it is a benchmark on this ledger, not a forecast of the next one.
 
 ## Limitations
-- **The minimum count and the bins are Clarent's constants**, not Brier's: 20 resolved predictions, and bins of
-  0.2. Twenty is small; treat a "you are calibrated" line at exactly 20 as the start of evidence, not proof.
+- **The minimum count, the bins and the per-bin minimum are Clarent's constants**, not Brier's: 20 resolved
+  predictions, bins of 0.2, and 5 cases before a bin is compared. Twenty is small; treat a "you are calibrated"
+  line at exactly 20 as the start of evidence, not proof.
+- **The decomposition is exact only for pure bins.** `reliability - resolution + uncertainty` equals the Brier
+  score when every bin is all-yes or all-no; with mixed bins the report shows the leftover as `residual`, which is
+  the within-bin spread of outcomes. It is printed rather than hidden, and it is not a quality signal.
 - **The Brier score mixes calibration with resolution.** A forecaster who always says the base rate can score
   well on an imbalanced set; that is why the base-rate comparison is printed next to it, and why the per-bin table
   matters more than the single number.

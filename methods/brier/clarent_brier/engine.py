@@ -16,6 +16,7 @@ import math
 from pathlib import Path
 
 MIN_RESOLVED = 20  # refuse a calibration claim below this many resolved predictions
+MIN_BIN = 5        # do not compare a bin with fewer cases than this, whatever the total
 BINS = ((0.0, 0.2), (0.2, 0.4), (0.4, 0.6), (0.6, 0.8), (0.8, 1.0))
 
 
@@ -40,6 +41,20 @@ def _read(path: Path) -> list[dict]:
             raise BrierError(f"{path} line {number} is not valid JSON: {exc}") from exc
         if not isinstance(row, dict) or row.get("kind") not in ("prediction", "resolution"):
             raise BrierError(f"{path} line {number}: expected a prediction or a resolution record")
+        ident = row.get("id")
+        if not isinstance(ident, str) or not ident.strip():
+            raise BrierError(f"{path} line {number}: a {row['kind']} record needs a non-blank id")
+        row["id"] = ident.strip()
+        if row["kind"] == "prediction":
+            try:
+                row["p"] = _probability(row.get("p"))
+            except BrierError as exc:
+                raise BrierError(f"{path} line {number}: {exc}") from exc
+            if not isinstance(row.get("question"), str) or not row["question"].strip():
+                raise BrierError(f"{path} line {number}: a prediction record needs a question")
+            row["question"] = row["question"].strip()
+        elif row.get("outcome") not in ("yes", "no"):
+            raise BrierError(f"{path} line {number}: a resolution record needs outcome 'yes' or 'no'")
         rows.append(row)
     return rows
 
@@ -61,14 +76,16 @@ def _probability(value: object) -> float:
 
 def log(path: Path, prediction_id: str, p: float, question: str, logged_at: str) -> dict:
     """Append a prediction. Refuses an id that is already in the ledger."""
-    if not prediction_id or not prediction_id.strip():
+    ident = prediction_id.strip() if isinstance(prediction_id, str) else ""
+    if not ident:
         raise BrierError("id must not be blank")
     if not question or not question.strip():
         raise BrierError("question must not be blank")
     rows = _read(path)
-    if any(row.get("id") == prediction_id for row in rows):
-        raise BrierError(f"id {prediction_id!r} is already in the ledger; use a new id")
-    row = {"kind": "prediction", "id": prediction_id.strip(), "p": _probability(p),
+    # Compare the id as it will be stored, so " a" and "a" are the same prediction.
+    if any(row.get("id") == ident for row in rows):
+        raise BrierError(f"id {ident!r} is already in the ledger; use a new id")
+    row = {"kind": "prediction", "id": ident, "p": _probability(p),
            "question": question.strip(), "logged_at": logged_at}
     _append(path, row)
     return row
@@ -78,10 +95,11 @@ def resolve(path: Path, prediction_id: str, outcome: str, resolved_at: str) -> d
     """Append a resolution for a logged prediction."""
     if outcome not in ("yes", "no"):
         raise BrierError("outcome must be 'yes' or 'no'")
+    ident = prediction_id.strip() if isinstance(prediction_id, str) else ""
     rows = _read(path)
-    if not any(row.get("kind") == "prediction" and row.get("id") == prediction_id for row in rows):
+    if not any(row.get("kind") == "prediction" and row.get("id") == ident for row in rows):
         raise BrierError(f"no prediction with id {prediction_id!r} in the ledger")
-    row = {"kind": "resolution", "id": prediction_id, "outcome": outcome, "resolved_at": resolved_at}
+    row = {"kind": "resolution", "id": ident, "outcome": outcome, "resolved_at": resolved_at}
     _append(path, row)
     return row
 
@@ -106,16 +124,27 @@ def score(path: Path) -> dict:
     brier = sum((item["p"] - item["observed"]) ** 2 for item in items) / n
     base_rate = sum(item["observed"] for item in items) / n
     base_brier = sum((base_rate - item["observed"]) ** 2 for item in items) / n
-    bins = []
+    bins, reliability, resolution = [], 0.0, 0.0
     for low, high in BINS:
         inside = [item for item in items if low <= item["p"] < high or (high == 1.0 and item["p"] == 1.0)]
+        said = (sum(item["p"] for item in inside) / len(inside)) if inside else None
+        happened = (sum(item["observed"] for item in inside) / len(inside)) if inside else None
+        if inside:
+            # Murphy decomposition terms; a small bin still counts here, it is only not compared on its own.
+            reliability += len(inside) / n * (said - happened) ** 2
+            resolution += len(inside) / n * (happened - base_rate) ** 2
         bins.append({
             "low": low,
             "high": high,
             "n": len(inside),
-            "said": (sum(item["p"] for item in inside) / len(inside)) if inside else None,
-            "happened": (sum(item["observed"] for item in inside) / len(inside)) if inside else None,
+            "said": said,
+            "happened": happened,
+            "compared": len(inside) >= MIN_BIN,
         })
+    uncertainty = base_rate * (1 - base_rate)
+    # reliability - resolution + uncertainty is exact only when every bin is all-yes or all-no; the rest is the
+    # within-bin spread of outcomes, reported so the three terms can be checked against the score.
+    residual = brier - (reliability - resolution + uncertainty)
     return {
         "resolved": n,
         "brier": brier,
@@ -124,25 +153,44 @@ def score(path: Path) -> dict:
         "better_than_base_rate": brier < base_brier,
         "enough_to_conclude": n >= MIN_RESOLVED,
         "min_resolved": MIN_RESOLVED,
+        "min_bin": MIN_BIN,
+        # Brier = reliability - resolution + uncertainty, by construction over the same bins.
+        "murphy": {"reliability": reliability, "resolution": resolution, "uncertainty": uncertainty,
+                   "residual": residual},
+        "base_rate_in_sample": True,
         "bins": bins,
         "items": items,
     }
 
 
 def render(result: dict) -> str:
+    if not result["enough_to_conclude"]:
+        # No verdict below the minimum: a comparison of a handful of predictions reads as a finding.
+        return (f"Too few resolved predictions to conclude: {result['resolved']} resolved, "
+                f"need >= {result['min_resolved']}.\n")
     verdict = "better than" if result["better_than_base_rate"] else "no better than"
+    murphy = result["murphy"]
     lines = [f"{result['resolved']} resolved. Brier {result['brier']:.2f} "
              f"(base-rate predictor: {result['base_rate_brier']:.2f}): {verdict} always predicting the base rate.",
              "",
              "| bin | n | said | happened |",
              "| --- | --- | --- | --- |"]
+    small = 0
     for row in result["bins"]:
-        if row["n"]:
+        if not row["n"]:
+            continue
+        if row["compared"]:
             lines.append(f"| {row['low']:.0%}-{row['high']:.0%} | {row['n']} | {row['said']:.0%} | "
                          f"{row['happened']:.0%} |")
-    lines.append("")
-    if result["enough_to_conclude"]:
-        lines.append(f"{result['resolved']} resolved is enough to compare bins against their stated probability.")
-    else:
-        lines.append(f"Too few resolved predictions to conclude: need >= {result['min_resolved']}.")
+        else:
+            small += 1
+            lines.append(f"| {row['low']:.0%}-{row['high']:.0%} | {row['n']} | - | - |")
+    lines += ["",
+              f"Murphy decomposition: reliability {murphy['reliability']:.3f}, resolution "
+              f"{murphy['resolution']:.3f}, uncertainty {murphy['uncertainty']:.3f}, residual "
+              f"{murphy['residual']:.3f} (within-bin spread of outcomes). "
+              "The base-rate predictor uses the in-sample rate, so it is a benchmark on this ledger, not a forecast.",
+              f"{result['resolved']} resolved is enough to compare bins against their stated probability."]
+    if small:
+        lines.append(f"{small} bin(s) have fewer than {result['min_bin']} cases and are shown without a comparison.")
     return "\n".join(lines) + "\n"

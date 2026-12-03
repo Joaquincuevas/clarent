@@ -70,9 +70,26 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual(engine.score(self.path)["resolved"], 1)
 
     def test_a_broken_line_names_the_line_number(self):
-        self.path.write_text('{"kind": "prediction", "id": "a", "p": 0.5}\nnot json\n')
+        self.path.write_text('{"kind": "prediction", "id": "a", "p": 0.5, "question": "q"}\nnot json\n')
         with self.assertRaisesRegex(engine.BrierError, "line 2"):
             engine.score(self.path)
+
+    def test_a_hand_edited_line_is_an_error_not_a_traceback(self):
+        for bad in ('{"kind": "prediction", "id": "a", "p": "0.7", "question": "q"}',
+                    '{"kind": "prediction", "p": 0.7, "question": "q"}',
+                    '{"kind": "prediction", "id": "a", "p": 0.7}',
+                    '{"kind": "resolution", "id": "a", "outcome": "maybe"}'):
+            self.path.write_text(bad + "\n")
+            with self.assertRaises(engine.BrierError) as cm:
+                engine.score(self.path)
+            self.assertIn("line 1", str(cm.exception))
+
+    def test_an_id_is_compared_after_stripping(self):
+        engine.log(self.path, "a", 0.7, "q", "t")
+        with self.assertRaisesRegex(engine.BrierError, "already in the ledger"):
+            engine.log(self.path, " a", 0.4, "q", "t")
+        self.assertEqual(engine.log(self.path, "  b  ", 0.4, "q", "t")["id"], "b")
+        self.assertEqual(engine.resolve(self.path, " b ", "yes", "t")["id"], "b")
 
     def test_score_refuses_an_empty_ledger(self):
         with self.assertRaisesRegex(engine.BrierError, "no resolved predictions"):
@@ -132,6 +149,51 @@ class CliTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_a_bin_below_the_minimum_is_shown_but_not_compared(self):
+        # 20 resolved so the run may conclude, but the 0.8-1.0 bin holds only two of them.
+        ledger = Path(self.path)
+        for i in range(18):
+            engine.log(ledger, f"n{i}", 0.3, "q", "t")
+            engine.resolve(ledger, f"n{i}", "no" if i % 3 else "yes", "t")
+        for i in range(2):
+            engine.log(ledger, f"h{i}", 0.9, "q", "t")
+            engine.resolve(ledger, f"h{i}", "yes", "t")
+        result = engine.score(ledger)
+        top = [b for b in result["bins"] if b["high"] == 1.0][0]
+        self.assertEqual((top["n"], top["compared"]), (2, False))
+        text = engine.render(result)
+        self.assertIn("| 80%-100% | 2 | - | - |", text)
+        self.assertIn("fewer than 5 cases", text)
+        self.assertIn("Murphy decomposition", text)
+        self.assertIn("in-sample", text)
+
+    def test_the_murphy_terms_add_up_to_the_brier_score(self):
+        ledger = Path(self.path)
+        # Pure bins (every outcome in a bin the same), so the three-term identity is exact.
+        for i in range(10):
+            engine.log(ledger, f"lo{i}", 0.1, "q", "t")
+            engine.resolve(ledger, f"lo{i}", "no", "t")
+            engine.log(ledger, f"hi{i}", 0.9, "q", "t")
+            engine.resolve(ledger, f"hi{i}", "yes", "t")
+        result = engine.score(ledger)
+        m = result["murphy"]
+        self.assertAlmostEqual(result["brier"], m["reliability"] - m["resolution"] + m["uncertainty"], places=12)
+        self.assertAlmostEqual(m["residual"], 0.0, places=12)
+        self.assertAlmostEqual(m["uncertainty"], result["base_rate"] * (1 - result["base_rate"]), places=12)
+        self.assertGreater(m["resolution"], 0.0)   # the bins do separate yes from no
+
+    def test_a_mixed_bin_leaves_a_residual_that_is_reported(self):
+        ledger = Path(self.path)
+        for i in range(24):
+            engine.log(ledger, f"p{i}", 0.1 + 0.03 * i, "q", "t")
+            engine.resolve(ledger, f"p{i}", "yes" if i % 4 else "no", "t")
+        result = engine.score(ledger)
+        m = result["murphy"]
+        self.assertAlmostEqual(m["residual"],
+                               result["brier"] - (m["reliability"] - m["resolution"] + m["uncertainty"]), places=12)
+        self.assertNotEqual(round(m["residual"], 6), 0.0)
+        self.assertIn("residual", engine.render(result))
+
     def test_log_resolve_and_score_through_the_cli(self):
         out = io.StringIO()
         with redirect_stdout(out):
@@ -141,8 +203,10 @@ class CliTest(unittest.TestCase):
         text = out.getvalue()
         self.assertIn("logged ship at p=0.7", text)
         self.assertIn("resolved ship as yes", text)
-        self.assertIn("Brier 0.09", text)
-        self.assertIn("Too few resolved predictions", text)
+        self.assertIn("Too few resolved predictions to conclude: 1 resolved, need >= 20", text)
+        # Below the minimum there is no verdict at all: one prediction is not a calibration finding.
+        self.assertNotIn("base rate.", text)
+        self.assertNotIn("better than", text)
 
     def test_score_json_is_machine_readable(self):
         with redirect_stdout(io.StringIO()):
@@ -166,5 +230,5 @@ class CliTest(unittest.TestCase):
         with redirect_stdout(out):
             self.assertEqual(main(["score", "--ledger", str(EXAMPLE)]), 0)
         text = out.getvalue()
-        self.assertIn("12 resolved", text)
-        self.assertIn("base-rate predictor", text)
+        # 12 resolved is below the minimum, so the run prints the refusal and no verdict.
+        self.assertEqual(text, "Too few resolved predictions to conclude: 12 resolved, need >= 20.\n")

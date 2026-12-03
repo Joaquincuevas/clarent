@@ -57,7 +57,7 @@ Clarent turns them into commands that compute (a deterministic engine, no LLM in
 
 The difference: the AI proposes; the engine scores, validates and rejects whatever has no evidence.
 
-> **Status: v0.2 (beta).** Eight methods are implemented end-to-end (`ach`, 30 tests; `redteam`, 82; `triz-matrix`, 38; `spc`, 15; `intent`, 16; `rcf`, 10; `aar`, 13; `kt`, 21; core and integrations, 35), and evaluated on real bugs and PRs — [see what worked and what did not](#does-it-help). Documentation: [https://joaquincuevas.github.io/clarent/](https://joaquincuevas.github.io/clarent/). Nothing here claims to make your agent fix more bugs — see [What we do not claim](#what-we-do-not-claim).
+> **Status: v0.3 (beta).** Eight methods are implemented end-to-end (`ach`, 30 tests; `redteam`, 82; `triz-matrix`, 38; `spc`, 15; `intent`, 16; `rcf`, 10; `aar`, 13; `kt`, 21; core and integrations, 35), and evaluated on real bugs and PRs — [see what worked and what did not](#does-it-help). Documentation: [https://joaquincuevas.github.io/clarent/](https://joaquincuevas.github.io/clarent/). Nothing here claims to make your agent fix more bugs — see [What we do not claim](#what-we-do-not-claim).
 
 ## Install<!-- id: install -->
 

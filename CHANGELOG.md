@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [0.3.0] - 2026-12-01
+## [0.3.0] - 2026-12-03
 
 A new method, a browser playground, and the first fixes from outside contributors.
 
@@ -25,6 +25,7 @@ A new method, a browser playground, and the first fixes from outside contributor
 - The documentation site contacts no third party: no Google Fonts, and the GitHub repository widget (which called
   api.github.com from every page) is now a static footer link. The playground's Pyodide, from jsDelivr, is the one
   exception (#24 tracks self-hosting it).
+- The READMEs open with a runnable quick start and its real output on the first screen.
 
 ### Fixed
 

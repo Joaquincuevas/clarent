@@ -57,7 +57,7 @@ Clarent los convierte en comandos que calculan (un motor determinista, sin ning�
 
 La diferencia: la IA propone; el motor puntúa, valida y rechaza lo que no tenga evidencia.
 
-> **Estado: v0.2 (beta).** Hay ocho métodos implementados de punta a punta (`ach`, 30 pruebas; `redteam`, 82; `triz-matrix`, 38; `spc`, 15; `intent`, 16; `rcf`, 10; `aar`, 13; `kt`, 21; núcleo e integraciones, 35), evaluados en bugs y PRs reales: [mira qué funcionó y qué no](#sirve). Documentación: [https://joaquincuevas.github.io/clarent/es/](https://joaquincuevas.github.io/clarent/es/). Nada de lo que hay aquí afirma que tu agente corregirá más errores; véase [Lo que no afirmamos](#lo-que-no-afirmamos).
+> **Estado: v0.3 (beta).** Hay ocho métodos implementados de punta a punta (`ach`, 30 pruebas; `redteam`, 82; `triz-matrix`, 38; `spc`, 15; `intent`, 16; `rcf`, 10; `aar`, 13; `kt`, 21; núcleo e integraciones, 35), evaluados en bugs y PRs reales: [mira qué funcionó y qué no](#sirve). Documentación: [https://joaquincuevas.github.io/clarent/es/](https://joaquincuevas.github.io/clarent/es/). Nada de lo que hay aquí afirma que tu agente corregirá más errores; véase [Lo que no afirmamos](#lo-que-no-afirmamos).
 
 ## Instalación<!-- id: install -->
 

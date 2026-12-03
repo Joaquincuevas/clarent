@@ -669,6 +669,28 @@ class CompareTests(Workdir):
                          [("A1", "contradicted", "verified", True)])
         self.assertEqual(len(c.conflicts), 1)
 
+    def test_two_assumptions_on_the_same_line_are_paired_by_their_text(self):
+        # Both files anchor two different assumptions on t.md:1, in opposite order. The shared line alone must not
+        # pair them, or the runs pair crosswise and report two conflicts that are not there.
+        def row(i, text, status):
+            return {"id": i, "text": text, "quote": "retries failed jobs until they succeed", "status": status,
+                    "check": "run it", "evidence": [{"ref": "t.md:1", "observation": "seen"}]}
+        a, b = self.data(), self.data()
+        a["assumptions"] = [row("A1", "retries stop eventually", "contradicted"),
+                            row("A2", "queue order is preserved", "verified")]
+        b["assumptions"] = [row("A1", "queue order is preserved", "verified"),
+                            row("A2", "retries stop eventually", "contradicted")]
+        c = compare.compare(parse(a, self.tmp), parse(b, self.tmp))
+        self.assertEqual(c.disagreements, [])
+        self.assertEqual(c.conflicts, [])
+        # Same line and similar text still pairs: one assumption per file, reworded a little.
+        a["assumptions"] = [row("A1", "retries stop eventually", "contradicted")]
+        b["assumptions"] = [row("A1", "retries stop eventually", "verified")]
+        a["attacks"] = a["attacks"][:1]
+        b["attacks"] = b["attacks"][:1]
+        c = compare.compare(parse(a, self.tmp), parse(b, self.tmp))
+        self.assertEqual([(d.a, d.b, d.conflict) for d in c.disagreements], [("A1", "A1", True)])
+
     def test_other_status_differences_are_not_conflicts(self):
         a, b = self.data(), self.data()
         b["assumptions"][1].update(status="verified", evidence=[{"ref": "t.md:2", "observation": "checked"}])

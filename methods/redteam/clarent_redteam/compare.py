@@ -20,6 +20,7 @@ from .i18n import t
 from .model import Findings, RedTeamError
 
 MATCH_JACCARD = 0.5
+LINE_TIE_BREAK = 1e-6   # only orders equal text similarities; never lifts a pair over MATCH_JACCARD
 
 
 @dataclass(frozen=True)
@@ -75,9 +76,13 @@ def _pair(left, right, score):
 
 
 def _assumption_score(x: AssumptionRow, y: AssumptionRow) -> float:
-    if x.where == y.where:
-        return 1.0
-    return _jaccard(x.text, y.text)
+    """Text similarity, with the anchoring line only as a tie-breaker.
+
+    A shared line is not a match by itself: two different assumptions can anchor on the same line, and scoring
+    that 1.0 pairs them crosswise and reports conflicts that are not there.
+    """
+    score = _jaccard(x.text, y.text)
+    return score + LINE_TIE_BREAK if x.where == y.where else score
 
 
 def _attack_score(x: AttackRow, y: AttackRow) -> float:

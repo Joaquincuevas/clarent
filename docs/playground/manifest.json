@@ -1,6 +1,6 @@
 {
   "version": "0.2.1",
-  "sha256": "22aca8a227e77e3a9996f012f807330aec8f1e6f486cfe6141d3bea430f08cb1",
+  "sha256": "37964a3ea9f6b53eaac6aa80595d79f219117cb9707c0f56c00df9eba5ee341a",
   "sources": {
     "LICENSE": "c95bae1d1ce0235ecccd3560b772ec1efb97f348a79f0fbe0a634f0c2ccefe2c",
     "NOTICE": "766ac3017dabda200230778b9580b4a76047956d841b1ecb0f17bb4845e2d982",
@@ -36,9 +36,10 @@
     "methods/redteam/clarent_redteam/__init__.py": "13c7b8519265f4a47d97fcd032db96a711c63ef0c0054eb39e4a7a40a8b2c975",
     "methods/redteam/clarent_redteam/__main__.py": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e",
     "methods/redteam/clarent_redteam/catalog.py": "63193b04ef828e3117b025f67ccfdaf172a2320fbc3077cf77fbbe23a045fa45",
-    "methods/redteam/clarent_redteam/cli.py": "5c0a9eb76baffb79a5e4c3e46db9c743298a2d0efe717ccf688cea79036d33c3",
+    "methods/redteam/clarent_redteam/cli.py": "12c938fc4413f4761da56cd83cd63854ced407da53f5a0601f6487b3e59fd97c",
+    "methods/redteam/clarent_redteam/compare.py": "96e99bb8d3073d92642bbb0ce739f0d18fd46618233965965e746bdad336f52d",
     "methods/redteam/clarent_redteam/engine.py": "04ad6d136a43efdfce5ad0227bf176ea2524bd6eb3ef243395aecf49302eb56c",
-    "methods/redteam/clarent_redteam/i18n.py": "ab1b36a846c58b30d790d2e6b0f534896b1575a95ef79bba9310843e5cd9284d",
+    "methods/redteam/clarent_redteam/i18n.py": "da1c6868d4bcd9f7e4e92165bc07d9d390ea404579baaddf83a00350b5adb382",
     "methods/redteam/clarent_redteam/model.py": "a3bc0477214d8241860ba29cb9ea9c88f0a0749a7e1ce9ca496353bef26f8088",
     "methods/redteam/clarent_redteam/render.py": "40eee2a8cc12268868eb5bda2a41cf54db9cf17640f8ce72471e05d5ba099e0f",
     "methods/redteam/examples/pr/change.diff": "ccc310bb54736cc48aec91abd02f8d84c66a60e030e86b45342c06547ea17834",

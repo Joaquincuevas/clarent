@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # run from any directory
 
 from clarent_redteam import RedTeamError, analyze, i18n, main, parse
-from clarent_redteam import catalog, engine, model
+from clarent_redteam import catalog, compare, engine, model
 from clarent_redteam.render import markdown
 
 EX = Path(__file__).resolve().parent.parent / "examples"
@@ -625,6 +625,107 @@ class CliTests(Workdir):
         self.path.write_text(json.dumps(d), encoding="utf-8")
         _, out, _ = run("check", str(self.path))
         self.assertIn("a \\| b broken table risk", out)
+
+
+# --------------------------------------------------------------------------- team A / team B
+class CompareTests(Workdir):
+    def write(self, name, d):
+        path = self.tmp / name
+        path.write_text(json.dumps(d), encoding="utf-8")
+        return str(path)
+
+    def test_identical_files_agree_completely(self):
+        c = compare.compare(parse(self.data(), self.tmp), parse(self.data(), self.tmp))
+        self.assertEqual((len(c.both), c.only_a, c.only_b, c.disagreements), (2, [], [], []))
+
+    def test_attacks_found_by_one_team_only(self):
+        a, b = self.data(), self.data()
+        b["attacks"] = b["attacks"][:1]
+        c = compare.compare(parse(a, self.tmp), parse(b, self.tmp))
+        self.assertEqual([p.a for p in c.both], ["X1"])
+        self.assertEqual((c.only_a, c.only_b), (["X2"], []))
+
+    def test_matching_ignores_ids_and_needs_the_same_class(self):
+        a, b = self.data(), self.data()
+        b["attacks"][0]["id"] = "Z9"                      # same finding, different id
+        b["attacks"][1]["class"] = "dependency"           # same quote, different class: not the same attack
+        c = compare.compare(parse(a, self.tmp), parse(b, self.tmp))
+        self.assertEqual([(p.a, p.b) for p in c.both], [("X1", "Z9")])
+        self.assertEqual((c.only_a, c.only_b), (["X2"], ["X2"]))
+
+    def test_each_attack_is_paired_at_most_once(self):
+        a, b = self.data(), self.data()
+        a["attacks"].append(dict(a["attacks"][0], id="X3", attack="the same poison job, said another way"))
+        c = compare.compare(parse(a, self.tmp), parse(b, self.tmp))
+        self.assertEqual(len(c.both), 2)
+        self.assertEqual(len(c.only_a), 1)
+
+    def test_contradicted_vs_verified_is_a_conflict(self):
+        a, b = self.data(), self.data()
+        a["assumptions"][0].update(status="contradicted", evidence=[{"ref": "t.md:1", "observation": "it retries for ever"}])
+        b["assumptions"][0].update(status="verified", evidence=[{"ref": "t.md:1", "observation": "it stops after 5"}])
+        c = compare.compare(parse(a, self.tmp), parse(b, self.tmp))
+        self.assertEqual([(d.a, d.status_a, d.status_b, d.conflict) for d in c.disagreements],
+                         [("A1", "contradicted", "verified", True)])
+        self.assertEqual(len(c.conflicts), 1)
+
+    def test_other_status_differences_are_not_conflicts(self):
+        a, b = self.data(), self.data()
+        b["assumptions"][1].update(status="verified", evidence=[{"ref": "t.md:2", "observation": "checked"}])
+        c = compare.compare(parse(a, self.tmp), parse(b, self.tmp))
+        self.assertEqual([(d.a, d.conflict) for d in c.disagreements], [("A2", False)])
+        self.assertEqual(c.conflicts, [])
+
+    def test_different_targets_are_refused(self):
+        (self.tmp / "u.md").write_text(TARGET + "One more line about the retry policy.\n", encoding="utf-8")
+        b = self.data()
+        b["target"]["files"] = ["u.md"]
+        b["assumptions"][0]["quote"] = "retries failed jobs until they succeed"
+        with self.assertRaises(RedTeamError) as cm:
+            compare.compare(parse(self.data(), self.tmp), parse(b, self.tmp))
+        self.assertIn("same target", str(cm.exception))
+
+    def test_a_file_with_rejected_findings_is_refused(self):
+        b = self.data()
+        b["attacks"][0]["quote"] = "a sentence that is nowhere in the target"
+        with self.assertRaises(RedTeamError) as cm:
+            compare.compare(parse(self.data(), self.tmp), parse(b, self.tmp))
+        self.assertIn("file B", str(cm.exception))
+
+    def test_cli_text_json_and_exit_codes(self):
+        a, b = self.data(), self.data()
+        b["attacks"] = b["attacks"][:1]
+        pa, pb = self.write("a.json", a), self.write("b.json", b)
+        code, out, _ = run("compare", pa, pb)
+        self.assertEqual(code, 0)
+        self.assertIn("Both: 1 attacks. Only A: 1. Only B: 0. Disagreements: 0.", out)
+        code, out, _ = run("compare", pa, pb, "--format", "json")
+        data = json.loads(out)
+        self.assertEqual(data["schema"], "clarent.redteam.compare/1")
+        self.assertEqual(data["only_a"], ["X2"])
+        a["assumptions"][0].update(status="contradicted", evidence=[{"ref": "t.md:1", "observation": "x"}])
+        b["assumptions"][0].update(status="verified", evidence=[{"ref": "t.md:1", "observation": "y"}])
+        code, out, _ = run("compare", self.write("a2.json", a), self.write("b2.json", b))
+        self.assertEqual(code, 1)
+        self.assertIn("CONFLICT A1/A1: contradicted in A, verified in B", out)
+
+    def test_cli_invalid_input_exits_2(self):
+        code, _, err = run("compare", str(self.tmp / "missing.json"), self.write("b.json", self.data()))
+        self.assertEqual(code, 2)
+        self.assertIn("file not found", err)
+
+    def test_the_team_a_team_b_example(self):
+        a, b = EX / "design-doc" / "findings.team-a.json", EX / "design-doc" / "findings.team-b.json"
+        code, out, _ = run("compare", str(a), str(b))
+        self.assertEqual(code, 1)
+        self.assertIn("Both: 4 attacks. Only A: 2. Only B: 1. Disagreements: 2.", out)
+        self.assertIn("CONFLICT A1/A1: contradicted in A, verified in B (design.md:19)", out)
+        i18n.set_lang("es")
+        try:
+            _, out_es, _ = run("compare", str(a), str(b))
+        finally:
+            i18n.set_lang("en")
+        self.assertIn("CONFLICTO A1/A1", out_es)
 
 
 class CoreIntegrationTests(unittest.TestCase):

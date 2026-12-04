@@ -6,12 +6,30 @@
 [![PyPI](https://img.shields.io/pypi/v/clarent-methods.svg)](https://pypi.org/project/clarent-methods/)
 [![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![python: >=3.11](https://img.shields.io/badge/python-%E2%89%A53.11-blue.svg)](pyproject.toml)
+[![good first issues](https://img.shields.io/github/issues/Joaquincuevas/clarent/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/clarent/labels/good%20first%20issue)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+<!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
+[![All Contributors](https://img.shields.io/badge/all_contributors-4-orange.svg?style=flat-square)](#contributors-)
+<!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 ![clarent ach puntuando el ejemplo flaky-test y luego listando las siguientes pruebas a ejecutar](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/demo/ach.gif)
 
 <sub>Salida real de `clarent ach` sobre el ejemplo sintético flaky-test; solo la velocidad de tecleo y las pausas están escenificadas ([`docs/demo/make_ach_gif.py`](docs/demo/make_ach_gif.py) lo regenera).</sub>
 
 **Métodos clásicos de decisión, optimización e ingeniería, como herramientas que calculan, no prompts que suenan inteligentes.**
+
+## Contribuye<!-- id: contribute-now -->
+
+Clarent ya tiene colaboradores externos y busca más. **Cuentan un método, un arreglo, una traducción, una página de
+documentación o un ejemplo real**, y cada colaborador aparece más abajo.
+
+- 🟢 [Good first issues](https://github.com/Joaquincuevas/clarent/labels/good%20first%20issue): métodos nuevos (Pugh,
+  Key Assumptions Check, Delphi, Ishikawa…), funciones del CLI, documentación y traducciones, cada uno con criterios
+  de aceptación.
+- ⚡ [![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/clarent?quickstart=1):
+  las pruebas corren al iniciar el contenedor.
+- 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés) ·
+  [Discussions](https://github.com/Joaquincuevas/clarent/discussions)
 
 ## Inicio rápido<!-- id: quickstart -->
 
@@ -280,9 +298,35 @@ El ranking es juicio del autor, no una medición; las puntuaciones, los criterio
 - [arin30](https://github.com/arin30): validación de argumentos y mensajes de error del CLI ([#22](https://github.com/Joaquincuevas/clarent/pull/22)).
 - [haseemajaz](https://github.com/haseemajaz): en `kt`, una dimensión de dos valores cuenta una sola vez en la corrección de Holm ([#27](https://github.com/Joaquincuevas/clarent/pull/27)).
 
+<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- prettier-ignore-start -->
+<!-- markdownlint-disable -->
+<table>
+  <tbody>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Joaquincuevas"><img src="https://avatars.githubusercontent.com/u/104908303?v=4&size=80" width="80px" height="80px" alt="Joaquín Cuevas"/><br /><sub><b>Joaquín Cuevas</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=Joaquincuevas" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/clarent/commits?author=Joaquincuevas" title="Documentation">📖</a> <a href="#research-Joaquincuevas" title="Research">🔬</a> <a href="https://github.com/Joaquincuevas/clarent/commits?author=Joaquincuevas" title="Tests">⚠️</a> <a href="#maintenance-Joaquincuevas" title="Maintenance">🚧</a> <a href="#translation-Joaquincuevas" title="Translation">🌍</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/mamoun123121314"><img src="https://avatars.githubusercontent.com/u/208660173?v=4&size=80" width="80px" height="80px" alt="Alima"/><br /><sub><b>Alima</b></sub></a><br /><a href="#translation-mamoun123121314" title="Translation">🌍</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://arin30.github.io/"><img src="https://avatars.githubusercontent.com/u/43118055?v=4&size=80" width="80px" height="80px" alt="Arin Aeruva"/><br /><sub><b>Arin Aeruva</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=arin30" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://haseemajaz.com"><img src="https://avatars.githubusercontent.com/u/41672065?v=4&size=80" width="80px" height="80px" alt="Haseem Ajaz"/><br /><sub><b>Haseem Ajaz</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=haseemajaz" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/clarent/issues?q=author%3Ahaseemajaz" title="Bug reports">🐛</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- markdownlint-restore -->
+<!-- prettier-ignore-end -->
+
+<!-- ALL-CONTRIBUTORS-LIST:END -->
+
 ## Contribuir<!-- id: contributing -->
 
 Un método nuevo es una carpeta, una ficha, un motor, pruebas y un ejemplo. Empieza por [`CONTRIBUTING.md`](CONTRIBUTING.md); `clarent doctor` te dice qué falta.
+
+## Proyectos hermanos<!-- id: siblings -->
+
+- [**ridgehop**](https://github.com/Joaquincuevas/ridgehop): un servidor MCP que le dice a un agente de IA si un
+  enlace LoRa / Meshtastic llega, sobre terreno real con el modelo ITM, y dónde poner un repetidor.
+- [**esp32-iot-kit**](https://github.com/Joaquincuevas/esp32-iot-kit): ESP32 + DHT22 por MQTT hacia InfluxDB y
+  Grafana, con el servidor en un solo `docker compose`.
 
 ## Licencia<!-- id: license -->
 

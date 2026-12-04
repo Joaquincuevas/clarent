@@ -1,0 +1,21 @@
+name: Feature or improvement
+description: A CLI feature, an output format, docs, or an improvement to an existing method (for a new method use "Propose a new method")
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and why can't Clarent do it today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What it would look like, with an example command and output.
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: If it changes how a method works, cite where the rule comes from (and say whether you read it).

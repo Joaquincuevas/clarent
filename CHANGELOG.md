@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Contributor setup: devcontainer / Codespaces that runs the full test suite on startup, a "zero to first PR" and
+  architecture section in CONTRIBUTING, ROADMAP, a Code of Conduct, bug and feature issue forms, a welcome message for
+  first issues and PRs, an all-contributors table and release-note categories that credit contributors.
+
 ## [0.3.0] - 2026-12-03
 
 A new method, a browser playground, and the first fixes from outside contributors.

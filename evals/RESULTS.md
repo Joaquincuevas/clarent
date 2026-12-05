@@ -6,7 +6,53 @@ Every input was written **blind** by `claude-sonnet-5-5` (`generate.py`, no tool
 before the fix; I mapped the outputs to the real causes afterwards. One model, one run per case, ten bugs and five
 PRs: read this as ten anecdotes with their numbers, not as a benchmark.
 
-## Summary
+## 56-case extension (draft)
+
+> **Pending: human review of the 12+1 sampled matches in [review-sample.md](review-sample.md); numbers may change.**
+> Disagreements found in that review will be documented there and here, not silently corrected.
+
+Same protocol as above for the inputs (blind, `claude-sonnet-5-5`, no tools, pre-fix material only), with two
+changes for the 40 new ACH bugs and 16 new PRs: the ground truth was written and frozen by an independent agent in
+[truth-56.json](truth-56.json) **before** any input was generated, and the mapping from outputs to that truth was
+done by another agent that saw only the frozen truth ([matching-56.json](matching-56.json)). The first 10 bugs and
+5 PRs were mapped by me, with hindsight, so the two groups are reported separately and should not be read as one
+uniform sample. Intervals are Wilson 95% (`run.py`, `summary.groups` in [results.json](results.json)).
+
+| metric | first (10 / 5) | new (40 / 16) | all (50 / 21) |
+|---|---|---|---|
+| ACH: real cause among the hypotheses | 10/10 (0.72–1.00) | 30/40 (0.60–0.86) | 40/50 (0.67–0.89) |
+| ACH: real cause leads | 5/10 (0.24–0.76) | 21/40 (0.38–0.67) | 26/50 (0.39–0.65) |
+| ACH: real cause still alive | 10/10 (0.72–1.00) | 26/40 (0.49–0.78) | 36/50 (0.58–0.82) |
+| ACH: top test separates the real cause | 9/10 (0.60–0.98) | 29/40 (0.57–0.84) | 38/50 (0.63–0.86) |
+| ACH: simulated tests reach "only true hypotheses lead" | 5/10 (0.24–0.76) | 15/40 (0.24–0.53) | 20/50 (0.28–0.54) |
+| Red team: an accepted attack names the assumption that failed | 3/5 (0.23–0.88) | 12/16 (0.51–0.90) | 15/21 (0.50–0.86) |
+| Red team: that attack is in the top 3 | 2/5 (0.12–0.77) | 12/16 (0.51–0.90) | 14/21 (0.45–0.83) |
+
+The new group is not better or worse than the first in any metric beyond what the intervals allow: with 10 and 5
+cases the first group's intervals are wide. What the larger sample changes is the "10/10": the real cause was
+missing from the hypotheses in 10 of the 40 new bugs.
+
+**Failures, all listed** (per-case rows: `python evals/run.py`). Truth confidence is `high` unless marked.
+
+- ACH, real cause not among the hypotheses (10, all new): containerd-8891, deno-33137 (low confidence),
+  deno-33266 (low confidence), eslint-19025, numpy-30445, pnpm-11337, pnpm-9177, rust-analyzer-21429, sphinx-13007,
+  webpack-18694.
+- ACH, real cause present but refuted by the evidence (4, all new): numpy-30162, pandas-63935, rust-155591,
+  tokio-8065 (medium confidence).
+- ACH, real cause alive but not leading (10): babel-16111, hugo-14309, kubernetes-137085 (medium),
+  pandas-45412 (medium), pytest-12112 (medium); and from the first ten cpython-104344, cpython-115634, jest-15712,
+  numpy-30816, pytest-13312.
+- ACH, top recommended test does not separate the real cause (2, new): pydantic-12446, pytest-9236.
+- Red team, failed assumption not named (6): cpython-124646, rust-121666, tokio-7342 (medium),
+  typescript-53059; and from the first five pydantic-11670, pytest-12409. **typescript-53059** counts as a miss
+  because the engine refused the whole file (`skipped_classes` written as an object, not a list): that is an engine
+  input-handling issue, tracked in [#26](https://github.com/Joaquincuevas/clarent/issues/26), and the input was not
+  edited after generation.
+- Red team, named but not in the top 3 (1, first five): axios-10576 (rank 5).
+
+The playground now ships all 50 real ACH cases (it bundles every `evals/ach/*/analysis.json`, unchanged).
+
+## Summary (first 10 bugs and 5 PRs, before and after the v0.2 fixes)
 
 | | before | after |
 |---|:-:|:-:|

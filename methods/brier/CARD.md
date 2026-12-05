@@ -54,7 +54,7 @@ Above the minimum the report compares, and prints no verdict below it. This is t
 | 40%-60% | 7 | 49% | 71% |
 | 60%-80% | 7 | 70% | 86% |
 
-Murphy decomposition: reliability 0.117, resolution 0.005, uncertainty 0.188, residual 0.002 (within-bin spread of outcomes). The base-rate predictor uses the in-sample rate, so it is a benchmark on this ledger, not a forecast.
+Murphy decomposition: reliability 0.117, resolution 0.005, uncertainty 0.188, residual 0.002 (spread of the forecasts within a bin). The base-rate predictor uses the in-sample rate, so it is a benchmark on this ledger, not a forecast.
 24 resolved is enough to compare bins against their stated probability.
 1 bin(s) have fewer than 5 cases and are shown without a comparison.
 ```
@@ -76,16 +76,17 @@ Murphy decomposition: reliability 0.117, resolution 0.005, uncertainty 0.188, re
 6. Below 20 resolved predictions the report prints only the refusal. It does not print a verdict, because "no
    better than the base rate" over five predictions reads as a finding.
 7. Murphy decomposition: reliability, resolution and uncertainty over the same bins, plus the residual that the
-   three-term identity leaves when a bin mixes yes and no. The base-rate predictor is scored on the in-sample
+   three-term identity leaves when the forecasts within a bin differ. The base-rate predictor is scored on the in-sample
    rate, so it is a benchmark on this ledger, not a forecast of the next one.
 
 ## Limitations
 - **The minimum count, the bins and the per-bin minimum are Clarent's constants**, not Brier's: 20 resolved
   predictions, bins of 0.2, and 5 cases before a bin is compared. Twenty is small; treat a "you are calibrated"
   line at exactly 20 as the start of evidence, not proof.
-- **The decomposition is exact only for pure bins.** `reliability - resolution + uncertainty` equals the Brier
-  score when every bin is all-yes or all-no; with mixed bins the report shows the leftover as `residual`, which is
-  the within-bin spread of outcomes. It is printed rather than hidden, and it is not a quality signal.
+- **The decomposition is exact only when the forecasts within each bin are equal.** `reliability - resolution +
+  uncertainty` equals the Brier score when every forecast in a bin is the same, whatever the outcomes; when the
+  forecasts in a bin differ, the report shows the leftover as `residual`, which comes from their spread. It is
+  printed rather than hidden, and it is not a quality signal.
 - **The Brier score mixes calibration with resolution.** A forecaster who always says the base rate can score
   well on an imbalanced set; that is why the base-rate comparison is printed next to it, and why the per-bin table
   matters more than the single number.

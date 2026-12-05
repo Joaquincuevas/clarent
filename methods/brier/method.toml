@@ -2,7 +2,7 @@ id = "brier"
 name = "Brier calibration"
 version = "0.1.0"
 family = "decision"
-status = "beta"               # spec | beta | stable | reference
+status = "experimental"       # spec | experimental | beta | stable | reference
 summary = "Keep a ledger of yes/no predictions with their probabilities, resolve them when the answer is known, and report the Brier score, a calibration table and a comparison against always predicting the base rate, refusing to call anything calibrated below a minimum count."
 
 [python]

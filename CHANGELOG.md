@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Method `brier` (experimental: CLI engine and tests, not in the plugin yet): an append-only ledger of yes/no predictions, the Brier score against the in-sample base rate, a calibration table that skips bins under 5 cases, the Murphy decomposition, and no verdict below 20 resolved predictions, by [omarelshamy25x](https://github.com/omarelshamy25x) (#36, closes #32). #41–#43 and #55 track the rest.
 - Method `fermi` (experimental: CLI engine and tests, not in the plugin yet): a formula of factors given as 90% intervals, propagated as lognormals in log space, with the median, the 90% interval and each factor's share of the spread, by [omarelshamy25x](https://github.com/omarelshamy25x) (#35, closes #31). #38–#40 track the rest.
 - `ach` example from a real, closed bug: scikit-learn's LinearRegression on a tall float32 matrix (scikit-learn#33032, fixed in scikit-learn#33565), with a golden test on its leader, by [maoji-y](https://github.com/maoji-y) (#53, closes #13).
 - Contributor setup: devcontainer / Codespaces that runs the full test suite on startup, a "zero to first PR" and

@@ -15,7 +15,7 @@ valida y rechaza lo que no tiene evidencia. Dentro de los motores no corre ning�
 | [`kt`](methods/kt.md) | Kepner-Tregoe | Especifica un fallo intermitente del CI como ES / NO ES y entrega las distinciones a `ach`. |
 | [`triz-matrix`](methods/triz-matrix.md) | Altshuller | Principios inventivos para "mejorar X sin empeorar Y". |
 
-*Experimentales* (solo motor CLI y tests, aún sin skill ni página): `fermi`, estimaciones con intervalo y el factor que domina la dispersión.
+*Experimentales* (solo motor CLI y tests, aún sin skill ni página): `fermi`, estimaciones con intervalo y el factor que domina la dispersión; `brier`, un registro de predicciones sí/no puntuado por calibración.
 
 **¿Sirve?** Medido en bugs y PRs reales, con los fallos incluidos: ver [Evaluación](eval.md). En resumen: `ach`
 mantuvo viva la causa real en 10 de 10 bugs pero solo la puso primera en 5; `redteam` nombró el supuesto que

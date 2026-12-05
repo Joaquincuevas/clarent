@@ -279,6 +279,7 @@ The skills are manual-only (`disable-model-invocation`), so they cost no context
 | Reference Class Forecasting | `rcf` | **implemented** (beta) |
 | Kepner-Tregoe IS / IS-NOT | `kt` | **implemented** (beta) |
 | Fermi estimation (Weinstein & Adam) | `fermi` | **experimental**: CLI engine and tests only; not in the plugin or the counts yet ([#40](https://github.com/Joaquincuevas/clarent/issues/40)) |
+| Brier score and calibration (Brier; Tetlock) | `brier` | **experimental**: CLI engine and tests only; not in the plugin or the counts yet ([#43](https://github.com/Joaquincuevas/clarent/issues/43)) |
 | Heilmeier Catechism | `gate` | spec |
 | Fault Tree Analysis | `fta` | spec |
 | HAZOP (guide words on APIs and data flows) | `hazop` | spec |
@@ -305,7 +306,7 @@ The ranking is the author's judgment, not a measurement; scores, criteria and th
 - [arin30](https://github.com/arin30) — CLI argument validation and error messages ([#22](https://github.com/Joaquincuevas/clarent/pull/22)).
 - [haseemajaz](https://github.com/haseemajaz) — `kt`: count a two-valued dimension once in Holm's correction ([#27](https://github.com/Joaquincuevas/clarent/pull/27)).
 - [maoji-y](https://github.com/maoji-y) — a real `ach` example from a closed scikit-learn float32 regression ([#53](https://github.com/Joaquincuevas/clarent/pull/53)).
-- [omarelshamy25x](https://github.com/omarelshamy25x) — `fermi`, interval estimates with the factor that dominates the spread ([#35](https://github.com/Joaquincuevas/clarent/pull/35)).
+- [omarelshamy25x](https://github.com/omarelshamy25x) — `fermi`, interval estimates with the factor that dominates the spread ([#35](https://github.com/Joaquincuevas/clarent/pull/35)); `brier`, calibration of yes/no predictions with a resolution ledger ([#36](https://github.com/Joaquincuevas/clarent/pull/36)).
 
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
 <!-- prettier-ignore-start -->

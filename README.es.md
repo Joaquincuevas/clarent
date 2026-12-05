@@ -273,6 +273,7 @@ Las skills son solo manuales (`disable-model-invocation`), así que no consumen 
 | Pronóstico por clase de referencia | `rcf` | **implementado** (beta) |
 | Kepner-Tregoe ES / NO ES | `kt` | **implementado** (beta) |
 | Estimación de Fermi (Weinstein y Adam) | `fermi` | **experimental**: solo motor CLI y tests; aún fuera del plugin y de los conteos ([#40](https://github.com/Joaquincuevas/clarent/issues/40)) |
+| Puntuación de Brier y calibración (Brier; Tetlock) | `brier` | **experimental**: solo motor CLI y tests; aún fuera del plugin y de los conteos ([#43](https://github.com/Joaquincuevas/clarent/issues/43)) |
 | Catecismo de Heilmeier | `gate` | especificación |
 | Análisis de Árbol de Fallos | `fta` | especificación |
 | HAZOP (palabras guía sobre APIs y flujos de datos) | `hazop` | especificación |
@@ -299,7 +300,7 @@ El ranking es juicio del autor, no una medición; las puntuaciones, los criterio
 - [arin30](https://github.com/arin30): validación de argumentos y mensajes de error del CLI ([#22](https://github.com/Joaquincuevas/clarent/pull/22)).
 - [haseemajaz](https://github.com/haseemajaz): en `kt`, una dimensión de dos valores cuenta una sola vez en la corrección de Holm ([#27](https://github.com/Joaquincuevas/clarent/pull/27)).
 - [maoji-y](https://github.com/maoji-y): un ejemplo real de `ach` a partir de una regresión cerrada de scikit-learn en float32 ([#53](https://github.com/Joaquincuevas/clarent/pull/53)).
-- [omarelshamy25x](https://github.com/omarelshamy25x): `fermi`, estimaciones con intervalo y el factor que domina la dispersión ([#35](https://github.com/Joaquincuevas/clarent/pull/35)).
+- [omarelshamy25x](https://github.com/omarelshamy25x): `fermi`, estimaciones con intervalo y el factor que domina la dispersión ([#35](https://github.com/Joaquincuevas/clarent/pull/35)); `brier`, calibración de predicciones sí/no con un registro de resoluciones ([#36](https://github.com/Joaquincuevas/clarent/pull/36)).
 
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
 <!-- prettier-ignore-start -->

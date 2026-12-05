@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `ach` example from a real, closed bug: scikit-learn's LinearRegression on a tall float32 matrix (scikit-learn#33032, fixed in scikit-learn#33565), with a golden test on its leader, by [maoji-y](https://github.com/maoji-y) (#53, closes #13).
 - Contributor setup: devcontainer / Codespaces that runs the full test suite on startup, a "zero to first PR" and
   architecture section in CONTRIBUTING, ROADMAP, a Code of Conduct, bug and feature issue forms, a welcome message for
   first issues and PRs, an all-contributors table and release-note categories that credit contributors.

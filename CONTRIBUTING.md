@@ -1,5 +1,59 @@
 # Contributing to Clarent
 
+Thanks for helping! Clarent already has outside contributors. Methods, fixes, translations, docs and real worked
+examples all count, and everyone is listed in the README's contributors table.
+
+## From zero to your first PR (~15 minutes)
+
+1. **Pick an issue** from the [good first issues](https://github.com/Joaquincuevas/clarent/labels/good%20first%20issue)
+   and comment to claim it. Each issue has acceptance criteria; new methods follow the template in #30.
+2. **Get an environment.** Either:
+   - [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/clarent?quickstart=1)
+     (the devcontainer installs Clarent in editable mode and runs the whole test suite on startup), or
+   - locally, with Python ≥ 3.11 and nothing else:
+     ```bash
+     git clone https://github.com/<you>/clarent && cd clarent
+     python -m pip install -e ".[mcp]"     # the extra is only for the MCP server tests
+     ```
+3. **Run the checks: one command each.**
+   ```bash
+   python tools/test_all.py                     # core + every method, stdlib unittest
+   PYTHONPATH=src python -m clarent doctor      # manifests, cards, sources
+   ```
+4. **Change, test, commit** on a branch, signing off each commit (`git commit -s`, see *Commits and sign-off*).
+5. **Open the PR** with `Closes #N`. CI runs the tests on Linux and Windows, `doctor`, the plugin/demo/README checks
+   and the evals check. Fork PRs need a maintainer click to start CI; you'll get a first review within 48 hours.
+
+Stuck? Ask in the issue or in [Discussions → Q&A](https://github.com/Joaquincuevas/clarent/discussions/categories/q-a).
+
+## Architecture in one page
+
+```
+methods/<id>/                 one self-contained method
+├── method.toml               id, status, surfaces (cli/skill/mcp/action), sources with verification levels
+├── CARD.md                   what it solves, procedure, limitations, sources (doctor checks the sections)
+├── clarent_<id>/             the engine: stdlib only, exposes main(argv) -> int
+├── tests/  examples/         unittest + runnable examples (SYNTHETIC ones are labelled)
+└── skill/                    Claude Code skill (optional; required for beta)
+
+src/clarent/
+├── registry.py               discovers methods/*/method.toml, validates manifests (doctor)
+├── cli.py                    `clarent list | doctor | init | hook | mcp | <method> …` → dispatches to the engine
+├── mcp_server.py             exposes methods with surfaces.mcp = true as MCP tools (optional `mcp` extra)
+├── hooks.py, init.py         optional Claude Code hooks and `clarent init`
+tools/build_plugin.py         generates plugins/claude-code/ from the methods (never edit the plugin by hand)
+action.yml                    GitHub Action that runs methods on pull requests
+docs/ (MkDocs) · docs/playground/ (Pyodide, in-browser) · evals/ (published evals) · research/ (catalog, in Spanish)
+```
+
+- **The method is the unit.** Almost every contribution touches one `methods/<id>/` folder and nothing else.
+  `clarent doctor <id>` tells you what is missing.
+- **Determinism is the rule:** an engine validates, computes or rejects; there is no LLM call in any engine.
+- **Surfaces are generated or thin:** the CLI dispatches to `main(argv)`, the MCP server and the plugin read
+  `method.toml`. That's why the plugin is built, not edited.
+- **Bilingual by design:** user-facing output goes through each method's `i18n.py`, and README/README.es and the docs
+  are checked to stay in sync (`tools/check_readmes.py`).
+
 ## Playground development
 
 The static Playground lives at `docs/playground/index.html`, served at
@@ -72,6 +126,8 @@ python tools/build_plugin.py
 ```
 
 Use `methods/ach/` as the reference layout. Skill descriptions must stay under 300 characters: they are loaded into the context of every session.
+
+A method merged with only its engine, tests and card gets `status = "experimental"`: `clarent list` and `doctor` show it, but it stays out of the Claude Code plugin and the README method counts. It moves to `beta` once it has a skill, Spanish output and a Spanish example, the MCP surface, a docs page in the nav (en/es) and a demo in `tools/gen_demo.py`.
 
 ## Smaller contributions (good first issues)
 

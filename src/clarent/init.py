@@ -16,7 +16,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-ACTION_REF = "Joaquincuevas/clarent@v0.2.1"
+ACTION_REF = "Joaquincuevas/clarent@v0.3.0"
 HOOKS = {
     "PostToolUse": ("Bash", "clarent hook ach-on-repeat-failure"),
     "PostToolUseFailure": ("Bash", "clarent hook ach-on-repeat-failure"),

@@ -1,0 +1,60 @@
+{
+  "projectName": "clarent",
+  "projectOwner": "Joaquincuevas",
+  "repoType": "github",
+  "repoHost": "https://github.com",
+  "files": [
+    "README.md",
+    "README.es.md"
+  ],
+  "imageSize": 80,
+  "commit": false,
+  "commitType": "docs",
+  "commitConvention": "angular",
+  "contributorsPerLine": 7,
+  "linkToUsage": false,
+  "contributors": [
+    {
+      "login": "Joaquincuevas",
+      "name": "Joaquín Cuevas",
+      "avatar_url": "https://avatars.githubusercontent.com/u/104908303?v=4",
+      "profile": "https://github.com/Joaquincuevas",
+      "contributions": [
+        "code",
+        "doc",
+        "research",
+        "test",
+        "maintenance",
+        "translation"
+      ]
+    },
+    {
+      "login": "mamoun123121314",
+      "name": "Alima",
+      "avatar_url": "https://avatars.githubusercontent.com/u/208660173?v=4",
+      "profile": "https://github.com/mamoun123121314",
+      "contributions": [
+        "translation"
+      ]
+    },
+    {
+      "login": "arin30",
+      "name": "Arin Aeruva",
+      "avatar_url": "https://avatars.githubusercontent.com/u/43118055?v=4",
+      "profile": "https://arin30.github.io/",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "haseemajaz",
+      "name": "Haseem Ajaz",
+      "avatar_url": "https://avatars.githubusercontent.com/u/41672065?v=4",
+      "profile": "https://haseemajaz.com",
+      "contributions": [
+        "code",
+        "bug"
+      ]
+    }
+  ]
+}

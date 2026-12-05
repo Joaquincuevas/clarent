@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question or idea
+    url: https://github.com/Joaquincuevas/clarent/discussions
+    about: Ask how to use Clarent, propose an idea or show what you built with it.

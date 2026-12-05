@@ -5,6 +5,9 @@ site_url: https://joaquincuevas.github.io/clarent/
 # the footer instead (extra.social), so the site contacts no third party.
 docs_dir: docs
 exclude_docs: |
+  MAINTAINING.md
+  TRIAGE.md
+  launch/*
   demo/*.py
   demo/*.cast
   redteam/*.json

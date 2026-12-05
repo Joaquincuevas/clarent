@@ -48,7 +48,7 @@ The questions, the wording of the prompts (`clarent redteam catalog`), and the r
 - The six classes, the 12-character minimum quote, the 80% duplicate threshold, the 1–5 rubrics, the plausibility rule and the severity bands are **Clarent's own constants**, chosen by judgment and not calibrated against any data. Three of the six classes have no counterpart in the Handbook.
 - Risk is a prioritization score, **not a probability** and not a measure of how likely the target is to fail.
 - A fixed catalog finds what the catalog asks about. It does not replace a domain expert, a threat model or a security review.
-- The Handbook's Team A / Team B technique (two independent analyses compared for disagreement) is **not implemented** yet.
+- `clarent redteam compare a.json b.json` implements the comparison half of the Handbook's Team A / Team B technique: it pairs the findings of two independent runs on the same target and lists what only one team found and where assumption statuses differ. It does not produce the two independent runs (that is the caller's job), and the pairing threshold (word overlap of at least 0.5 between quotes of the same class, or the same anchoring line for assumptions) is Clarent's own constant, not calibrated against data.
 - Nothing here is evidence that using it improves reviews; see Evaluation.
 
 ## Prior art (GitHub scan)

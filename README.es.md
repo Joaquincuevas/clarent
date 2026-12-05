@@ -6,12 +6,52 @@
 [![PyPI](https://img.shields.io/pypi/v/clarent-methods.svg)](https://pypi.org/project/clarent-methods/)
 [![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![python: >=3.11](https://img.shields.io/badge/python-%E2%89%A53.11-blue.svg)](pyproject.toml)
+[![good first issues](https://img.shields.io/github/issues/Joaquincuevas/clarent/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/clarent/labels/good%20first%20issue)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+<!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
+[![All Contributors](https://img.shields.io/badge/all_contributors-6-orange.svg?style=flat-square)](#contributors-)
+<!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 ![clarent ach puntuando el ejemplo flaky-test y luego listando las siguientes pruebas a ejecutar](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/demo/ach.gif)
 
 <sub>Salida real de `clarent ach` sobre el ejemplo sintético flaky-test; solo la velocidad de tecleo y las pausas están escenificadas ([`docs/demo/make_ach_gif.py`](docs/demo/make_ach_gif.py) lo regenera).</sub>
 
 **Métodos clásicos de decisión, optimización e ingeniería, como herramientas que calculan, no prompts que suenan inteligentes.**
+
+## Contribuye<!-- id: contribute-now -->
+
+Clarent ya tiene colaboradores externos y busca más. **Cuentan un método, un arreglo, una traducción, una página de
+documentación o un ejemplo real**, y cada colaborador aparece más abajo.
+
+- 🟢 [Good first issues](https://github.com/Joaquincuevas/clarent/labels/good%20first%20issue): métodos nuevos (Pugh,
+  Key Assumptions Check, Delphi, Ishikawa…), funciones del CLI, documentación y traducciones, cada uno con criterios
+  de aceptación.
+- ⚡ [![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/clarent?quickstart=1):
+  las pruebas corren al iniciar el contenedor.
+- 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés) ·
+  [Discussions](https://github.com/Joaquincuevas/clarent/discussions)
+
+## Inicio rápido<!-- id: quickstart -->
+
+```bash
+pip install clarent-methods                  # Python >= 3.11, sin dependencias
+curl -O https://raw.githubusercontent.com/Joaquincuevas/clarent/main/methods/ach/examples/flaky-test.es.json
+clarent --lang es ach score flaky-test.es.json   # ordena las causas rivales de un test intermitente por la evidencia que las contradice
+clarent --lang es ach next flaky-test.es.json    # el siguiente experimento que distingue a los líderes
+clarent triz-matrix lookup latency "Device complexity"   # no necesita archivo de entrada
+```
+
+Salida real de `ach score` (extracto) y `ach next`, sobre el ejemplo sintético flaky-test:
+
+```text
+Líder(es): H1, H5 (margen sobre el siguiente: 21)
+Esto es un ranking de inconsistencias, **no una probabilidad**.
+
+T1  prioridad=36.0  a favor=H5  en contra=H1
+    Reproducir en serial con el mismo orden aleatorio de la falla (pytest-randomly --randomly-seed=<seed del run #8812>) también falla
+T2  prioridad=9.0  a favor=H1  en contra=-
+    Cambiar el fixture de scope=session a scope=function elimina las fallas en 200 corridas con '-n 4'
+```
 
 ### ▶ [Pruébalo en tu navegador](https://joaquincuevas.github.io/clarent/playground/)<!-- id: try-it -->
 
@@ -35,7 +75,7 @@ Clarent los convierte en comandos que calculan (un motor determinista, sin ning�
 
 La diferencia: la IA propone; el motor puntúa, valida y rechaza lo que no tenga evidencia.
 
-> **Estado: v0.2 (beta).** Hay ocho métodos implementados de punta a punta (`ach`, 30 pruebas; `redteam`, 82; `triz-matrix`, 38; `spc`, 15; `intent`, 16; `rcf`, 10; `aar`, 13; `kt`, 21; núcleo e integraciones, 35), evaluados en bugs y PRs reales: [mira qué funcionó y qué no](#sirve). Documentación: [https://joaquincuevas.github.io/clarent/es/](https://joaquincuevas.github.io/clarent/es/). Nada de lo que hay aquí afirma que tu agente corregirá más errores; véase [Lo que no afirmamos](#lo-que-no-afirmamos).
+> **Estado: v0.3 (beta).** Hay ocho métodos implementados de punta a punta (`ach`, 30 pruebas; `redteam`, 82; `triz-matrix`, 38; `spc`, 15; `intent`, 16; `rcf`, 10; `aar`, 13; `kt`, 21; núcleo e integraciones, 35), evaluados en bugs y PRs reales: [mira qué funcionó y qué no](#sirve). Documentación: [https://joaquincuevas.github.io/clarent/es/](https://joaquincuevas.github.io/clarent/es/). Nada de lo que hay aquí afirma que tu agente corregirá más errores; véase [Lo que no afirmamos](#lo-que-no-afirmamos).
 
 ## Instalación<!-- id: install -->
 
@@ -75,7 +115,7 @@ pip install 'clarent-methods[mcp]' && claude mcp add --scope project clarent -- 
 ```
 
 - **Servidor MCP** (extra opcional): una herramienta por método para Claude Code, Cursor y otros clientes: [documentación](https://joaquincuevas.github.io/clarent/es/integrations/mcp/).
-- **GitHub Action** (`uses: Joaquincuevas/clarent@v0.2.1`): un comentario por PR con los findings de red team verificados contra el código y una carta SPC de la duración del CI: [documentación](https://joaquincuevas.github.io/clarent/es/integrations/github-action/).
+- **GitHub Action** (`uses: Joaquincuevas/clarent@v0.3.0`): un comentario por PR con los findings de red team verificados contra el código y una carta SPC de la duración del CI: [documentación](https://joaquincuevas.github.io/clarent/es/integrations/github-action/).
 - **Hooks de Claude Code** (opcionales): sugieren `ach` cuando el mismo test falla dos veces, `aar` cuando se cierra un incidente, y mantienen a un subagente dentro de su contrato `intent`: [documentación](https://joaquincuevas.github.io/clarent/es/integrations/hooks/).
 
 ## ¿Por qué otro repositorio de métodos?<!-- id: why -->
@@ -232,6 +272,8 @@ Las skills son solo manuales (`disable-model-invocation`), así que no consumen 
 | Intención del Comandante / Mission Command | `intent` | **implementado** (beta) |
 | Pronóstico por clase de referencia | `rcf` | **implementado** (beta) |
 | Kepner-Tregoe ES / NO ES | `kt` | **implementado** (beta) |
+| Estimación de Fermi (Weinstein y Adam) | `fermi` | **experimental**: solo motor CLI y tests; aún fuera del plugin y de los conteos ([#40](https://github.com/Joaquincuevas/clarent/issues/40)) |
+| Puntuación de Brier y calibración (Brier; Tetlock) | `brier` | **experimental**: solo motor CLI y tests; aún fuera del plugin y de los conteos ([#43](https://github.com/Joaquincuevas/clarent/issues/43)) |
 | Catecismo de Heilmeier | `gate` | especificación |
 | Análisis de Árbol de Fallos | `fta` | especificación |
 | HAZOP (palabras guía sobre APIs y flujos de datos) | `hazop` | especificación |
@@ -256,10 +298,41 @@ El ranking es juicio del autor, no una medición; las puntuaciones, los criterio
 
 - [mamoun123121314](https://github.com/mamoun123121314): traducción al español del ejemplo de red team sobre un PR ([#15](https://github.com/Joaquincuevas/clarent/pull/15)).
 - [arin30](https://github.com/arin30): validación de argumentos y mensajes de error del CLI ([#22](https://github.com/Joaquincuevas/clarent/pull/22)).
+- [haseemajaz](https://github.com/haseemajaz): en `kt`, una dimensión de dos valores cuenta una sola vez en la corrección de Holm ([#27](https://github.com/Joaquincuevas/clarent/pull/27)).
+- [maoji-y](https://github.com/maoji-y): un ejemplo real de `ach` a partir de una regresión cerrada de scikit-learn en float32 ([#53](https://github.com/Joaquincuevas/clarent/pull/53)).
+- [omarelshamy25x](https://github.com/omarelshamy25x): `fermi`, estimaciones con intervalo y el factor que domina la dispersión ([#35](https://github.com/Joaquincuevas/clarent/pull/35)); `brier`, calibración de predicciones sí/no con un registro de resoluciones ([#36](https://github.com/Joaquincuevas/clarent/pull/36)); `redteam compare`, equipo A / equipo B ([#34](https://github.com/Joaquincuevas/clarent/pull/34)).
+
+<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- prettier-ignore-start -->
+<!-- markdownlint-disable -->
+<table>
+  <tbody>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Joaquincuevas"><img src="https://avatars.githubusercontent.com/u/104908303?v=4&size=80" width="80px" height="80px" alt="Joaquín Cuevas"/><br /><sub><b>Joaquín Cuevas</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=Joaquincuevas" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/clarent/commits?author=Joaquincuevas" title="Documentation">📖</a> <a href="#research-Joaquincuevas" title="Research">🔬</a> <a href="https://github.com/Joaquincuevas/clarent/commits?author=Joaquincuevas" title="Tests">⚠️</a> <a href="#maintenance-Joaquincuevas" title="Maintenance">🚧</a> <a href="#translation-Joaquincuevas" title="Translation">🌍</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/mamoun123121314"><img src="https://avatars.githubusercontent.com/u/208660173?v=4&size=80" width="80px" height="80px" alt="Alima"/><br /><sub><b>Alima</b></sub></a><br /><a href="#translation-mamoun123121314" title="Translation">🌍</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://arin30.github.io/"><img src="https://avatars.githubusercontent.com/u/43118055?v=4&size=80" width="80px" height="80px" alt="Arin Aeruva"/><br /><sub><b>Arin Aeruva</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=arin30" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://haseemajaz.com"><img src="https://avatars.githubusercontent.com/u/41672065?v=4&size=80" width="80px" height="80px" alt="Haseem Ajaz"/><br /><sub><b>Haseem Ajaz</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=haseemajaz" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/clarent/issues?q=author%3Ahaseemajaz" title="Bug reports">🐛</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/maoji-y"><img src="https://avatars.githubusercontent.com/u/255648417?v=4&size=80" width="80px" height="80px" alt="maoji-y"/><br /><sub><b>maoji-y</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=maoji-y" title="Documentation">📖</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/omarelshamy25x"><img src="https://avatars.githubusercontent.com/u/154748714?v=4&size=80" width="80px" height="80px" alt="Omar Elshamy"/><br /><sub><b>Omar Elshamy</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=omarelshamy25x" title="Code">💻</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- markdownlint-restore -->
+<!-- prettier-ignore-end -->
+
+<!-- ALL-CONTRIBUTORS-LIST:END -->
 
 ## Contribuir<!-- id: contributing -->
 
 Un método nuevo es una carpeta, una ficha, un motor, pruebas y un ejemplo. Empieza por [`CONTRIBUTING.md`](CONTRIBUTING.md); `clarent doctor` te dice qué falta.
+
+## Proyectos hermanos<!-- id: siblings -->
+
+- [**ridgehop**](https://github.com/Joaquincuevas/ridgehop): un servidor MCP que le dice a un agente de IA si un
+  enlace LoRa / Meshtastic llega, sobre terreno real con el modelo ITM, y dónde poner un repetidor.
+- [**esp32-iot-kit**](https://github.com/Joaquincuevas/esp32-iot-kit): ESP32 + DHT22 por MQTT hacia InfluxDB y
+  Grafana, con el servidor en un solo `docker compose`.
 
 ## Licencia<!-- id: license -->
 

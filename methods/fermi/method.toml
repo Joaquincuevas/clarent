@@ -1,0 +1,28 @@
+id = "fermi"
+name = "Fermi estimation"
+version = "0.1.0"
+family = "decision"
+status = "experimental"       # spec | experimental | beta | stable | reference
+summary = "Answer a capacity, cost or data-size question with a 90% interval instead of one number: propagate a formula of bounded factors in log space, refuse a factor without a reason, and name the factor that dominates the spread."
+
+[python]
+module = "clarent_fermi"
+
+[surfaces]
+cli = true
+skill = false
+agent = false
+hook = false
+mcp = false
+action = false
+
+# verification: read = opened and read | exists = confirmed to exist | blocked = exists, server blocks scripts | unverified = from memory
+[[sources]]
+title = "Weinstein & Adam, Guesstimation: Solving the World's Problems on the Back of a Cocktail Napkin, Princeton University Press (2008). Entry D02 in research/catalog.md, source level exists; the book was not opened"
+citation = "research/catalog.md entry D02, source level 'exists'"
+verification = "exists"
+
+[novelty]
+checked_on = "2026-12-03"
+status = "exists-but-weak"    # none | exists-but-weak | exists-but-abandoned | well-covered
+evidence = "GitHub repository search on 2026-12-03 (queries 'fermi estimation', 'fermi calculator', 'fermi monte carlo', descriptions only, READMEs not read): getguesstimate/guesstimate-app (2395 stars) does Fermi estimates with Monte Carlo in a web app; NunoSempere/distribution-calculator-android (14 stars) is a distribution calculator aimed at Fermi work; sanzgiri/fermi (1 star) generates Fermi problems and scores reasoning. None of them requires a reason per bound, reports the share of the spread per factor, or runs as a stdlib-only CLI over a JSON formula"

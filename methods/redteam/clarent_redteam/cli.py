@@ -2,7 +2,8 @@
   - standalone:  python -m clarent_redteam check findings.json
   - via core:    clarent redteam check findings.json   (the core calls `register`)
 
-Exit codes: 0 ok · 1 something actionable (a finding was rejected, --fail-on reached, --strict with warnings) · 2 invalid input.
+Exit codes: 0 ok · 1 something actionable (a finding was rejected, --fail-on reached, --strict with warnings,
+or `compare` found a contradicted/verified conflict) · 2 invalid input.
 """
 from __future__ import annotations
 
@@ -12,7 +13,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import engine, i18n, render
+from . import compare as compare_mod, engine, i18n, render
 from .catalog import CATALOG, CLASSES, RUBRIC, SEVERITY_ORDER, at_least
 from .i18n import t
 from .model import MIN_QUOTE_CHARS, SCHEMA, RedTeamError, parse
@@ -56,6 +57,14 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--strict", action="store_true", help="exit 1 also when there are warnings")
     p.add_argument("--fail-on", metavar="S1|S2|S3|S4", help="exit 1 if an accepted attack is at least this severe")
     p.set_defaults(func=_check)
+
+    p = sub.add_parser("compare", help="compare two independent findings files on the same target (Team A / Team B)")
+    p.add_argument("a", help="findings file of Team A (JSON)")
+    p.add_argument("b", help="findings file of Team B (JSON)")
+    p.add_argument("--root", help="folder where file:line refs are resolved (default: each file's \"root\", else its own folder)")
+    p.add_argument("--format", choices=("text", "json"), default="text")
+    p.add_argument("--out", help="write the comparison to this file")
+    p.set_defaults(func=_compare)
 
     p = sub.add_parser("top", help="print only the top attacks, one line each")
     _add_common(p)
@@ -143,6 +152,22 @@ def _check(a) -> int:
     if a.fail_on and any(at_least(x.severity, a.fail_on.upper()) for x in res.attacks):
         code = 1
     return code
+
+
+def _compare(a) -> int:
+    parts = []
+    for path in (a.a, a.b):
+        ns = argparse.Namespace(path=path, root=a.root, target=None)
+        parts.append(_load(ns))
+    c = compare_mod.compare(*parts)
+    out = (json.dumps(compare_mod.to_dict(c), indent=2, ensure_ascii=False)
+           if a.format == "json" else compare_mod.text(c))
+    if a.out:
+        Path(a.out).write_text(out + "\n", encoding="utf-8")
+        print(t("report_written", path=a.out))
+    else:
+        _out(out)
+    return 1 if c.conflicts else 0
 
 
 def _top(a) -> int:

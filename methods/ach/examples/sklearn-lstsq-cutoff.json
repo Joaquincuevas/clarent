@@ -1,0 +1,75 @@
+{
+  "title": "scikit-learn LinearRegression leaves a large residual on a tall float32 matrix",
+  "question": "What explains the larger residual from LinearRegression on the reported dense float32 input?",
+  "notes": "The matrix uses the reproduction and diagnostic experiments in scikit-learn issue #33032 (https://github.com/scikit-learn/scikit-learn/issues/33032). The source project is BSD-3-Clause (https://github.com/scikit-learn/scikit-learn/blob/66200f1/COPYING). The card links the later resolution.",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "The estimator's shape-dependent singular-value cutoff drops a usable predictor direction in float32"
+    },
+    {
+      "id": "H2",
+      "text": "SciPy's single-precision least-squares backend computes a poor solution for the input even with its default cutoff"
+    },
+    {
+      "id": "H3",
+      "text": "Conversion to float32 erases the second predictor direction in the input matrix itself"
+    },
+    {
+      "id": "H4",
+      "text": "Intercept centering or sample-weight preprocessing changes the system fitted by the estimator"
+    },
+    {
+      "id": "H5",
+      "text": "A different cause explains the discrepancy",
+      "catch_all": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "text": "For the same 500,000-row float32 inputs, LinearRegression returns a residual norm of 59.06. Direct SciPy and NumPy solves return 24.40 and coefficients close to the float64 controls.",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ref": "https://github.com/scikit-learn/scikit-learn/issues/33032",
+      "ratings": {"H1": "C", "H2": "II", "H3": "II", "H4": "C", "H5": "N"}
+    },
+    {
+      "id": "E2",
+      "text": "The reproducer constructs LinearRegression with fit_intercept=False and passes only X and y to fit.",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ref": "https://github.com/scikit-learn/scikit-learn/issues/33032",
+      "ratings": {"H1": "N", "H2": "N", "H3": "N", "H4": "II", "H5": "N"}
+    },
+    {
+      "id": "E3",
+      "text": "The reporter's debugger shows a cutoff of about 0.0596 in the estimator call and about 1.19e-7 in the direct SciPy float32 call.",
+      "status": "observed",
+      "credibility": "high",
+      "relevance": "high",
+      "ref": "https://github.com/scikit-learn/scikit-learn/issues/33032",
+      "ratings": {"H1": "CC", "H2": "N", "H3": "N", "H4": "N", "H5": "N"}
+    },
+    {
+      "id": "E4",
+      "text": "The reporter bisects the regression to scikit-learn commit bef9d18, which adds a cutoff computed from the array shape and machine epsilon.",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ref": "https://github.com/scikit-learn/scikit-learn/issues/33032",
+      "ratings": {"H1": "C", "H2": "I", "H3": "I", "H4": "N", "H5": "N"}
+    },
+    {
+      "id": "E5",
+      "text": "The reporter changes only the estimator's cutoff to None, letting SciPy use its default. The reproducer then succeeds.",
+      "status": "observed",
+      "credibility": "medium",
+      "relevance": "high",
+      "ref": "https://github.com/scikit-learn/scikit-learn/issues/33032",
+      "ratings": {"H1": "CC", "H2": "II", "H3": "II", "H4": "II", "H5": "N"}
+    }
+  ]
+}

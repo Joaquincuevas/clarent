@@ -8,19 +8,52 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `clarent redteam compare a.json b.json` (Team A / Team B): pairs the findings of two independent runs on the same target and reports attacks found by one team only and assumption statuses that differ, flagging contradicted vs verified as a conflict (exit 1); refuses files that target different text or have rejected findings, by [omarelshamy25x](https://github.com/omarelshamy25x) (#34, closes #33).
+- Method `brier` (experimental: CLI engine and tests, not in the plugin yet): an append-only ledger of yes/no predictions, the Brier score against the in-sample base rate, a calibration table that skips bins under 5 cases, the Murphy decomposition, and no verdict below 20 resolved predictions, by [omarelshamy25x](https://github.com/omarelshamy25x) (#36, closes #32). #41–#43 and #55 track the rest.
+- Method `fermi` (experimental: CLI engine and tests, not in the plugin yet): a formula of factors given as 90% intervals, propagated as lognormals in log space, with the median, the 90% interval and each factor's share of the spread, by [omarelshamy25x](https://github.com/omarelshamy25x) (#35, closes #31). #38–#40 track the rest.
+- `ach` example from a real, closed bug: scikit-learn's LinearRegression on a tall float32 matrix (scikit-learn#33032, fixed in scikit-learn#33565), with a golden test on its leader, by [maoji-y](https://github.com/maoji-y) (#53, closes #13).
+- Contributor setup: devcontainer / Codespaces that runs the full test suite on startup, a "zero to first PR" and
+  architecture section in CONTRIBUTING, ROADMAP, a Code of Conduct, bug and feature issue forms, a welcome message for
+  first issues and PRs, an all-contributors table and release-note categories that credit contributors.
+
+## [0.3.0] - 2026-12-03
+
+A new method, a browser playground, and the first fixes from outside contributors.
+
+### Added
+
 - Method `kt` (Kepner-Tregoe IS / IS NOT over CI runs): Fisher exact test per value with Holm correction, refusal
   below `min_n`, distinctions on the IS side only, changes between the last pass and the first failure, and
-  `kt to-ach` to seed an ACH analysis; a real case on pytest's CI in `evals/` (#4).
+  `kt to-ach` to seed an ACH analysis; a real case on pytest's CI in `evals/`. Its Kepner-Tregoe source is read
+  and cited by page; very small p-values keep 3 significant digits in the JSON report instead of showing as 0 (#4).
+- Playground (<https://joaquincuevas.github.io/clarent/playground/>): ACH, TRIZ and red team run in the browser on
+  the repository's own engines (Pyodide), with the ten real ACH cases from the eval. A byte-for-byte bundle is
+  checked in CI, and a Playwright smoke test compares every result with the native engines.
+- Eval: 40 ACH and 16 red team cases curated with frozen pre-fix evidence; `run.py` reports curated cases that
+  have no generated inputs yet.
+
+### Changed
+
+- The documentation site contacts no third party: no Google Fonts, and the GitHub repository widget (which called
+  api.github.com from every page) is now a static footer link. The playground's Pyodide, from jsDelivr, is the one
+  exception (#24 tracks self-hosting it).
+- The READMEs open with a runnable quick start and its real output on the first screen.
 
 ### Fixed
 
 - CLI argument errors: `clarent list --format` accepts only `text` or `json` (exit 2 otherwise), an unknown method
   gets the closest suggestion and the list of installed methods, and every method named without a subcommand
   shows `<command>` and its choices, by [arin30](https://github.com/arin30) (#22, fixes #14).
+- `kt`: a dimension with exactly two values (both tested) counts once in Holm's family instead of twice, so the
+  correction is no longer more conservative than needed, by [haseemajaz](https://github.com/haseemajaz) (#27, fixes #23).
 
 ### Contributors
 
+Thank you to the outside contributors so far:
+
+- [mamoun123121314](https://github.com/mamoun123121314) — Spanish red team PR example (#15, released in 0.2.0).
 - [arin30](https://github.com/arin30) — CLI argument validation and error messages (#22).
+- [haseemajaz](https://github.com/haseemajaz) — `kt`: count a two-valued dimension once in Holm's correction (#27).
 
 ## [0.2.1] - 2026-11-29
 
@@ -113,7 +146,7 @@ First public release, published on PyPI as `clarent-methods` (the CLI is still `
 - Standard-library-only runtime: no dependencies, Python >= 3.11.
 - Release workflow publishing to PyPI through Trusted Publishing (OIDC).
 
-[Unreleased]: https://github.com/Joaquincuevas/clarent/compare/v0.2.1...HEAD
+[0.3.0]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.3.0
 [0.2.1]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.1.1

@@ -1,0 +1,15 @@
+{
+  "name": "clarent",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "postCreateCommand": "pip install --user -e '.[mcp]' && python tools/test_all.py && PYTHONPATH=src python -m clarent doctor",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python"],
+      "settings": { "python.analysis.extraPaths": ["src"] }
+    },
+    "codespaces": { "openFiles": ["CONTRIBUTING.md"] }
+  }
+}

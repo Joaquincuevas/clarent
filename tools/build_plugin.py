@@ -40,7 +40,7 @@ def build(out: Path) -> list[str]:
     (out / ".claude-plugin").mkdir(parents=True)
     included = []
     for m in registry.discover(ROOT / "methods"):
-        if not m.manifest.get("surfaces", {}).get("skill"):
+        if not m.manifest.get("surfaces", {}).get("skill") or m.manifest.get("status") == "experimental":
             continue
         sdir = out / "skills" / m.id
         (sdir / "scripts").mkdir(parents=True)

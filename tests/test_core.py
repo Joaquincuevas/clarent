@@ -106,6 +106,21 @@ class DoctorTests(TempMethods):
         mf.write_text(mf.read_text(encoding="utf-8").replace('id = "ach"', 'id = "other"', 1), encoding="utf-8")
         self.assertTrue(any("must equal folder name" in p for p in self.problems()))
 
+    def test_experimental_status_is_valid_and_marked(self):
+        mf = self.tmp / "ach" / "method.toml"
+        mf.write_text(mf.read_text(encoding="utf-8").replace('status = "reference"', 'status = "experimental"', 1),
+                      encoding="utf-8")
+        self.assertEqual(self.problems(), [])
+        old = registry.discover
+        m = self.method()
+        registry.discover = lambda *a: [m]
+        try:
+            code, out, _ = run("doctor")
+        finally:
+            registry.discover = old
+        self.assertEqual(code, 0)
+        self.assertIn("ach (experimental)", out)
+
     def test_doctor_command_exit_codes(self):
         self.assertEqual(run("doctor", "ach")[0], 0)      # staleness never fails by default
         self.assertEqual(run("doctor", "nope")[0], 2)

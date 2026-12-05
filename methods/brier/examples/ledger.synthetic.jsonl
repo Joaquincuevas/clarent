@@ -1,0 +1,24 @@
+{"kind": "prediction", "id": "ship-v2", "p": 0.7, "question": "Will the v2 migration ship by Friday?", "logged_at": "2026-11-11T09:00:00+00:00"}
+{"kind": "resolution", "id": "ship-v2", "outcome": "yes", "resolved_at": "2026-11-21T17:00:00+00:00"}
+{"kind": "prediction", "id": "flaky-test", "p": 0.6, "question": "Does the flaky test failure come from the retry?", "logged_at": "2026-11-12T09:00:00+00:00"}
+{"kind": "resolution", "id": "flaky-test", "outcome": "yes", "resolved_at": "2026-11-22T17:00:00+00:00"}
+{"kind": "prediction", "id": "incident", "p": 0.8, "question": "Will the incident review finish this week?", "logged_at": "2026-11-13T09:00:00+00:00"}
+{"kind": "resolution", "id": "incident", "outcome": "no", "resolved_at": "2026-11-23T17:00:00+00:00"}
+{"kind": "prediction", "id": "hire", "p": 0.5, "question": "Will the offer be accepted?", "logged_at": "2026-11-14T09:00:00+00:00"}
+{"kind": "resolution", "id": "hire", "outcome": "yes", "resolved_at": "2026-11-24T17:00:00+00:00"}
+{"kind": "prediction", "id": "migration", "p": 0.9, "question": "Will the schema migration need a rollback?", "logged_at": "2026-11-15T09:00:00+00:00"}
+{"kind": "resolution", "id": "migration", "outcome": "no", "resolved_at": "2026-11-25T17:00:00+00:00"}
+{"kind": "prediction", "id": "outage", "p": 0.3, "question": "Will there be a second outage this month?", "logged_at": "2026-11-16T09:00:00+00:00"}
+{"kind": "resolution", "id": "outage", "outcome": "no", "resolved_at": "2026-11-26T17:00:00+00:00"}
+{"kind": "prediction", "id": "release", "p": 0.7, "question": "Will the release slip past Tuesday?", "logged_at": "2026-11-17T09:00:00+00:00"}
+{"kind": "resolution", "id": "release", "outcome": "yes", "resolved_at": "2026-11-27T17:00:00+00:00"}
+{"kind": "prediction", "id": "dependency", "p": 0.6, "question": "Will the dependency bump break CI?", "logged_at": "2026-11-18T09:00:00+00:00"}
+{"kind": "resolution", "id": "dependency", "outcome": "no", "resolved_at": "2026-11-28T17:00:00+00:00"}
+{"kind": "prediction", "id": "refactor", "p": 0.5, "question": "Will the refactor land under 400 lines?", "logged_at": "2026-11-19T09:00:00+00:00"}
+{"kind": "resolution", "id": "refactor", "outcome": "yes", "resolved_at": "2026-11-29T17:00:00+00:00"}
+{"kind": "prediction", "id": "cache", "p": 0.8, "question": "Will the cache change cut p95 in half?", "logged_at": "2026-11-20T09:00:00+00:00"}
+{"kind": "resolution", "id": "cache", "outcome": "no", "resolved_at": "2026-11-30T17:00:00+00:00"}
+{"kind": "prediction", "id": "review", "p": 0.9, "question": "Will the review need a second round?", "logged_at": "2026-11-21T09:00:00+00:00"}
+{"kind": "resolution", "id": "review", "outcome": "yes", "resolved_at": "2026-11-31T17:00:00+00:00"}
+{"kind": "prediction", "id": "docs", "p": 0.4, "question": "Will the docs PR merge without changes?", "logged_at": "2026-11-22T09:00:00+00:00"}
+{"kind": "resolution", "id": "docs", "outcome": "no", "resolved_at": "2026-11-32T17:00:00+00:00"}

@@ -42,5 +42,12 @@ Scanned 2026-11-24. `Burton/Analysis-of-Competing-Hypotheses` (112 stars, PHP, l
 `examples/flaky-test.json` (**synthetic**, English) and `examples/flaky-test.es.json` (Spanish).
 `python -m clarent_ach score examples/flaky-test.json` → leaders H1 and H5 (tie), H2/H3/H4 refuted, T1 recommended first because it separates the two leaders.
 
+[`examples/sklearn-lstsq-cutoff.json`](examples/sklearn-lstsq-cutoff.json) uses the original report's float32
+reproducer and diagnostic experiments. From the repository root, run
+`clarent ach score methods/ach/examples/sklearn-lstsq-cutoff.json`. H1 leads because the alternative hypotheses
+conflict with the control solves or the cutoff-only intervention. The later fix exposed the cutoff as `tol` for
+dense fits and added a regression test. [Original issue](https://github.com/scikit-learn/scikit-learn/issues/33032) ·
+[Merged fix](https://github.com/scikit-learn/scikit-learn/pull/33565)
+
 ## Evaluation
 Measured on 10 real, closed bugs in [`evals/`](../../evals/RESULTS.md) (v0.2): a model wrote each matrix blind from the thread as it was before the cause was found. The real cause was among the hypotheses in 10/10 and, after the v0.2 engine changes, still alive in 10/10 (7/10 before); it led in only 5/10, and the proposed tests reached "only true hypotheses lead" in at most 5/10 (simulated, an upper bound). A maintainer who knew the code was faster in the cases where one replied. Not measured: a run with and without the skill, or real time to fix.

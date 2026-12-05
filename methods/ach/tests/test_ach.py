@@ -15,6 +15,7 @@ from clarent_ach.render import markdown
 
 EXAMPLE = Path(__file__).resolve().parent.parent / "examples" / "flaky-test.json"
 EXAMPLE_ES = EXAMPLE.with_name("flaky-test.es.json")
+SKLEARN_CUTOFF_EXAMPLE = EXAMPLE.with_name("sklearn-lstsq-cutoff.json")
 
 
 def setUpModule():
@@ -85,6 +86,10 @@ class ParseTests(unittest.TestCase):
 
 
 class ScoreTests(unittest.TestCase):
+    def test_sklearn_cutoff_example_leader(self):
+        analysis = parse(json.loads(SKLEARN_CUTOFF_EXAMPLE.read_text(encoding="utf-8")), strict=True)
+        self.assertEqual(engine.score(analysis).leaders, ("H1",))
+
     def test_inconsistency_is_weighted_and_only_penalizes_inconsistent(self):
         res = engine.score(parse(base()))
         by = {s.id: s for s in res.scores}

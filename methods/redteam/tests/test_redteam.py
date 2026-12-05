@@ -218,6 +218,44 @@ class ParseTests(Workdir):
         self.assertEqual(f.skipped, ())
         self.assertTrue(any("abuse" in w for w in f.warnings))
 
+    def test_skipped_classes_forms_and_error_message(self):
+        # Empty list form is valid with no warning.
+        d = self.data()
+        d["skipped_classes"] = []
+        f = parse(d, self.tmp)
+        self.assertEqual(f.skipped, ())
+        self.assertFalse(any("skipped_classes" in w for w in f.warnings))
+
+        # List of {class, reason} objects (canonical form).
+        d = self.data()
+        d["skipped_classes"] = [{"class": "abuse", "reason": "internal utility only"}]
+        f = parse(d, self.tmp)
+        self.assertEqual(len(f.skipped), 1)
+        self.assertEqual((f.skipped[0].class_id, f.skipped[0].reason), ("abuse", "internal utility only"))
+
+        # {class: reason} object form normalizes with a warning naming the expected format.
+        d = self.data()
+        d["skipped_classes"] = {
+            "abuse": "internal compiler assignability logic with no trust boundary",
+            "scale": "",
+        }
+        f = parse(d, self.tmp)
+        self.assertEqual(len(f.skipped), 1)
+        self.assertEqual(f.skipped[0].class_id, "abuse")
+        self.assertIn("internal compiler assignability logic", f.skipped[0].reason)
+        self.assertTrue(any("{class, reason}" in w for w in f.warnings))
+        self.assertTrue(any("scale" in w for w in f.warnings))
+
+        # Invalid type (neither list nor dict) rejects without calling it a non-empty list.
+        for bad in ("abuse", 123, None):
+            with self.subTest(bad=bad):
+                d = self.data()
+                d["skipped_classes"] = bad
+                with self.assertRaises(RedTeamError) as ctx:
+                    parse(d, self.tmp)
+                self.assertIn("'skipped_classes' must be a list", str(ctx.exception))
+                self.assertNotIn("non-empty", str(ctx.exception))
+
     def test_status_defaults_to_unverified(self):
         d = self.data()
         d["assumptions"][0].pop("status")

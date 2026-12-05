@@ -1,0 +1,27 @@
+{
+  "id": "log-storage",
+  "question": "How much storage does one year of request logs take?",
+  "formula": "requests_per_day * kb_per_request * retention_days",
+  "unit": "TB",
+  "scale": 1000000000,
+  "factors": {
+    "requests_per_day": {
+      "low": 1000000,
+      "high": 10000000,
+      "unit": "requests/day",
+      "reason": "SYNTHETIC: order of magnitude of a mid-size service, chosen for this example"
+    },
+    "kb_per_request": {
+      "low": 2,
+      "high": 20,
+      "unit": "KB/request",
+      "reason": "SYNTHETIC: a JSON log line with headers is a few KB, a request with a payload is tens"
+    },
+    "retention_days": {
+      "low": 30,
+      "high": 365,
+      "unit": "days",
+      "reason": "SYNTHETIC: one month when logs are trimmed, one year when a compliance window applies"
+    }
+  }
+}

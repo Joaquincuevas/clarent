@@ -231,8 +231,14 @@ def parse(data: dict, base_dir: Path, *, root: Path | None = None, targets: list
 
     skipped: list[Skipped] = []
     raw_s = data.get("skipped_classes", [])
-    if not isinstance(raw_s, list):
-        raise RedTeamError(t("need_list", key="skipped_classes"))
+    if isinstance(raw_s, dict):
+        warnings.append(t("w_skipped_object"))
+        raw_s = [
+            {"class": cls, "reason": "" if reason is None else reason}
+            for cls, reason in raw_s.items()
+        ]
+    elif not isinstance(raw_s, list):
+        raise RedTeamError(t("need_list_only", key="skipped_classes"))
     for i, s in enumerate(raw_s):
         where = f"skipped_classes[{i}]"
         if not isinstance(s, dict):
@@ -240,7 +246,8 @@ def parse(data: dict, base_dir: Path, *, root: Path | None = None, targets: list
         cls = str(_need(s, "class", where))
         if cls not in CLASSES:
             raise RedTeamError(t("bad_class", where=where, allowed=CLASSES, v=cls))
-        reason = str(s.get("reason", "")).strip()
+        raw_reason = s.get("reason", "")
+        reason = "" if raw_reason is None else str(raw_reason).strip()
         if not reason:
             warnings.append(t("w_skip_no_reason", name=cls))
             continue

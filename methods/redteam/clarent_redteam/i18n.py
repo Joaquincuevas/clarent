@@ -18,6 +18,7 @@ M: dict[str, dict[str, str]] = {
         "target_big": "target file {path} is larger than {mb} MB",
         "target_unreadable": "cannot read target file {path}: {e}",
         "need_list": "'{key}' must be a non-empty list",
+        "need_list_only": "'{key}' must be a list",
         "missing_field": "{where}: missing required field '{key}'",
         "dup_id": "{where}: duplicate id {id!r}",
         "bad_class": "{where}: 'class' must be one of {allowed} (got {v!r})",
@@ -33,6 +34,7 @@ M: dict[str, dict[str, str]] = {
         "init_no_quote": "target {path} has no line of at least {n} characters to use as a placeholder quote",
         # --- parse warnings
         "w_skip_no_reason": "class {name!r} is listed in skipped_classes without a reason: it counts as not covered",
+        "w_skipped_object": "skipped_classes was given as an object; normalized to the expected list of {class, reason} objects",
         "w_auto_id": "{where}: no id, numbered {id}; give each attack an id so it can be referred to",
         # --- rejection reasons (engine)
         "r_quote_missing": "no 'quote': a finding must be anchored to a literal passage of the target",
@@ -108,6 +110,7 @@ M: dict[str, dict[str, str]] = {
         "target_big": "el archivo objetivo {path} pesa más de {mb} MB",
         "target_unreadable": "no se puede leer el archivo objetivo {path}: {e}",
         "need_list": "'{key}' debe ser una lista no vacía",
+        "need_list_only": "'{key}' debe ser una lista",
         "missing_field": "{where}: falta el campo obligatorio '{key}'",
         "dup_id": "{where}: id duplicado {id!r}",
         "bad_class": "{where}: 'class' debe ser uno de {allowed} (recibido: {v!r})",
@@ -122,6 +125,7 @@ M: dict[str, dict[str, str]] = {
         "template_created": "plantilla creada: {path} (edítala y luego ejecuta: validate / check)",
         "init_no_quote": "el objetivo {path} no tiene una línea de al menos {n} caracteres para usar como cita de ejemplo",
         "w_skip_no_reason": "la clase {name!r} está en skipped_classes sin motivo: cuenta como no cubierta",
+        "w_skipped_object": "skipped_classes se indicó como objeto; se normalizó a la lista esperada de objetos {class, reason}",
         "w_auto_id": "{where}: sin id, se numeró {id}; da un id a cada ataque para poder referirse a él",
         "r_quote_missing": "falta 'quote': un hallazgo debe anclarse a un pasaje literal del objetivo",
         "r_quote_short": "la cita tiene {n} caracteres; se exigen al menos {min} para anclar un hallazgo",

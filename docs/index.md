@@ -15,6 +15,8 @@ has no evidence. No model runs inside the engines.
 | [`kt`](methods/kt.md) | Kepner-Tregoe | Specifies an intermittent CI failure as IS / IS NOT and hands the distinctions to `ach`. |
 | [`triz-matrix`](methods/triz-matrix.md) | Altshuller | Inventive principles for "improve X without worsening Y". |
 
+*Experimental* (CLI engine and tests only, no skill or docs page yet): `fermi`, interval estimates with the factor that dominates the spread.
+
 **Does it help?** Measured on real bugs and PRs, with the failures included: see [Evaluation](eval.md). In short:
 `ach` kept the real cause alive in 10 of 10 bugs but led with it in only 5; `redteam` named the assumption that
 later failed in 3 of 5 PRs; `rcf`'s similarity added nothing over the whole history.

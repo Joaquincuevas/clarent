@@ -142,8 +142,8 @@ def score(path: Path) -> dict:
             "compared": len(inside) >= MIN_BIN,
         })
     uncertainty = base_rate * (1 - base_rate)
-    # reliability - resolution + uncertainty is exact only when every bin is all-yes or all-no; the rest is the
-    # within-bin spread of outcomes, reported so the three terms can be checked against the score.
+    # reliability - resolution + uncertainty is exact when every forecast in a bin is the same (outcomes may mix);
+    # the rest comes from the spread of the forecasts within a bin, reported so the three terms can be checked.
     residual = brier - (reliability - resolution + uncertainty)
     return {
         "resolved": n,
@@ -188,7 +188,7 @@ def render(result: dict) -> str:
     lines += ["",
               f"Murphy decomposition: reliability {murphy['reliability']:.3f}, resolution "
               f"{murphy['resolution']:.3f}, uncertainty {murphy['uncertainty']:.3f}, residual "
-              f"{murphy['residual']:.3f} (within-bin spread of outcomes). "
+              f"{murphy['residual']:.3f} (spread of the forecasts within a bin). "
               "The base-rate predictor uses the in-sample rate, so it is a benchmark on this ledger, not a forecast.",
               f"{result['resolved']} resolved is enough to compare bins against their stated probability."]
     if small:

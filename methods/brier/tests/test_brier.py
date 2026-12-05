@@ -169,7 +169,7 @@ class CliTest(unittest.TestCase):
 
     def test_the_murphy_terms_add_up_to_the_brier_score(self):
         ledger = Path(self.path)
-        # Pure bins (every outcome in a bin the same), so the three-term identity is exact.
+        # One forecast value per bin, so the three-term identity is exact.
         for i in range(10):
             engine.log(ledger, f"lo{i}", 0.1, "q", "t")
             engine.resolve(ledger, f"lo{i}", "no", "t")
@@ -193,6 +193,20 @@ class CliTest(unittest.TestCase):
                                result["brier"] - (m["reliability"] - m["resolution"] + m["uncertainty"]), places=12)
         self.assertNotEqual(round(m["residual"], 6), 0.0)
         self.assertIn("residual", engine.render(result))
+
+    def _residual_of(self, name, pairs):
+        ledger = Path(self.path).with_name(name)
+        for i, (p, yes) in enumerate(pairs):
+            engine.log(ledger, f"m{i}", p, "q", "t")
+            engine.resolve(ledger, f"m{i}", "yes" if yes else "no", "t")
+        return engine.score(ledger)["murphy"]["residual"]
+
+    def test_residual_comes_from_the_spread_of_forecasts_not_of_outcomes(self):
+        # Equal forecasts per bin, mixed outcomes: the identity is exact.
+        self.assertAlmostEqual(self._residual_of("equal.jsonl", [(0.7, 1), (0.7, 0), (0.7, 1), (0.3, 0), (0.3, 1)] * 5),
+                               0.0, places=12)
+        # Different forecasts within a bin, all-yes or all-no outcomes per bin: a residual is left.
+        self.assertGreater(self._residual_of("spread.jsonl", [(0.61, 1), (0.79, 1), (0.21, 0), (0.39, 0)] * 5), 0.001)
 
     def test_log_resolve_and_score_through_the_cli(self):
         out = io.StringIO()

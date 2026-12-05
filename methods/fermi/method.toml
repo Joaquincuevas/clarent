@@ -2,7 +2,7 @@ id = "fermi"
 name = "Fermi estimation"
 version = "0.1.0"
 family = "decision"
-status = "beta"               # spec | beta | stable | reference
+status = "experimental"       # spec | experimental | beta | stable | reference
 summary = "Answer a capacity, cost or data-size question with a 90% interval instead of one number: propagate a formula of bounded factors in log space, refuse a factor without a reason, and name the factor that dominates the spread."
 
 [python]

@@ -29,7 +29,8 @@ Even a small release gives new contributors something to point at.
 
 1. Update `CHANGELOG.md`: move "Unreleased" under the new version and **name every contributor** of the release
    (`@user`).
-2. Bump the version in `pyproject.toml` and `src/clarent/__init__.py`, tag `vX.Y.Z`, push the tag, then **publish a GitHub
+2. Bump the version in `pyproject.toml` and `src/clarent/__init__.py`, and set `version` and `date-released` in
+   `CITATION.cff` to the new version and the date of its CHANGELOG heading (CI runs `tools/check_citation.py`). Tag `vX.Y.Z`, push the tag, then **publish a GitHub
    Release** for it: publishing the release triggers `.github/workflows/release.yml`, which uploads `clarent-methods` to PyPI.
 3. Check the GitHub release: the notes are generated from merged PRs (`.github/release.yml`) and GitHub adds a
    "New Contributors" section on its own. Add a one-line thank-you at the top.

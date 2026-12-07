@@ -1,0 +1,29 @@
+# This CITATION.cff file was generated with cffinit.
+# Visit https://citation-file-format.github.io/cffinit/ to learn more.
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite it using the
+  metadata from this file.
+title: Clarent
+authors:
+  - given-names: Joaquín
+    family-names: Cuevas Muñoz
+    email: jjcuevas@miuandes.cl
+version: 0.3.0
+date-released: "2026-12-03"
+license: Apache-2.0
+license-url: "https://spdx.org/licenses/Apache-2.0.html"
+repository: "https://github.com/Joaquincuevas/clarent"
+repository-code: "https://github.com/Joaquincuevas/clarent"
+url: "https://joaquincuevas.github.io/clarent/"
+abstract: >-
+  Classic decision, optimization and engineering methodologies
+  (Heuer, Kepner-Tregoe, Altshuller, ...) as executable developer
+  tools that compute, not prompts that sound smart.
+keywords:
+  - methodology
+  - debugging
+  - claude-code
+  - agents
+  - root-cause-analysis
+type: software

@@ -9,7 +9,7 @@
 [![good first issues](https://img.shields.io/github/issues/Joaquincuevas/clarent/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/clarent/labels/good%20first%20issue)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-6-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-7-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 ![clarent ach puntuando el ejemplo flaky-test y luego listando las siguientes pruebas a ejecutar](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/demo/ach.gif)
@@ -301,6 +301,7 @@ El ranking es juicio del autor, no una medición; las puntuaciones, los criterio
 - [haseemajaz](https://github.com/haseemajaz): en `kt`, una dimensión de dos valores cuenta una sola vez en la corrección de Holm ([#27](https://github.com/Joaquincuevas/clarent/pull/27)).
 - [maoji-y](https://github.com/maoji-y): un ejemplo real de `ach` a partir de una regresión cerrada de scikit-learn en float32 ([#53](https://github.com/Joaquincuevas/clarent/pull/53)).
 - [omarelshamy25x](https://github.com/omarelshamy25x): `fermi`, estimaciones con intervalo y el factor que domina la dispersión ([#35](https://github.com/Joaquincuevas/clarent/pull/35)); `brier`, calibración de predicciones sí/no con un registro de resoluciones ([#36](https://github.com/Joaquincuevas/clarent/pull/36)); `redteam compare`, equipo A / equipo B ([#34](https://github.com/Joaquincuevas/clarent/pull/34)).
+- [mir-ashiq](https://github.com/mir-ashiq): `CITATION.cff`, para que Clarent se pueda citar ([#56](https://github.com/Joaquincuevas/clarent/pull/56)).
 
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
 <!-- prettier-ignore-start -->
@@ -314,6 +315,7 @@ El ranking es juicio del autor, no una medición; las puntuaciones, los criterio
       <td align="center" valign="top" width="14.28%"><a href="https://haseemajaz.com"><img src="https://avatars.githubusercontent.com/u/41672065?v=4&size=80" width="80px" height="80px" alt="Haseem Ajaz"/><br /><sub><b>Haseem Ajaz</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=haseemajaz" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/clarent/issues?q=author%3Ahaseemajaz" title="Bug reports">🐛</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/maoji-y"><img src="https://avatars.githubusercontent.com/u/255648417?v=4&size=80" width="80px" height="80px" alt="maoji-y"/><br /><sub><b>maoji-y</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=maoji-y" title="Documentation">📖</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/omarelshamy25x"><img src="https://avatars.githubusercontent.com/u/154748714?v=4&size=80" width="80px" height="80px" alt="Omar Elshamy"/><br /><sub><b>Omar Elshamy</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=omarelshamy25x" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/mir-ashiq"><img src="https://avatars.githubusercontent.com/u/128612922?v=4&size=80" width="80px" height="80px" alt="Ashiq Hussain Mir"/><br /><sub><b>Ashiq Hussain Mir</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=mir-ashiq" title="Documentation">📖</a></td>
     </tr>
   </tbody>
 </table>

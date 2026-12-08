@@ -17,6 +17,11 @@ All notable changes to this project are documented here. The format follows
   architecture section in CONTRIBUTING, ROADMAP, a Code of Conduct, bug and feature issue forms, a welcome message for
   first issues and PRs, an all-contributors table and release-note categories that credit contributors.
 
+### Changed
+
+- `brier`: "better/worse than the base rate" only when a seeded bootstrap interval of the score difference excludes zero; otherwise "no detectable difference", by [KiranSinha872](https://github.com/KiranSinha872) (#57, closes #55).
+
+
 ## [0.3.0] - 2026-12-03
 
 A new method, a browser playground, and the first fixes from outside contributors.

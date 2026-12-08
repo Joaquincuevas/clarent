@@ -3,6 +3,7 @@
     clarent list [--format json]
     clarent doctor [method ...] [--fail-on-stale] [--format json]
     clarent [--lang en|es] <method> <args...>     e.g.  clarent ach score analysis.json
+    clarent completion {bash,zsh}
 """
 from __future__ import annotations
 
@@ -10,11 +11,14 @@ import argparse
 import difflib
 import json
 import os
+import shlex
 import sys
 
 from . import __version__, registry
 
-USAGE = """usage: clarent [--lang en|es] {list,doctor,<method>} ...
+_BUILTIN_COMMANDS = ("list", "doctor", "init", "hook", "mcp", "completion")
+
+USAGE = """usage: clarent [--lang en|es] {list,doctor,init,hook,mcp,completion,<method>} ...
 
 commands:
   list [--format json]     show the available methods
@@ -23,8 +27,55 @@ commands:
   init [--yes] [--dry-run] set up hooks, the MCP server and the GitHub Action for this project
   hook <name>              optional Claude Code hooks (see docs/integrations/hooks.md)
   mcp                      start the MCP server (needs: pip install 'clarent-methods[mcp]')
+  completion {bash,zsh}     print a shell completion script
   <method> ...             run a method's own CLI (try: clarent list)
 """
+
+_COMPLETION_CHOICES = """\
+# Populate the caller's local candidates from the words before the cursor.
+_clarent_choices() {
+    while [[ ${1-} == --lang ]]; do
+        if (( $# == 1 )); then
+            candidates=(en es)
+            return
+        fi
+        shift 2
+    done
+    case "$#:${1-}" in
+        0:) candidates=(--help --version --lang @COMMANDS@) ;;
+        1:completion) candidates=(bash zsh) ;;
+    esac
+}
+"""
+
+_SHELL_COMPLETIONS = {
+    "bash": """\
+_clarent_complete() {
+    local -a candidates=()
+    local current=${COMP_WORDS[COMP_CWORD]} candidate
+    _clarent_choices "${COMP_WORDS[@]:1:COMP_CWORD-1}"
+    COMPREPLY=()
+    for candidate in "${candidates[@]}"; do
+        if [[ $candidate == "$current"* ]]; then
+            COMPREPLY+=("$candidate")
+        fi
+    done
+}
+complete -o default -F _clarent_complete clarent
+""",
+    "zsh": """\
+_clarent_complete() {
+    local -a candidates=()
+    _clarent_choices "${(@)words[2,CURRENT-1]}"
+    if (( ${#candidates[@]} )); then
+        compadd -a candidates
+    else
+        _files
+    fi
+}
+compdef _clarent_complete clarent
+""",
+}
 
 
 def _pop_lang(argv: list[str]) -> list[str]:
@@ -92,6 +143,16 @@ def _doctor(args: list[str]) -> int:
     return 0 if all(r["ok"] for r in report) else 1
 
 
+def _completion(args: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="clarent completion", description="Print a shell completion script.")
+    parser.add_argument("shell", choices=_SHELL_COMPLETIONS)
+    shell = parser.parse_args(args).shell
+    method_ids = [method.id for method in registry.discover()]
+    commands = " ".join(shlex.quote(command) for command in (*_BUILTIN_COMMANDS, *method_ids))
+    print(_COMPLETION_CHOICES.replace("@COMMANDS@", commands) + _SHELL_COMPLETIONS[shell], end="")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = _pop_lang(list(sys.argv[1:] if argv is None else argv))
     if not argv or argv[0] in ("-h", "--help"):
@@ -105,6 +166,8 @@ def main(argv: list[str] | None = None) -> int:
         return _list(rest)
     if cmd == "doctor":
         return _doctor(rest)
+    if cmd == "completion":
+        return _completion(rest)
     if cmd == "init":
         from . import init
         return init.main(rest)
@@ -119,7 +182,7 @@ def main(argv: list[str] | None = None) -> int:
         if m.id == cmd:
             return registry.get_main(m)(rest)
     method_ids = sorted(m.id for m in methods)
-    matches = difflib.get_close_matches(cmd, ["list", "doctor", "init", "hook", "mcp", *method_ids], n=1)
+    matches = difflib.get_close_matches(cmd, [*_BUILTIN_COMMANDS, *method_ids], n=1)
     suggestion = f"; did you mean {matches[0]!r}?" if matches else ""
     installed = ", ".join(method_ids) if method_ids else "(none)"
     print(f"error: unknown command or method {cmd!r}{suggestion}\n"

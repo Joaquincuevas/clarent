@@ -89,6 +89,25 @@ pip install clarent-methods                                        # el CLI `cla
 /plugin install clarent-methods@clarent                            # ...e instala las skills
 ```
 
+### Autocompletado de la shell<!-- id: shell-completion -->
+
+En Bash, activa el autocompletado de los comandos de Clarent y los nombres de los métodos instalados.
+
+```bash
+source <(clarent completion bash)
+```
+
+En Zsh, actívalo después de `compinit`.
+
+```zsh
+autoload -Uz compinit && compinit
+source <(clarent completion zsh)
+```
+
+Para activarlo en las nuevas sesiones, añade el comando de Bash a `.bashrc` o la configuración de Zsh a `.zshrc`.
+El script toma una instantánea del registro de métodos. Vuelve a ejecutar esa línea en las sesiones
+abiertas después de añadir o quitar métodos.
+
 ### Errores en los argumentos del CLI<!-- id: cli-errors -->
 
 `clarent list --format` acepta `text` o `json`; los formatos no admitidos y los argumentos desconocidos terminan con estado 2. Un método desconocido sugiere el más parecido, si lo hay, y lista los métodos instalados. Un método invocado sin subcomando muestra `<command>` y sus opciones. Los errores de uso y validación de argparse siguen en inglés, incluso con `--lang es`; esa opción traduce los mensajes de los métodos, no los errores estructurales de argparse.

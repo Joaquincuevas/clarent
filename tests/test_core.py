@@ -60,6 +60,32 @@ class DiscoveryTests(unittest.TestCase):
         self.assertTrue(any(m["id"] == "ach" for m in json.loads(out)))
 
 
+class CompletionTests(unittest.TestCase):
+    def test_completion_uses_methods_from_the_registry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            method = Path(tmp) / "custom-method"
+            method.mkdir()
+            (method / "method.toml").write_text('id = "custom-method"\n', encoding="utf-8")
+            with mock.patch.object(registry, "methods_dir", return_value=Path(tmp)):
+                for shell, registration in (
+                    ("bash", "complete -o default -F _clarent_complete clarent"),
+                    ("zsh", "compdef _clarent_complete clarent"),
+                ):
+                    with self.subTest(shell=shell):
+                        code, script, err = run("completion", shell)
+                        self.assertEqual((code, err), (0, ""))
+                        self.assertIn(registration, script)
+                        self.assertIn("custom-method", script)
+                        self.assertNotIn(" ach ", script)
+
+    def test_unsupported_completion_shell_is_rejected(self):
+        with redirect_stderr(io.StringIO()) as err:
+            with self.assertRaises(SystemExit) as caught:
+                cli.main(["completion", "fish"])
+        self.assertEqual(caught.exception.code, 2)
+        self.assertIn("{bash,zsh}", err.getvalue())
+
+
 class DoctorTests(TempMethods):
     def test_reference_method_is_healthy(self):
         self.assertEqual(self.problems(), [])

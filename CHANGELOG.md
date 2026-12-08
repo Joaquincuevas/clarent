@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - `clarent doctor --format json` for CI and editors, with the same exit codes, by [maoji-y](https://github.com/maoji-y) (#58, closes #48).
+- `clarent completion bash` and `clarent completion zsh` generate shell completion for commands and installed methods (#49).
 - `CITATION.cff` (CFF 1.2.0) so Clarent can be cited, by [mir-ashiq](https://github.com/mir-ashiq) (#56, closes #50).
 - `clarent redteam compare a.json b.json` (Team A / Team B): pairs the findings of two independent runs on the same target and reports attacks found by one team only and assumption statuses that differ, flagging contradicted vs verified as a conflict (exit 1); refuses files that target different text or have rejected findings, by [omarelshamy25x](https://github.com/omarelshamy25x) (#34, closes #33).
 - Method `brier` (experimental: CLI engine and tests, not in the plugin yet): an append-only ledger of yes/no predictions, the Brier score against the in-sample base rate, a calibration table that skips bins under 5 cases, the Murphy decomposition, and no verdict below 20 resolved predictions, by [omarelshamy25x](https://github.com/omarelshamy25x) (#36, closes #32). #41–#43 and #55 track the rest.

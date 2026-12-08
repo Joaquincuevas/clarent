@@ -6,8 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
+Two experimental methods, Team A / Team B for the red team, CLI conveniences and a citation file: every one of them
+from an outside contributor.
+
 ### Added
 
+- An `experimental` method status: `clarent list` and `doctor` show it, but the method stays out of the Claude Code
+  plugin and the README method counts until it has a skill, Spanish output, MCP and docs (CONTRIBUTING.md).
+- CI check that `CITATION.cff` matches the release version and date (`tools/check_citation.py`).
 - `clarent doctor --format json` for CI and editors, with the same exit codes, by [maoji-y](https://github.com/maoji-y) (#58, closes #48).
 - `clarent completion bash` and `clarent completion zsh` generate shell completion for commands and installed methods, by [maoji-y](https://github.com/maoji-y) (#59, closes #49).
 - `CITATION.cff` (CFF 1.2.0) so Clarent can be cited, by [mir-ashiq](https://github.com/mir-ashiq) (#56, closes #50).
@@ -22,6 +30,16 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 
 - `brier`: "better/worse than the base rate" only when a seeded bootstrap interval of the score difference excludes zero; otherwise "no detectable difference", by [KiranSinha872](https://github.com/KiranSinha872) (#57, closes #55).
+
+### Contributors
+
+Thank you to everyone outside the project who contributed to this release:
+
+- [omarelshamy25x](https://github.com/omarelshamy25x) — `redteam compare` (#34), `fermi` (#35) and `brier` (#36).
+- [maoji-y](https://github.com/maoji-y) — a real `ach` example from scikit-learn (#53), `doctor --format json` (#58)
+  and shell completion (#59).
+- [mir-ashiq](https://github.com/mir-ashiq) — `CITATION.cff` (#56).
+- [KiranSinha872](https://github.com/KiranSinha872) — `brier`'s bootstrap verdict against the base rate (#57).
 
 ## [0.3.0] - 2026-12-03
 
@@ -153,6 +171,7 @@ First public release, published on PyPI as `clarent-methods` (the CLI is still `
 - Standard-library-only runtime: no dependencies, Python >= 3.11.
 - Release workflow publishing to PyPI through Trusted Publishing (OIDC).
 
+[0.4.0]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.3.0
 [0.2.1]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.2.0

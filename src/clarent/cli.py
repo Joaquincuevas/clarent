@@ -1,7 +1,7 @@
 """`clarent` command: list methods, check their health, and delegate to a method's own CLI.
 
     clarent list [--format json]
-    clarent doctor [method ...]
+    clarent doctor [method ...] [--fail-on-stale] [--format json]
     clarent [--lang en|es] <method> <args...>     e.g.  clarent ach score analysis.json
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ USAGE = """usage: clarent [--lang en|es] {list,doctor,<method>} ...
 
 commands:
   list [--format json]     show the available methods
-  doctor [method ...] [--fail-on-stale]
+  doctor [method ...] [--fail-on-stale] [--format json]
                            validate manifests, cards, skills and sources
   init [--yes] [--dry-run] set up hooks, the MCP server and the GitHub Action for this project
   hook <name>              optional Claude Code hooks (see docs/integrations/hooks.md)
@@ -58,26 +58,38 @@ def _list(args: list[str]) -> int:
 
 
 def _doctor(args: list[str]) -> int:
-    fail_on_stale = "--fail-on-stale" in args
-    args = [a for a in args if a != "--fail-on-stale"]
+    parser = argparse.ArgumentParser(prog="clarent doctor",
+                                     description="Validate manifests, cards, skills and sources.")
+    parser.add_argument("methods", nargs="*", metavar="method", help="methods to check (default: all)")
+    parser.add_argument("--fail-on-stale", action="store_true",
+                        help=f"also fail on novelty claims older than {registry.NOVELTY_MAX_AGE_DAYS} days")
+    parser.add_argument("--format", choices=("text", "json"), default="text",
+                        help="json prints [{method, ok, problems: [{level, message}]}], level is error or warning")
+    options = parser.parse_intermixed_args(args)   # options may come before, between or after method ids
     methods = registry.discover()
-    if args:
-        methods = [m for m in methods if m.id in args]
-        unknown = set(args) - {m.id for m in methods}
+    if options.methods:
+        methods = [m for m in methods if m.id in options.methods]
+        unknown = set(options.methods) - {m.id for m in methods}
         if unknown:
             print(f"error: unknown method(s): {', '.join(sorted(unknown))}", file=sys.stderr)
             return 2
-    bad = 0
+    report = []
     for m in methods:
         problems, stale = registry.doctor(m), registry.stale_claims(m)
-        tag = " (experimental)" if m.manifest.get("status") == "experimental" else ""
-        print(f"{'FAIL' if problems or (stale and fail_on_stale) else 'ok  '} {m.id}{tag}")
-        for p in problems:
-            print(f"     - {p}")
-        for w in stale:
-            print(f"     ! {w}")
-        bad += bool(problems) or (bool(stale) and fail_on_stale)
-    return 1 if bad else 0
+        ok = not problems and not (stale and options.fail_on_stale)
+        report.append({"method": m.id, "ok": ok,
+                       "problems": [{"level": "error", "message": p} for p in problems]
+                       + [{"level": "warning", "message": w} for w in stale]})
+        if options.format == "text":
+            tag = " (experimental)" if m.manifest.get("status") == "experimental" else ""
+            print(f"{'ok  ' if ok else 'FAIL'} {m.id}{tag}")
+            for p in problems:
+                print(f"     - {p}")
+            for w in stale:
+                print(f"     ! {w}")
+    if options.format == "json":
+        print(json.dumps(report, indent=2))
+    return 0 if all(r["ok"] for r in report) else 1
 
 
 def main(argv: list[str] | None = None) -> int:

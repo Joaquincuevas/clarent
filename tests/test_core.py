@@ -5,6 +5,7 @@ Run from the repo root:  python -m unittest discover -s tests
 import datetime as dt
 import io
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -151,6 +152,65 @@ class DoctorTests(TempMethods):
     def test_doctor_command_exit_codes(self):
         self.assertEqual(run("doctor", "ach")[0], 0)      # staleness never fails by default
         self.assertEqual(run("doctor", "nope")[0], 2)
+
+
+class DoctorJsonTests(TempMethods):
+    """`clarent doctor --format json` prints [{method, ok, problems: [{level, message}]}] with the text exit codes."""
+
+    def doctor(self, *args):
+        """Run `clarent doctor` on this test's copy of ach only."""
+        m = self.method()
+        with mock.patch.object(registry, "discover", return_value=[m]):
+            return run("doctor", *args)
+
+    def test_json_reports_every_shipped_method(self):
+        code, out, _ = run("doctor", "--format", "json")
+        report = json.loads(out)
+        self.assertEqual([r["method"] for r in report], [m.id for m in registry.discover()])
+        for r in report:
+            with self.subTest(method=r["method"]):
+                self.assertEqual(set(r), {"method", "ok", "problems"})
+                for p in r["problems"]:
+                    self.assertEqual(set(p), {"level", "message"})
+                    self.assertIn(p["level"], ("error", "warning"))
+                    self.assertIsInstance(p["message"], str)
+                self.assertIs(r["ok"], all(p["level"] == "warning" for p in r["problems"]))
+        self.assertEqual(code, 0 if all(r["ok"] for r in report) else 1)
+        self.assertEqual(code, run("doctor")[0])
+
+    def test_problem_is_an_error_and_fails_the_method(self):
+        card = self.tmp / "ach" / "CARD.md"
+        card.write_text(card.read_text(encoding="utf-8").replace("## Limitations", "## Notes"), encoding="utf-8")
+        code, out, _ = self.doctor("--format", "json")
+        self.assertEqual(code, 1)
+        self.assertEqual(code, self.doctor()[0])
+        [entry] = json.loads(out)
+        self.assertEqual((entry["method"], entry["ok"]), ("ach", False))
+        self.assertIn({"level": "error", "message": "CARD.md: missing section '## Limitations'"}, entry["problems"])
+
+    def test_stale_claim_is_a_warning_unless_fail_on_stale(self):
+        mf = self.tmp / "ach" / "method.toml"
+        mf.write_text(re.sub(r'^checked_on = ".*"$', 'checked_on = "2000-01-01"', mf.read_text(encoding="utf-8"),
+                             count=1, flags=re.M), encoding="utf-8")
+        code, out, _ = self.doctor("--format", "json")
+        [entry] = json.loads(out)
+        self.assertEqual((code, entry["ok"]), (0, True))
+        self.assertEqual([p["level"] for p in entry["problems"]], ["warning"])
+        self.assertIn("days old", entry["problems"][0]["message"])
+        code, out, _ = self.doctor("ach", "--fail-on-stale", "--format=json")   # options may follow method ids
+        self.assertEqual((code, json.loads(out)[0]["ok"]), (1, False))
+        self.assertEqual(code, self.doctor("ach", "--fail-on-stale")[0])
+
+    def test_unknown_method_and_unsupported_format_exit_2(self):
+        code, out, err = run("doctor", "--format", "json", "nope")
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("unknown method(s): nope", err)
+        for args in (("--format", "xml"), ("--format",)):
+            with self.subTest(args=args), redirect_stderr(io.StringIO()) as err:
+                with self.assertRaises(SystemExit) as caught:
+                    cli.main(["doctor", *args])
+                self.assertEqual(caught.exception.code, 2)
+                self.assertIn("clarent doctor", err.getvalue())
 
 
 class DelegationTests(unittest.TestCase):

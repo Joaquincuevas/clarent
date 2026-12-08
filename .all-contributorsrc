@@ -62,7 +62,8 @@
       "avatar_url": "https://avatars.githubusercontent.com/u/255648417?v=4",
       "profile": "https://github.com/maoji-y",
       "contributions": [
-        "doc"
+        "doc",
+        "code"
       ]
     },
     {
@@ -81,6 +82,15 @@
       "profile": "https://github.com/mir-ashiq",
       "contributions": [
         "doc"
+      ]
+    },
+    {
+      "login": "KiranSinha872",
+      "name": "KiranSinha",
+      "avatar_url": "https://avatars.githubusercontent.com/u/231606215?v=4",
+      "profile": "https://github.com/KiranSinha872",
+      "contributions": [
+        "code"
       ]
     }
   ]

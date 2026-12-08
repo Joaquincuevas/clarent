@@ -13,11 +13,15 @@ from __future__ import annotations
 
 import json
 import math
+import random
 from pathlib import Path
 
 MIN_RESOLVED = 20  # refuse a calibration claim below this many resolved predictions
 MIN_BIN = 5        # do not compare a bin with fewer cases than this, whatever the total
 BINS = ((0.0, 0.2), (0.2, 0.4), (0.4, 0.6), (0.6, 0.8), (0.8, 1.0))
+BOOTSTRAP_SEED = 42
+BOOTSTRAP_RESAMPLES = 1000
+CONFIDENCE_LEVEL = 0.95
 
 
 class BrierError(ValueError):
@@ -115,6 +119,17 @@ def _resolved(rows: list[dict]) -> list[dict]:
             for pid in predictions if pid in outcomes]
 
 
+def _bootstrap_diff_ci(diffs: list[float]) -> tuple[float, float]:
+    """Seeded percentile bootstrap CI for mean per-prediction Brier difference."""
+    n = len(diffs)
+    rng = random.Random(BOOTSTRAP_SEED)
+    means = sorted(sum(rng.choices(diffs, k=n)) / n for _ in range(BOOTSTRAP_RESAMPLES))
+    alpha = (1.0 - CONFIDENCE_LEVEL) / 2.0
+    low_idx = int(alpha * BOOTSTRAP_RESAMPLES)
+    high_idx = min(BOOTSTRAP_RESAMPLES - 1, int((1.0 - alpha) * BOOTSTRAP_RESAMPLES))
+    return means[low_idx], means[high_idx]
+
+
 def score(path: Path) -> dict:
     """Brier score, base-rate comparison and a calibration table."""
     items = _resolved(_read(path))
@@ -124,6 +139,14 @@ def score(path: Path) -> dict:
     brier = sum((item["p"] - item["observed"]) ** 2 for item in items) / n
     base_rate = sum(item["observed"] for item in items) / n
     base_brier = sum((base_rate - item["observed"]) ** 2 for item in items) / n
+    diffs = [(item["p"] - item["observed"]) ** 2 - (base_rate - item["observed"]) ** 2 for item in items]
+    ci_low, ci_high = _bootstrap_diff_ci(diffs)
+    if ci_high < 0:
+        base_rate_verdict = "better than"
+    elif ci_low > 0:
+        base_rate_verdict = "worse than"
+    else:
+        base_rate_verdict = "no detectable difference from"
     bins, reliability, resolution = [], 0.0, 0.0
     for low, high in BINS:
         inside = [item for item in items if low <= item["p"] < high or (high == 1.0 and item["p"] == 1.0)]
@@ -150,7 +173,9 @@ def score(path: Path) -> dict:
         "brier": brier,
         "base_rate": base_rate,
         "base_rate_brier": base_brier,
-        "better_than_base_rate": brier < base_brier,
+        "better_than_base_rate": ci_high < 0,
+        "base_rate_verdict": base_rate_verdict,
+        "base_rate_diff_ci": [ci_low, ci_high],
         "enough_to_conclude": n >= MIN_RESOLVED,
         "min_resolved": MIN_RESOLVED,
         "min_bin": MIN_BIN,
@@ -168,7 +193,7 @@ def render(result: dict) -> str:
         # No verdict below the minimum: a comparison of a handful of predictions reads as a finding.
         return (f"Too few resolved predictions to conclude: {result['resolved']} resolved, "
                 f"need >= {result['min_resolved']}.\n")
-    verdict = "better than" if result["better_than_base_rate"] else "no better than"
+    verdict = result["base_rate_verdict"]
     murphy = result["murphy"]
     lines = [f"{result['resolved']} resolved. Brier {result['brier']:.2f} "
              f"(base-rate predictor: {result['base_rate_brier']:.2f}): {verdict} always predicting the base rate.",

@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `clarent doctor --format json` for CI and editors, with the same exit codes, by [maoji-y](https://github.com/maoji-y) (#58, closes #48).
 - `clarent completion bash` and `clarent completion zsh` generate shell completion for commands and installed methods (#49).
 - `CITATION.cff` (CFF 1.2.0) so Clarent can be cited, by [mir-ashiq](https://github.com/mir-ashiq) (#56, closes #50).
 - `clarent redteam compare a.json b.json` (Team A / Team B): pairs the findings of two independent runs on the same target and reports attacks found by one team only and assumption statuses that differ, flagging contradicted vs verified as a conflict (exit 1); refuses files that target different text or have rejected findings, by [omarelshamy25x](https://github.com/omarelshamy25x) (#34, closes #33).
@@ -17,6 +18,10 @@ All notable changes to this project are documented here. The format follows
 - Contributor setup: devcontainer / Codespaces that runs the full test suite on startup, a "zero to first PR" and
   architecture section in CONTRIBUTING, ROADMAP, a Code of Conduct, bug and feature issue forms, a welcome message for
   first issues and PRs, an all-contributors table and release-note categories that credit contributors.
+
+### Changed
+
+- `brier`: "better/worse than the base rate" only when a seeded bootstrap interval of the score difference excludes zero; otherwise "no detectable difference", by [KiranSinha872](https://github.com/KiranSinha872) (#57, closes #55).
 
 ## [0.3.0] - 2026-12-03
 

@@ -89,6 +89,25 @@ pip install clarent-methods                                        # the `claren
 /plugin install clarent-methods@clarent                            # ...and install the skills
 ```
 
+### Shell completion<!-- id: shell-completion -->
+
+Load completion for Clarent commands and installed method names in Bash.
+
+```bash
+source <(clarent completion bash)
+```
+
+In Zsh, load it after `compinit`.
+
+```zsh
+autoload -Uz compinit && compinit
+source <(clarent completion zsh)
+```
+
+For new shells, put the Bash command in `.bashrc` or the Zsh setup in `.zshrc`.
+The script takes a snapshot of the method registry. Run the line again in any
+open shell after adding or removing methods.
+
 ### CLI argument errors<!-- id: cli-errors -->
 
 `clarent list --format` accepts `text` or `json`; unsupported formats and

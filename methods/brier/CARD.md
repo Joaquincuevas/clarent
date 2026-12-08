@@ -83,6 +83,10 @@ Murphy decomposition: reliability 0.117, resolution 0.005, uncertainty 0.188, re
 - **The minimum count, the bins and the per-bin minimum are Clarent's constants**, not Brier's: 20 resolved
   predictions, bins of 0.2, and 5 cases before a bin is compared. Twenty is small; treat a "you are calibrated"
   line at exactly 20 as the start of evidence, not proof.
+- **The base-rate significance test is also a Clarent constant**: `score` computes the per-prediction difference
+  `d_i = (p_i - o_i)^2 - (b - o_i)^2` and uses a seeded percentile bootstrap (`seed = 42`, `1000` resamples,
+  `95%` confidence interval) on its mean. It reports "better than" only when the whole interval is below `0`,
+  "worse than" only when the whole interval is above `0`, and "no detectable difference from" otherwise.
 - **The decomposition is exact only when the forecasts within each bin are equal.** `reliability - resolution +
   uncertainty` equals the Brier score when every forecast in a bin is the same, whatever the outcomes; when the
   forecasts in a bin differ, the report shows the leftover as `residual`, which comes from their spread. It is

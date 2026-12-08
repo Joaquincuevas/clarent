@@ -119,7 +119,28 @@ class ScoreTest(unittest.TestCase):
         self.assertAlmostEqual(result["brier"], expected)
         self.assertAlmostEqual(result["base_rate"], 0.5)
         self.assertAlmostEqual(result["base_rate_brier"], 0.25)
+        self.assertLess(result["brier"], result["base_rate_brier"])
+
+    def test_clearly_better_ledger_claims_better_than_base_rate(self):
+        result = self.fill([(0.9, "yes"), (0.1, "no")] * 12)
         self.assertTrue(result["better_than_base_rate"])
+        self.assertEqual(result["base_rate_verdict"], "better than")
+        self.assertIn("better than always predicting the base rate", engine.render(result))
+
+    def test_clearly_worse_ledger_claims_worse_than_base_rate(self):
+        result = self.fill([(0.1, "yes"), (0.9, "no")] * 12)
+        self.assertFalse(result["better_than_base_rate"])
+        self.assertEqual(result["base_rate_verdict"], "worse than")
+        self.assertIn("worse than always predicting the base rate", engine.render(result))
+
+    def test_near_tie_ledger_reports_no_detectable_difference(self):
+        # 25 predictions with tiny edge over base rate (0.52 vs 0.50 on alternating outcomes)
+        cases = [(0.501, "yes"), (0.499, "no")] * 12 + [(0.501, "yes")]
+        result = self.fill(cases)
+        self.assertLess(result["brier"], result["base_rate_brier"])
+        self.assertFalse(result["better_than_base_rate"])
+        self.assertEqual(result["base_rate_verdict"], "no detectable difference from")
+        self.assertIn("no detectable difference from always predicting the base rate", engine.render(result))
 
     def test_a_calibration_claim_waits_for_the_minimum_count(self):
         result = self.fill([(0.9, "yes")] * (engine.MIN_RESOLVED - 1))

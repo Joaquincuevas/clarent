@@ -75,7 +75,7 @@ Clarent turns them into commands that compute (a deterministic engine, no LLM in
 
 The difference: the AI proposes; the engine scores, validates and rejects whatever has no evidence.
 
-> **Status: v0.3 (beta).** Eight methods are implemented end-to-end (`ach`, 30 tests; `redteam`, 82; `triz-matrix`, 38; `spc`, 15; `intent`, 16; `rcf`, 10; `aar`, 13; `kt`, 21; core and integrations, 35), and evaluated on real bugs and PRs — [see what worked and what did not](#does-it-help). Documentation: [https://joaquincuevas.github.io/clarent/](https://joaquincuevas.github.io/clarent/). Nothing here claims to make your agent fix more bugs — see [What we do not claim](#what-we-do-not-claim).
+> **Status: v0.4 (beta).** Eight methods are implemented end-to-end (`ach`, 31 tests; `redteam`, 95; `triz-matrix`, 38; `spc`, 15; `intent`, 16; `rcf`, 10; `aar`, 13; `kt`, 24; core and integrations, 55), and evaluated on real bugs and PRs — [see what worked and what did not](#does-it-help). Documentation: [https://joaquincuevas.github.io/clarent/](https://joaquincuevas.github.io/clarent/). Nothing here claims to make your agent fix more bugs — see [What we do not claim](#what-we-do-not-claim).
 
 ## Install<!-- id: install -->
 
@@ -140,7 +140,7 @@ pip install 'clarent-methods[mcp]' && claude mcp add --scope project clarent -- 
 ```
 
 - **MCP server** (optional extra): one tool per method for Claude Code, Cursor and other clients — [docs](https://joaquincuevas.github.io/clarent/integrations/mcp/).
-- **GitHub Action** (`uses: Joaquincuevas/clarent@v0.3.0`): one PR comment with red team findings checked against the code and an SPC chart of CI duration — [docs](https://joaquincuevas.github.io/clarent/integrations/github-action/).
+- **GitHub Action** (`uses: Joaquincuevas/clarent@v0.4.0`): one PR comment with red team findings checked against the code and an SPC chart of CI duration — [docs](https://joaquincuevas.github.io/clarent/integrations/github-action/).
 - **Claude Code hooks** (optional): suggest `ach` after the same test fails twice, `aar` when an incident closes, and keep a subagent inside its `intent` contract — [docs](https://joaquincuevas.github.io/clarent/integrations/hooks/).
 
 ## Why another methods repo?<!-- id: why -->

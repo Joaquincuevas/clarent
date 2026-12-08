@@ -75,7 +75,7 @@ Clarent los convierte en comandos que calculan (un motor determinista, sin ning�
 
 La diferencia: la IA propone; el motor puntúa, valida y rechaza lo que no tenga evidencia.
 
-> **Estado: v0.3 (beta).** Hay ocho métodos implementados de punta a punta (`ach`, 30 pruebas; `redteam`, 82; `triz-matrix`, 38; `spc`, 15; `intent`, 16; `rcf`, 10; `aar`, 13; `kt`, 21; núcleo e integraciones, 35), evaluados en bugs y PRs reales: [mira qué funcionó y qué no](#sirve). Documentación: [https://joaquincuevas.github.io/clarent/es/](https://joaquincuevas.github.io/clarent/es/). Nada de lo que hay aquí afirma que tu agente corregirá más errores; véase [Lo que no afirmamos](#lo-que-no-afirmamos).
+> **Estado: v0.4 (beta).** Hay ocho métodos implementados de punta a punta (`ach`, 31 pruebas; `redteam`, 95; `triz-matrix`, 38; `spc`, 15; `intent`, 16; `rcf`, 10; `aar`, 13; `kt`, 24; núcleo e integraciones, 55), evaluados en bugs y PRs reales: [mira qué funcionó y qué no](#sirve). Documentación: [https://joaquincuevas.github.io/clarent/es/](https://joaquincuevas.github.io/clarent/es/). Nada de lo que hay aquí afirma que tu agente corregirá más errores; véase [Lo que no afirmamos](#lo-que-no-afirmamos).
 
 ## Instalación<!-- id: install -->
 
@@ -134,7 +134,7 @@ pip install 'clarent-methods[mcp]' && claude mcp add --scope project clarent -- 
 ```
 
 - **Servidor MCP** (extra opcional): una herramienta por método para Claude Code, Cursor y otros clientes: [documentación](https://joaquincuevas.github.io/clarent/es/integrations/mcp/).
-- **GitHub Action** (`uses: Joaquincuevas/clarent@v0.3.0`): un comentario por PR con los findings de red team verificados contra el código y una carta SPC de la duración del CI: [documentación](https://joaquincuevas.github.io/clarent/es/integrations/github-action/).
+- **GitHub Action** (`uses: Joaquincuevas/clarent@v0.4.0`): un comentario por PR con los findings de red team verificados contra el código y una carta SPC de la duración del CI: [documentación](https://joaquincuevas.github.io/clarent/es/integrations/github-action/).
 - **Hooks de Claude Code** (opcionales): sugieren `ach` cuando el mismo test falla dos veces, `aar` cuando se cierra un incidente, y mantienen a un subagente dentro de su contrato `intent`: [documentación](https://joaquincuevas.github.io/clarent/es/integrations/hooks/).
 
 ## ¿Por qué otro repositorio de métodos?<!-- id: why -->

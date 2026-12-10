@@ -119,11 +119,22 @@ def _resolved(rows: list[dict]) -> list[dict]:
             for pid in predictions if pid in outcomes]
 
 
-def _bootstrap_diff_ci(diffs: list[float]) -> tuple[float, float]:
-    """Seeded percentile bootstrap CI for mean per-prediction Brier difference."""
-    n = len(diffs)
+def _resample_mean_diff(sample: list[tuple[float, float]]) -> float:
+    """Mean of d_i = (p_i - o_i)^2 - (b - o_i)^2, with b the base rate of this sample."""
+    n = len(sample)
+    base_rate = sum(observed for _, observed in sample) / n
+    return sum((p - observed) ** 2 - (base_rate - observed) ** 2 for p, observed in sample) / n
+
+
+def _bootstrap_diff_ci(pairs: list[tuple[float, float]]) -> tuple[float, float]:
+    """Seeded percentile bootstrap CI for the mean per-prediction Brier difference against the base rate.
+
+    pairs are (p, observed). The base rate is recomputed from each resample's outcomes, so the interval
+    includes the uncertainty in the base rate itself, not only in the forecasts.
+    """
+    n = len(pairs)
     rng = random.Random(BOOTSTRAP_SEED)
-    means = sorted(sum(rng.choices(diffs, k=n)) / n for _ in range(BOOTSTRAP_RESAMPLES))
+    means = sorted(_resample_mean_diff(rng.choices(pairs, k=n)) for _ in range(BOOTSTRAP_RESAMPLES))
     alpha = (1.0 - CONFIDENCE_LEVEL) / 2.0
     low_idx = int(alpha * BOOTSTRAP_RESAMPLES)
     high_idx = min(BOOTSTRAP_RESAMPLES - 1, int((1.0 - alpha) * BOOTSTRAP_RESAMPLES))
@@ -139,8 +150,7 @@ def score(path: Path) -> dict:
     brier = sum((item["p"] - item["observed"]) ** 2 for item in items) / n
     base_rate = sum(item["observed"] for item in items) / n
     base_brier = sum((base_rate - item["observed"]) ** 2 for item in items) / n
-    diffs = [(item["p"] - item["observed"]) ** 2 - (base_rate - item["observed"]) ** 2 for item in items]
-    ci_low, ci_high = _bootstrap_diff_ci(diffs)
+    ci_low, ci_high = _bootstrap_diff_ci([(item["p"], item["observed"]) for item in items])
     if ci_high < 0:
         base_rate_verdict = "better than"
     elif ci_low > 0:

@@ -142,6 +142,22 @@ class ScoreTest(unittest.TestCase):
         self.assertEqual(result["base_rate_verdict"], "no detectable difference from")
         self.assertIn("no detectable difference from always predicting the base rate", engine.render(result))
 
+    def test_the_bootstrap_recomputes_the_base_rate_in_each_resample(self):
+        # Every forecast is the in-sample base rate, so with b held fixed every d_i is 0 and the interval is [0, 0].
+        # With b recomputed per resample the mean difference is (b - b*)^2 >= 0, so the interval opens upwards.
+        result = self.fill([(0.5, "yes"), (0.5, "no")] * 10)
+        low, high = result["base_rate_diff_ci"]
+        self.assertAlmostEqual(low, 0.0)
+        self.assertGreater(high, 0.0)
+        self.assertEqual(result["base_rate_verdict"], "no detectable difference from")
+
+    def test_the_bootstrap_interval_is_pinned_on_a_small_ledger(self):
+        # Fixed seed and resample count: the same ledger always gives the same interval.
+        cases = [(0.9, "yes"), (0.2, "no"), (0.7, "yes"), (0.6, "no"), (0.3, "yes"), (0.1, "no")]
+        low, high = self.fill(cases)["base_rate_diff_ci"]
+        self.assertAlmostEqual(low, -0.197222222, places=6)
+        self.assertAlmostEqual(high, 0.142777778, places=6)
+
     def test_a_calibration_claim_waits_for_the_minimum_count(self):
         result = self.fill([(0.9, "yes")] * (engine.MIN_RESOLVED - 1))
         self.assertFalse(result["enough_to_conclude"])

@@ -1,17 +1,20 @@
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from clarent_brier import engine  # noqa: E402
+from clarent_brier import engine, i18n  # noqa: E402
 from clarent_brier.cli import main  # noqa: E402
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "ledger.synthetic.jsonl"
+SPANISH_EXAMPLE = EXAMPLE.with_name("ledger.synthetic.es.jsonl")
 
 
 class LedgerTest(unittest.TestCase):
@@ -187,6 +190,11 @@ class CliTest(unittest.TestCase):
         self.assertIn("fewer than 5 cases", text)
         self.assertIn("Murphy decomposition", text)
         self.assertIn("in-sample", text)
+        spanish = engine.render(result, lang="es")
+        self.assertIn("| intervalo | n | probabilidad pronosticada | frecuencia observada |", spanish)
+        self.assertIn("| 80%-100% | 2 | - | - |", spanish)
+        self.assertIn("Descomposición de Murphy", spanish)
+        self.assertIn("menos de 5 casos", spanish)
 
     def test_the_murphy_terms_add_up_to_the_brier_score(self):
         ledger = Path(self.path)
@@ -267,3 +275,43 @@ class CliTest(unittest.TestCase):
         text = out.getvalue()
         # 12 resolved is below the minimum, so the run prints the refusal and no verdict.
         self.assertEqual(text, "Too few resolved predictions to conclude: 12 resolved, need >= 20.\n")
+
+    def test_both_languages_have_the_same_message_keys(self):
+        self.assertEqual(i18n.M["en"].keys(), i18n.M["es"].keys())
+
+    def test_spanish_example_scores_with_language_from_environment(self):
+        args = ["score", "--ledger", str(SPANISH_EXAMPLE)]
+        out = io.StringIO()
+        with patch.dict(os.environ, CLARENT_LANG="es"), redirect_stdout(out):
+            self.assertEqual(main(args), 0)
+            self.assertEqual(main(["--lang", "en", *args]), 0)
+        self.assertEqual(out.getvalue().splitlines(), [
+            "No hay suficientes predicciones resueltas para sacar conclusiones: 12 de 20 necesarias.",
+            "Too few resolved predictions to conclude: 12 resolved, need >= 20.",
+        ])
+        self.assertEqual(engine.score(SPANISH_EXAMPLE)["brier"], engine.score(EXAMPLE)["brier"])
+
+    def test_spanish_output_keeps_ledger_and_json_values(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["--lang", "es", "log", "--id", "ship", "--p", "0.7", "¿Saldrá?",
+                                   "--ledger", self.path]), 0)
+            self.assertEqual(main(["--lang", "es", "resolve", "--id", "ship", "--outcome", "yes",
+                                   "--ledger", self.path]), 0)
+        self.assertEqual(out.getvalue().splitlines(), ["se registró ship con p=0.7", "se resolvió ship como sí"])
+        rows = [json.loads(line) for line in Path(self.path).read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(rows[1]["outcome"], "yes")
+        reports = []
+        for lang in ("en", "es"):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(main(["--lang", lang, "score", "--ledger", self.path, "--format", "json"]), 0)
+            reports.append(out.getvalue())
+        self.assertEqual(reports[0], reports[1])
+
+    def test_spanish_validation_keeps_line_number_and_exit_code(self):
+        Path(self.path).write_text('{"kind": "prediction", "id": "a", "p": 3, "question": "q"}\n', encoding="utf-8")
+        err = io.StringIO()
+        with redirect_stderr(err):
+            self.assertEqual(main(["--lang", "es", "score", "--ledger", self.path]), 2)
+        self.assertIn("línea 1: p debe estar estrictamente entre 0 y 1", err.getvalue())

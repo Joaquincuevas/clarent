@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `brier` speaks Spanish: `--lang en|es` and `CLARENT_LANG` for confirmations, the report and validation messages, plus a Spanish synthetic ledger; JSON output, ledger values and exit codes are unchanged, by [maoji-y](https://github.com/maoji-y) (#62, closes #41).
+
 ## [0.4.0] - 2026-12-08
 
 Two experimental methods, Team A / Team B for the red team, CLI conveniences and a citation file: every one of them

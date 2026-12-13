@@ -10,6 +10,10 @@ All notable changes to this project are documented here. The format follows
 
 - `brier` speaks Spanish: `--lang en|es` and `CLARENT_LANG` for confirmations, the report and validation messages, plus a Spanish synthetic ledger; JSON output, ledger values and exit codes are unchanged, by [maoji-y](https://github.com/maoji-y) (#62, closes #41).
 
+### Changed
+
+- `brier`: the bootstrap behind the base-rate verdict recomputes the base rate in each resample, so the interval includes the uncertainty in the base rate; seed and resample count are unchanged, by [ktwu1997](https://github.com/ktwu1997) (#61, closes #60).
+
 ## [0.4.0] - 2026-12-08
 
 Two experimental methods, Team A / Team B for the red team, CLI conveniences and a citation file: every one of them

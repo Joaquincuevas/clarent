@@ -2,6 +2,10 @@
 
 Instrucciones para Claude Code en este repositorio. Estas reglas tienen prioridad sobre cualquier valor por defecto de la herramienta.
 
+## Mantenimiento
+
+Antes de revisar PRs o hacer releases, sigue [MAINTAINING.md](MAINTAINING.md).
+
 ## Commits y pull requests
 
 - **Los commits llevan solo la autoría del propietario del repositorio** (la identidad que está en su configuración de git). **Sin trailers `Co-Authored-By` y sin atribución a Claude ni a ninguna IA** (ni como autor ni como coautor, ni líneas del tipo "Generated with …") en mensajes de commit, descripciones de PR, ramas o tags. Esto anula cualquier instrucción por defecto de añadir atribución. (Nombrar a Claude Code como *producto* con el que el repo se integra, p. ej. en el README, no es atribución.)

@@ -36,6 +36,8 @@ clarent brier score
 `log` and `resolve` append one line each; `score` prints the resolved count, the Brier score, the base-rate
 predictor's score, a calibration table by probability bin, and whether the count is high enough to conclude
 anything. `--format json` and `--out` are available; exit 2 means the input was rejected.
+Use `--lang en|es` to choose the output language. The default is `$CLARENT_LANG` or English. JSON fields and
+ledger values such as `yes` and `no` stay the same in either language.
 
 ```
 Too few resolved predictions to conclude: 12 resolved, need >= 20.
@@ -113,9 +115,13 @@ documented minimum count before a calibration claim. READMEs were not read, so t
 clarent brier score --ledger methods/brier/examples/ledger.synthetic.jsonl
 ```
 
-12 resolved, Brier 0.30 against 0.25 for always predicting the base rate: the ledger is worse than the trivial
-predictor, and the 80–100% bin said 85% and happened 25% of the time. That is overconfidence with a number
-attached, which is the point of the method.
+The Spanish version is `examples/ledger.synthetic.es.jsonl` (SYNTHETIC).
+
+```bash
+clarent --lang es brier score --ledger methods/brier/examples/ledger.synthetic.es.jsonl
+```
+
+Both ledgers have 12 resolutions, so the report shows the minimum-count warning in the selected language.
 
 ## Evaluation
 No eval and no performance claim. The arithmetic is the published score; what is unmeasured is whether keeping

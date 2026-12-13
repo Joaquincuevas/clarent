@@ -10,10 +10,12 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import sys
 from pathlib import Path
 
-from . import engine
+from . import engine, i18n
+from .i18n import t
 
 
 def _now() -> str:
@@ -46,20 +48,21 @@ def _path(args: argparse.Namespace) -> Path:
 
 
 def _log(args: argparse.Namespace) -> int:
-    row = engine.log(_path(args), args.id, args.p, args.question, _now())
-    print(f"logged {row['id']} at p={row['p']:g}")
+    row = engine.log(_path(args), args.id, args.p, args.question, _now(), lang=args.lang)
+    print(t("logged", lang=args.lang, id=row["id"], p=row["p"]))
     return 0
 
 
 def _resolve(args: argparse.Namespace) -> int:
-    row = engine.resolve(_path(args), args.id, args.outcome, _now())
-    print(f"resolved {row['id']} as {row['outcome']}")
+    row = engine.resolve(_path(args), args.id, args.outcome, _now(), lang=args.lang)
+    print(t("resolved", lang=args.lang, id=row["id"], outcome=t(row["outcome"], lang=args.lang)))
     return 0
 
 
 def _score(args: argparse.Namespace) -> int:
-    result = engine.score(_path(args))
-    text = json.dumps(result, indent=2, ensure_ascii=False) + "\n" if args.format == "json" else engine.render(result)
+    result = engine.score(_path(args), lang=args.lang)
+    text = (json.dumps(result, indent=2, ensure_ascii=False) + "\n" if args.format == "json"
+            else engine.render(result, lang=args.lang))
     if args.out:
         Path(args.out).write_text(text, encoding="utf-8")
     else:
@@ -69,10 +72,14 @@ def _score(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="clarent-brier", description="Calibration of yes/no predictions (Brier score).")
+    parser.add_argument("--lang", choices=sorted(i18n.M), default=os.environ.get("CLARENT_LANG", "en"),
+                        help="output language (default: $CLARENT_LANG or en)")
     sub = parser.add_subparsers(dest="command", required=True)
     register(sub)
     sub.metavar = "<command> {" + ",".join(sub.choices) + "}"
     args = parser.parse_args(argv)
+    if args.lang not in i18n.M:
+        parser.error(f"unsupported language {args.lang!r} (choose from en, es)")
     try:
         return args.func(args)
     except engine.BrierError as exc:

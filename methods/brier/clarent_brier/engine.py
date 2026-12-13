@@ -16,6 +16,8 @@ import math
 import random
 from pathlib import Path
 
+from .i18n import t
+
 MIN_RESOLVED = 20  # refuse a calibration claim below this many resolved predictions
 MIN_BIN = 5        # do not compare a bin with fewer cases than this, whatever the total
 BINS = ((0.0, 0.2), (0.2, 0.4), (0.4, 0.6), (0.6, 0.8), (0.8, 1.0))
@@ -32,7 +34,7 @@ def default_ledger() -> Path:
     return Path.cwd() / ".clarent" / "brier" / "log.jsonl"
 
 
-def _read(path: Path) -> list[dict]:
+def _read(path: Path, lang: str) -> list[dict]:
     if not path.is_file():
         return []
     rows = []
@@ -42,23 +44,24 @@ def _read(path: Path) -> list[dict]:
         try:
             row = json.loads(line)
         except json.JSONDecodeError as exc:
-            raise BrierError(f"{path} line {number} is not valid JSON: {exc}") from exc
+            raise BrierError(t("bad_json", lang=lang, path=path, number=number, error=exc)) from exc
         if not isinstance(row, dict) or row.get("kind") not in ("prediction", "resolution"):
-            raise BrierError(f"{path} line {number}: expected a prediction or a resolution record")
+            raise BrierError(t("bad_record", lang=lang, path=path, number=number))
         ident = row.get("id")
         if not isinstance(ident, str) or not ident.strip():
-            raise BrierError(f"{path} line {number}: a {row['kind']} record needs a non-blank id")
+            kind = t(row["kind"], lang=lang)
+            raise BrierError(t("bad_record_id", lang=lang, path=path, number=number, kind=kind))
         row["id"] = ident.strip()
         if row["kind"] == "prediction":
             try:
-                row["p"] = _probability(row.get("p"))
+                row["p"] = _probability(row.get("p"), lang)
             except BrierError as exc:
-                raise BrierError(f"{path} line {number}: {exc}") from exc
+                raise BrierError(t("line_error", lang=lang, path=path, number=number, error=exc)) from exc
             if not isinstance(row.get("question"), str) or not row["question"].strip():
-                raise BrierError(f"{path} line {number}: a prediction record needs a question")
+                raise BrierError(t("missing_question", lang=lang, path=path, number=number))
             row["question"] = row["question"].strip()
         elif row.get("outcome") not in ("yes", "no"):
-            raise BrierError(f"{path} line {number}: a resolution record needs outcome 'yes' or 'no'")
+            raise BrierError(t("bad_record_outcome", lang=lang, path=path, number=number))
         rows.append(row)
     return rows
 
@@ -69,40 +72,40 @@ def _append(path: Path, row: dict) -> None:
         handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def _probability(value: object) -> float:
+def _probability(value: object, lang: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise BrierError("p must be a number between 0 and 1")
+        raise BrierError(t("bad_probability_type", lang=lang))
     p = float(value)
     if not math.isfinite(p) or not 0.0 < p < 1.0:
-        raise BrierError(f"p must be strictly between 0 and 1, got {p:g}")
+        raise BrierError(t("bad_probability_range", lang=lang, p=p))
     return p
 
 
-def log(path: Path, prediction_id: str, p: float, question: str, logged_at: str) -> dict:
+def log(path: Path, prediction_id: str, p: float, question: str, logged_at: str, *, lang: str = "en") -> dict:
     """Append a prediction. Refuses an id that is already in the ledger."""
     ident = prediction_id.strip() if isinstance(prediction_id, str) else ""
     if not ident:
-        raise BrierError("id must not be blank")
+        raise BrierError(t("blank_id", lang=lang))
     if not question or not question.strip():
-        raise BrierError("question must not be blank")
-    rows = _read(path)
+        raise BrierError(t("blank_question", lang=lang))
+    rows = _read(path, lang)
     # Compare the id as it will be stored, so " a" and "a" are the same prediction.
     if any(row.get("id") == ident for row in rows):
-        raise BrierError(f"id {ident!r} is already in the ledger; use a new id")
-    row = {"kind": "prediction", "id": ident, "p": _probability(p),
+        raise BrierError(t("duplicate_id", lang=lang, id=ident))
+    row = {"kind": "prediction", "id": ident, "p": _probability(p, lang),
            "question": question.strip(), "logged_at": logged_at}
     _append(path, row)
     return row
 
 
-def resolve(path: Path, prediction_id: str, outcome: str, resolved_at: str) -> dict:
+def resolve(path: Path, prediction_id: str, outcome: str, resolved_at: str, *, lang: str = "en") -> dict:
     """Append a resolution for a logged prediction."""
     if outcome not in ("yes", "no"):
-        raise BrierError("outcome must be 'yes' or 'no'")
+        raise BrierError(t("bad_outcome", lang=lang))
     ident = prediction_id.strip() if isinstance(prediction_id, str) else ""
-    rows = _read(path)
+    rows = _read(path, lang)
     if not any(row.get("kind") == "prediction" and row.get("id") == ident for row in rows):
-        raise BrierError(f"no prediction with id {prediction_id!r} in the ledger")
+        raise BrierError(t("unknown_id", lang=lang, id=prediction_id))
     row = {"kind": "resolution", "id": ident, "outcome": outcome, "resolved_at": resolved_at}
     _append(path, row)
     return row
@@ -130,12 +133,12 @@ def _bootstrap_diff_ci(diffs: list[float]) -> tuple[float, float]:
     return means[low_idx], means[high_idx]
 
 
-def score(path: Path) -> dict:
+def score(path: Path, *, lang: str = "en") -> dict:
     """Brier score, base-rate comparison and a calibration table."""
-    items = _resolved(_read(path))
+    items = _resolved(_read(path, lang))
     n = len(items)
     if not n:
-        raise BrierError("no resolved predictions yet: log predictions and resolve them first")
+        raise BrierError(t("no_resolved", lang=lang))
     brier = sum((item["p"] - item["observed"]) ** 2 for item in items) / n
     base_rate = sum(item["observed"] for item in items) / n
     base_brier = sum((base_rate - item["observed"]) ** 2 for item in items) / n
@@ -188,17 +191,16 @@ def score(path: Path) -> dict:
     }
 
 
-def render(result: dict) -> str:
+def render(result: dict, *, lang: str = "en") -> str:
     if not result["enough_to_conclude"]:
         # No verdict below the minimum: a comparison of a handful of predictions reads as a finding.
-        return (f"Too few resolved predictions to conclude: {result['resolved']} resolved, "
-                f"need >= {result['min_resolved']}.\n")
-    verdict = result["base_rate_verdict"]
+        return t("too_few", lang=lang, resolved=result["resolved"], min_resolved=result["min_resolved"]) + "\n"
+    verdict = t(result["base_rate_verdict"], lang=lang)
     murphy = result["murphy"]
-    lines = [f"{result['resolved']} resolved. Brier {result['brier']:.2f} "
-             f"(base-rate predictor: {result['base_rate_brier']:.2f}): {verdict} always predicting the base rate.",
+    lines = [t("score", lang=lang, resolved=result["resolved"], brier=result["brier"],
+               base_rate_brier=result["base_rate_brier"], verdict=verdict),
              "",
-             "| bin | n | said | happened |",
+             t("bin_header", lang=lang),
              "| --- | --- | --- | --- |"]
     small = 0
     for row in result["bins"]:
@@ -211,11 +213,8 @@ def render(result: dict) -> str:
             small += 1
             lines.append(f"| {row['low']:.0%}-{row['high']:.0%} | {row['n']} | - | - |")
     lines += ["",
-              f"Murphy decomposition: reliability {murphy['reliability']:.3f}, resolution "
-              f"{murphy['resolution']:.3f}, uncertainty {murphy['uncertainty']:.3f}, residual "
-              f"{murphy['residual']:.3f} (spread of the forecasts within a bin). "
-              "The base-rate predictor uses the in-sample rate, so it is a benchmark on this ledger, not a forecast.",
-              f"{result['resolved']} resolved is enough to compare bins against their stated probability."]
+              t("murphy", lang=lang, **murphy),
+              t("enough", lang=lang, resolved=result["resolved"])]
     if small:
-        lines.append(f"{small} bin(s) have fewer than {result['min_bin']} cases and are shown without a comparison.")
+        lines.append(t("small_bins", lang=lang, small=small, min_bin=result["min_bin"]))
     return "\n".join(lines) + "\n"

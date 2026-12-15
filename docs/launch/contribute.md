@@ -10,18 +10,24 @@ Clarent: implement a classic decision method as a small, tested Python tool (goo
 
 ```markdown
 Clarent turns classic methods (CIA's ACH, Kepner-Tregoe, TRIZ, control charts…) into deterministic, stdlib-only
-Python tools for developers and AI agents. Three people outside the project have already contributed, and I'd like
+Python tools for developers and AI agents. Eight people outside the project have already contributed, and I'd like
 to grow that.
 
 The best way in is to **implement one method**. Each one is a self-contained folder, and each issue has the
 deterministic core spelled out, sources to start from and acceptance criteria:
 - Pugh decision matrix (#30), Heilmeier gate (#5), Key Assumptions Check (#44), Ishikawa → ACH (#45),
   Delphi rounds (#46), CARVER threat prioritization (#47)
+- Suh's design matrix (#63), bow-tie barriers (#64), House of Quality (#65), Zwicky's morphological box (#66),
+  Design Structure Matrix from imports (#67), Theory of Constraints on a delivery pipeline (#68)
 
 Or something smaller:
-- `clarent doctor --format json` (#48), shell completion (#49), CITATION.cff (#50)
-- Docs: a glossary of the methods' terms in English and Spanish (#51)
+- Docs: a "Which method should I use?" page (#70), a glossary in English and Spanish (#51), docs pages for fermi
+  (#39) and brier (#42)
+- A demo GIF of `clarent triz-matrix` (#69), an icon for the Claude Code plugin (#11)
 - Fix: the red team engine refuses a whole file over one formatting slip (#26)
+
+Never contributed before? Issues labelled first-timers-only are kept for you:
+https://github.com/Joaquincuevas/clarent/labels/first-timers-only
 
 Codespace with the tests running on startup: https://codespaces.new/Joaquincuevas/clarent?quickstart=1
 Contributing guide with a one-page architecture: https://github.com/Joaquincuevas/clarent/blob/main/CONTRIBUTING.md

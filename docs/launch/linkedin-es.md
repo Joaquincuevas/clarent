@@ -11,7 +11,7 @@ Clarent los convierte en herramientas que calculan, no en prompts:
 
 Lo medí en problemas reales ya resueltos, con los fracasos incluidos: en 10 bugs cerrados (numpy, webpack, CPython…) la causa real estaba entre las hipótesis 10/10, pero solo quedó primera en 5/10.
 
-Son 8 métodos, ~260 tests, Python sin dependencias y Apache-2.0. Ya tiene colaboradores externos, y los próximos métodos (Pugh, Delphi, Key Assumptions Check) están abiertos como "good first issues" con criterios de aceptación.
+Son 8 métodos, ~300 tests, Python sin dependencias y Apache-2.0. Ya tiene colaboradores externos, y los próximos métodos (Pugh, Delphi, Key Assumptions Check) están abiertos como "good first issues" con criterios de aceptación.
 
 👉 https://github.com/Joaquincuevas/clarent
 

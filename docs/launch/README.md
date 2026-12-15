@@ -1,4 +1,4 @@
-# Launch kit (v0.3)
+# Launch kit (v0.4)
 
 Drafts ready to paste; nothing here has been posted. The dated plan across the three repos is in
 [CALENDAR.md](CALENDAR.md) (Clarent is **week 2, Dec 14–18**). Older drafts and the long-form article from v0.2 live

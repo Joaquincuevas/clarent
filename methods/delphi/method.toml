@@ -1,0 +1,28 @@
+id = "delphi"
+name = "Delphi estimation"
+version = "0.1.0"
+family = "decision"
+status = "experimental"       # spec | experimental | beta | stable | reference
+summary = "Aggregate anonymous estimates across rounds, report median and IQR convergence, flag 1.5-IQR outliers, and enforce their next-round rationale."
+
+[python]
+module = "clarent_delphi"
+
+[surfaces]
+cli = true
+skill = false
+agent = false
+hook = false
+mcp = false
+action = false
+
+# verification: read = opened and read | exists = confirmed to exist | blocked = exists, server blocks scripts | unverified = from memory
+[[sources]]
+title = "Dalkey & Helmer, An Experimental Application of the DELPHI Method to the Use of Experts, Management Science 9(3):458-467 (1963). Entry D01 in research/catalog.md; the paper was not opened for this contribution"
+url = "https://doi.org/10.1287/mnsc.9.3.458"
+verification = "exists"
+
+[novelty]
+checked_on = "2026-12-15"
+status = "exists-but-weak"    # none | exists-but-weak | exists-but-abandoned | well-covered
+evidence = "tools/github_scan2.py returned no repositories for 'delphi method llm agents estimation'. Focused repository searches and README review found snay2/delphi-facilitator (anonymous multi-round PHP/MySQL UI; consensus is manual), axiotic-ai/consensus (LLM-assisted qualitative synthesis, not numeric aggregation), and yangpluszhu/delphir (comprehensive R toolkit with protocol-locked median/IQR analysis). None of the inspected projects is a stdlib-only JSON CLI that combines required user-set IQR convergence with 1.5-IQR outlier detection and enforced next-round rationales."

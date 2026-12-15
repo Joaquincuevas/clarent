@@ -4,24 +4,33 @@ Clarent turns classic decision, optimization and engineering methods into **tool
 AI agents can use them on real work (PRs, CI history, incidents, designs). The roadmap is a list of methods plus the
 surfaces that make them easy to use. Comment on an issue to take it; 🟢 marks good first issues.
 
-## Now: v0.4
+Each version has a [milestone](https://github.com/Joaquincuevas/clarent/milestones) with a target date; targets
+move if contributions need more time.
 
-- Merge the open outside contributions: `fermi` (#35), `brier` (#36), red team Team A / Team B (#34)
-- 🟢 Take `fermi` and `brier` out of experimental: docs pages (#39, #42), Spanish output and examples (#38, #41),
-  skill/MCP/demo (#40, #43)
-- 🟢 New easy methods: Pugh matrix (#30), Heilmeier gate (#5), Key Assumptions Check (#44), Ishikawa (#45),
-  Delphi (#46), CARVER (#47)
-- 🟢 CLI: `doctor --format json` (#48), shell completion (#49); a citation file (#50) and a glossary (#51)
+## Done: v0.4
+
+`fermi` (#35), `brier` (#36) and red team Team A / Team B (#34) merged from outside contributors; `doctor --format
+json` (#48), shell completion (#49) and a citation file (#50).
+
+## Now: v0.5, new methods (target: end of January 2027)
+
+- 🟢 Easy methods: Pugh matrix (#30), Heilmeier gate (#5), Key Assumptions Check (#44), Ishikawa (#45), Delphi (#46),
+  CARVER (#47), Suh's design matrix (#63), bow-tie (#64), House of Quality (#65), morphological box (#66)
+- 🟢 Take `fermi` and `brier` out of experimental: docs pages (#39, #42), Spanish output (#38), skill/MCP/demo
+  (#40, #43)
+- 🟢 Newcomer docs: "Which method should I use?" (#70), glossary (#51), a `triz-matrix` demo GIF (#69), plugin icon
+  (#11)
 - Red team: accept the object form of `skipped_classes` with a clear message (#26)
 
-## Next: v0.5, reliability methods
+## Next: v0.6, reliability methods (target: end of March 2027)
 
 - FMEA (#9) and HAZOP guide words (#7) for software modules and APIs
-- Playground: `kt` with its hand-off to ACH (#25), Pyodide served from the site with pinned hashes (#24)
+- Design Structure Matrix from imports (#67) and Theory of Constraints on a delivery pipeline (#68)
+- `kt next` feeding `ach` (#20); playground: `kt` with its hand-off to ACH (#25), Pyodide served from the site with
+  pinned hashes (#24)
 - `spc` with robust limits and per-job series (#19); `rcf` with open PRs as censored data (#18)
-- Real worked examples from public, closed bugs (#13)
 
-## Later: v1, methods for systems and agents (roadmap items, design discussion first)
+## Later: v1.0, methods for systems and agents (target: mid-2027; design discussion first)
 
 - **Fault Tree Analysis** with minimal cut sets (#6)
 - **STAMP/STPA** control-structure analysis for agents and microservices (#10)

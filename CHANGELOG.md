@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `server.json` and an `mcp-name` marker in the README, so the MCP server can be listed in the official MCP Registry as `io.github.Joaquincuevas/clarent`; a `clarent-methods` alias of the `clarent` command so `uvx --from 'clarent-methods[mcp]' clarent-methods mcp` starts it.
 - `brier` speaks Spanish: `--lang en|es` and `CLARENT_LANG` for confirmations, the report and validation messages, plus a Spanish synthetic ledger; JSON output, ledger values and exit codes are unchanged, by [maoji-y](https://github.com/maoji-y) (#62, closes #41).
 
 ### Changed

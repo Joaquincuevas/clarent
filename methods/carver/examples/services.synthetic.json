@@ -1,0 +1,64 @@
+{
+  "note": "SYNTHETIC EXAMPLE",
+  "title": "Defensive CARVER ranking for owned services",
+  "targets": [
+    {
+      "name": "payments-api",
+      "factors": {
+        "criticality": {
+          "score": 9,
+          "reason": "An outage stops checkout and payment capture."
+        },
+        "accessibility": {
+          "score": 7,
+          "reason": "The public API is internet-facing behind an authenticated gateway."
+        },
+        "recuperability": {
+          "score": 8,
+          "reason": "Restoring transaction state requires reconciliation with the payment provider."
+        },
+        "vulnerability": {
+          "score": 7,
+          "reason": "The service accepts complex requests across several third-party integrations."
+        },
+        "effect": {
+          "score": 10,
+          "reason": "Compromise could affect revenue, customer trust, and financial records."
+        },
+        "recognizability": {
+          "score": 6,
+          "reason": "Public documentation identifies the service role but not its internal topology."
+        }
+      }
+    },
+    {
+      "name": "auth-service",
+      "factors": {
+        "criticality": {
+          "score": 8,
+          "reason": "Failure blocks new sessions while existing short-lived sessions continue."
+        },
+        "accessibility": {
+          "score": 9,
+          "reason": "Every sign-in request reaches the public authentication boundary."
+        },
+        "recuperability": {
+          "score": 8,
+          "reason": "Key restoration and session invalidation require coordinated recovery."
+        },
+        "vulnerability": {
+          "score": 7,
+          "reason": "The service parses multiple identity-provider protocols and token formats."
+        },
+        "effect": {
+          "score": 7,
+          "reason": "Compromise could expose accounts but payment records remain separately controlled."
+        },
+        "recognizability": {
+          "score": 5,
+          "reason": "The public role is evident while deployment details remain private."
+        }
+      }
+    }
+  ]
+}

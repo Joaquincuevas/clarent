@@ -1,0 +1,28 @@
+id = "carver"
+name = "CARVER target prioritization"
+version = "0.1.0"
+family = "military"
+status = "experimental"       # spec | experimental | beta | stable | reference
+summary = "Rank defensively assessed assets by reasoned 1-10 Criticality, Accessibility, Recuperability, Vulnerability, Effect, and Recognizability scores, report ties, and test top-rank sensitivity to every valid one-point change."
+
+[python]
+module = "clarent_carver"
+
+[surfaces]
+cli = true
+skill = false
+agent = false
+hook = false
+mcp = false
+action = false
+
+# verification: read = opened and read | exists = confirmed to exist | blocked = exists, server blocks scripts | unverified = from memory
+[[sources]]
+title = "US Army FM 34-36, Special Operations Forces Intelligence and Electronic Warfare Operations (1991), Appendix D: Target Analysis Process"
+url = "https://irp.fas.org/doddir/army/fm34-36/appd.htm"
+verification = "read"
+
+[novelty]
+checked_on = "2026-12-15"
+status = "exists-but-weak"    # none | exists-but-weak | exists-but-abandoned | well-covered
+evidence = "Re-ran tools/github_scan2.py on 2026-12-15; its fixed query list has no CARVER query, so focused GitHub searches for 'CARVER matrix threat modeling tool', 'CARVER target analysis Python', and the six expanded factor names were also reviewed. mnshakoor/quanta-analytica-carver-matrix is a recent zero-star React application whose README documents reasoned 1-5 CARVER scoring, ranking, exports, and audit history, but not a stdlib CLI or exhaustive one-point top-rank sensitivity. Other results were explanatory documents, templates, or unrelated uses of the surname Carver."

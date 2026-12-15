@@ -1,0 +1,26 @@
+{
+  "note": "SYNTHETIC EXAMPLE",
+  "question": "How many weeks will the service migration take?",
+  "unit": "wk",
+  "convergence_threshold": 3,
+  "rounds": [
+    [
+      {"id": "A", "estimate": 3},
+      {"id": "B", "estimate": 4},
+      {"id": "C", "estimate": 6},
+      {"id": "D", "estimate": 10},
+      {"id": "E", "estimate": 20}
+    ],
+    [
+      {"id": "A", "estimate": 5},
+      {"id": "B", "estimate": 6},
+      {"id": "C", "estimate": 7},
+      {"id": "D", "estimate": 8},
+      {
+        "id": "E",
+        "estimate": 9,
+        "rationale": "The first estimate included a separate data-retention migration now out of scope."
+      }
+    ]
+  ]
+}

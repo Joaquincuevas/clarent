@@ -4,6 +4,10 @@ English | [Español](https://github.com/Joaquincuevas/clarent/blob/main/README.e
 
 [![ci](https://github.com/Joaquincuevas/clarent/actions/workflows/ci.yml/badge.svg)](https://github.com/Joaquincuevas/clarent/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/clarent-methods.svg)](https://pypi.org/project/clarent-methods/)
+[![docs](https://img.shields.io/badge/docs-joaquincuevas.github.io%2Fclarent-informational)](https://joaquincuevas.github.io/clarent/)
+[![try it in your browser](https://img.shields.io/badge/playground-try%20in%20browser-ff8c00)](https://joaquincuevas.github.io/clarent/playground/)
+[![MCP server](https://img.shields.io/badge/MCP-server-6e56cf)](https://joaquincuevas.github.io/clarent/integrations/mcp/)
+[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)](#install)
 [![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![python: >=3.11](https://img.shields.io/badge/python-%E2%89%A53.11-blue.svg)](pyproject.toml)
 [![good first issues](https://img.shields.io/github/issues/Joaquincuevas/clarent/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/clarent/labels/good%20first%20issue)
@@ -24,8 +28,10 @@ Clarent has outside contributors and wants more. **A method, a fix, a translatio
 all count**, and every contributor is listed below.
 
 - 🟢 [Good first issues](https://github.com/Joaquincuevas/clarent/labels/good%20first%20issue): new methods (Pugh,
-  Key Assumptions Check, Delphi, Ishikawa…), CLI features, docs and Spanish translations, each with acceptance
-  criteria.
+  Key Assumptions Check, Delphi, Ishikawa, bow-tie, House of Quality, Design Structure Matrix…), docs and Spanish
+  translations, each with acceptance criteria.
+- 🌱 [First-timers-only](https://github.com/Joaquincuevas/clarent/labels/first-timers-only): issues kept for people
+  who have never contributed here. Comment to claim one before you start.
 - ⚡ [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/clarent?quickstart=1):
   the tests run when the container starts.
 - 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) ·

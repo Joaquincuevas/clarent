@@ -4,6 +4,10 @@
 
 [![ci](https://github.com/Joaquincuevas/clarent/actions/workflows/ci.yml/badge.svg)](https://github.com/Joaquincuevas/clarent/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/clarent-methods.svg)](https://pypi.org/project/clarent-methods/)
+[![docs](https://img.shields.io/badge/docs-joaquincuevas.github.io%2Fclarent-informational)](https://joaquincuevas.github.io/clarent/)
+[![pruébalo en el navegador](https://img.shields.io/badge/playground-pru%C3%A9balo%20en%20el%20navegador-ff8c00)](https://joaquincuevas.github.io/clarent/playground/)
+[![MCP server](https://img.shields.io/badge/MCP-server-6e56cf)](https://joaquincuevas.github.io/clarent/integrations/mcp/)
+[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)](#instalación)
 [![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![python: >=3.11](https://img.shields.io/badge/python-%E2%89%A53.11-blue.svg)](pyproject.toml)
 [![good first issues](https://img.shields.io/github/issues/Joaquincuevas/clarent/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/clarent/labels/good%20first%20issue)
@@ -24,8 +28,10 @@ Clarent ya tiene colaboradores externos y busca más. **Cuentan un método, un a
 documentación o un ejemplo real**, y cada colaborador aparece más abajo.
 
 - 🟢 [Good first issues](https://github.com/Joaquincuevas/clarent/labels/good%20first%20issue): métodos nuevos (Pugh,
-  Key Assumptions Check, Delphi, Ishikawa…), funciones del CLI, documentación y traducciones, cada uno con criterios
-  de aceptación.
+  Key Assumptions Check, Delphi, Ishikawa, bow-tie, House of Quality, Design Structure Matrix…), documentación y
+  traducciones, cada uno con criterios de aceptación.
+- 🌱 [First-timers-only](https://github.com/Joaquincuevas/clarent/labels/first-timers-only): issues reservados para
+  quien nunca ha contribuido aquí. Comenta para tomar uno antes de empezar.
 - ⚡ [![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/clarent?quickstart=1):
   las pruebas corren al iniciar el contenedor.
 - 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés) ·

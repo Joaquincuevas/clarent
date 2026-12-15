@@ -211,6 +211,33 @@ class ParseTests(Workdir):
                 self.assertRejectsInput(lambda d, bad=bad: d["attacks"][0].update(impact=bad))
                 self.assertRejectsInput(lambda d, bad=bad: d["attacks"][0].update(plausibility=bad))
 
+    def test_skipped_classes_object_is_normalized_with_warning(self):
+        d = self.data()
+        d["skipped_classes"] = {"abuse": "internal only", "scale": ""}
+        f = parse(d, self.tmp)
+        self.assertEqual(f.skipped, (model.Skipped("abuse", "internal only"),))
+        self.assertTrue(any("skipped_classes" in w and "list of {class, reason}" in w for w in f.warnings))
+        self.assertIn(i18n.t("w_skip_no_reason", name="scale"), f.warnings)
+        d["skipped_classes"] = {"nope": "x"}
+        with self.assertRaisesRegex(RedTeamError, "'class' must be one of"):
+            parse(d, self.tmp)
+
+    def test_skipped_classes_list_needs_no_warning(self):
+        d = self.data()
+        d["skipped_classes"] = [{"class": "abuse", "reason": "internal only"}]
+        f = parse(d, self.tmp)
+        self.assertEqual(f.skipped, (model.Skipped("abuse", "internal only"),))
+        self.assertEqual(f.warnings, ())
+        d["skipped_classes"] = []
+        self.assertEqual(parse(d, self.tmp).skipped, ())
+
+    def test_skipped_classes_wrong_type(self):
+        d = self.data()
+        d["skipped_classes"] = "abuse"
+        with self.assertRaisesRegex(RedTeamError, "skipped_classes") as err:
+            parse(d, self.tmp)
+        self.assertNotIn("non-empty", str(err.exception))
+
     def test_skipped_class_without_reason_warns_and_does_not_count(self):
         d = self.data()
         d["skipped_classes"] = [{"class": "abuse", "reason": ""}]

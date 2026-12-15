@@ -376,3 +376,5 @@ A new method is one folder, one card, one engine, tests and an example. Start wi
 ## License<!-- id: license -->
 
 Apache-2.0. See [`LICENSE`](LICENSE).
+
+<!-- mcp-name: io.github.Joaquincuevas/clarent -->

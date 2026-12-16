@@ -1,4 +1,4 @@
-"""MCP server: every Clarent method as a tool, for Claude Code, Cursor and other MCP clients.
+"""MCP server: each enabled Clarent method as a tool, for Claude Code, Cursor and other MCP clients.
 
     pip install 'clarent-methods[mcp]'
     clarent mcp                      # stdio transport
@@ -9,6 +9,7 @@ client passes, so a method's output never mixes with the protocol on stdout, and
 """
 from __future__ import annotations
 
+import argparse
 import os
 import subprocess
 import sys
@@ -61,7 +62,14 @@ SHELL_WARNING = ("\n\nWARNING: `intent verify` and `intent hook` run the shell c
                  "`verification`. Only verify contracts you trust.")
 
 
-def build_server():
+def served_methods(include_experimental: bool = False) -> list[registry.Method]:
+    """Return methods enabled for MCP, excluding experimental methods by default."""
+    return [m for m in registry.discover()
+            if m.manifest.get("surfaces", {}).get("mcp") is True
+            and (include_experimental or m.manifest.get("status") != "experimental")]
+
+
+def build_server(include_experimental: bool = False):
     try:
         from mcp.server.mcpserver import MCPServer
         from mcp.types import ToolAnnotations
@@ -71,13 +79,15 @@ def build_server():
                        instructions="Classic decision and engineering methods with deterministic engines. "
                                     "Each tool runs one method's CLI; read its description for the subcommands.")
 
+    methods = served_methods(include_experimental)
+
     def list_methods() -> list[dict]:
-        """List the Clarent methods with their status and summary."""
+        """List the served Clarent methods with their status and summary."""
         return [{"id": m.id, "status": m.manifest.get("status"), "summary": m.manifest.get("summary")}
-                for m in registry.discover()]
+                for m in methods]
 
     server.add_tool(list_methods, name="list_methods")
-    for m in registry.discover():
+    for m in methods:
         desc = tool_description(m) + (SHELL_WARNING if m.id == "intent" else "")
         # not read-only: init/collect/log write files, and intent runs commands (found by this PR's own red team)
         server.add_tool(_make_tool(m.id), name=m.id.replace("-", "_"), description=desc,
@@ -87,7 +97,11 @@ def build_server():
 
 
 def main(argv: list[str] | None = None) -> int:
-    build_server().run("stdio")
+    parser = argparse.ArgumentParser(prog="clarent mcp", description="Start the MCP server over stdio.")
+    parser.add_argument("--include-experimental", action="store_true",
+                        help="also serve experimental methods with MCP enabled in their manifests")
+    options = parser.parse_args(argv)
+    build_server(include_experimental=options.include_experimental).run("stdio")
     return 0
 
 

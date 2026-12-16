@@ -5,6 +5,7 @@ import os
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -18,6 +19,35 @@ try:
     HAVE_MCP = True
 except ImportError:
     HAVE_MCP = False
+
+
+class ServedMethods(unittest.TestCase):
+    def test_default_methods_match_manifests(self):
+        expected = {m.id for m in mcp_server.registry.discover()
+                    if m.manifest["surfaces"]["mcp"] and m.manifest["status"] != "experimental"}
+        self.assertEqual(expected, {"aar", "ach", "intent", "kt", "rcf", "redteam", "spc", "triz-matrix"})
+        self.assertEqual({m.id for m in mcp_server.served_methods()}, expected)
+
+    def test_flag_and_list_methods_match_registered_tools(self):
+        def method(name, status, enabled):
+            return mcp_server.registry.Method(name, ROOT, {"status": status, "surfaces": {"mcp": enabled}})
+
+        methods = [method("normal-tool", "beta", True), method("disabled", "beta", False),
+                   method("preview", "experimental", True), method("hidden", "experimental", False)]
+        for args, expected in [([], {"normal-tool"}), (["--include-experimental"], {"normal-tool", "preview"})]:
+            with self.subTest(args=args):
+                modules = {"mcp.server.mcpserver": Mock(), "mcp.types": Mock()}
+                with (
+                    patch.dict(sys.modules, modules),
+                    patch.object(mcp_server.registry, "discover", return_value=methods),
+                    patch.object(mcp_server, "tool_description", return_value="test"),
+                ):
+                    mcp_server.main(args)
+                    server = modules["mcp.server.mcpserver"].MCPServer.return_value
+                    tools = {call.kwargs["name"]: call.args[0] for call in server.add_tool.call_args_list}
+                    listed = {m["id"] for m in tools.pop("list_methods")()}
+                self.assertEqual(listed, expected)
+                self.assertEqual(set(tools), {name.replace("-", "_") for name in listed})
 
 
 class RunMethod(unittest.TestCase):
@@ -48,7 +78,7 @@ class RunMethod(unittest.TestCase):
 
 @unittest.skipUnless(HAVE_MCP, "the mcp extra is not installed")
 class Stdio(unittest.TestCase):
-    def test_lists_every_method_and_calls_one(self):
+    def test_lists_served_methods_and_calls_one(self):
         async def go():
             env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
             params = StdioServerParameters(command=sys.executable, args=["-m", "clarent", "mcp"], env=env)
@@ -59,8 +89,8 @@ class Stdio(unittest.TestCase):
                     res = await s.call_tool("spc", {"args": ["falsealarm", "--series", "50"], "cwd": str(ROOT)})
                     return names, res
         names, res = asyncio.run(go())
-        ids = {m.id.replace("-", "_") for m in mcp_server.registry.discover()}
-        self.assertTrue(ids | {"list_methods"} <= names)
+        ids = {m.id.replace("-", "_") for m in mcp_server.served_methods()}
+        self.assertEqual(names, ids | {"list_methods"})
         text = res.structured_content if res.structured_content else json.loads(res.content[0].text)
         payload = text.get("result", text)
         self.assertEqual(payload["exit_code"], 0)

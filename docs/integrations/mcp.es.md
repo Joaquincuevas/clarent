@@ -1,7 +1,7 @@
 # Servidor MCP
 
-Cada método de Clarent como herramienta MCP, para Claude Code, Cursor y otros clientes. Es opcional: el núcleo
-sigue usando solo la biblioteca estándar y únicamente este servidor necesita una dependencia.
+El servidor MCP opcional ofrece métodos de Clarent a Claude Code, Cursor y otros clientes MCP.
+Solo el servidor necesita una dependencia adicional.
 
 ```bash
 pip install 'clarent-methods[mcp]'      # agrega mcp>=2,<3
@@ -10,8 +10,12 @@ clarent mcp                              # servidor stdio
 
 ## Herramientas
 
-- `list_methods`: ids, estado y resumen.
-- Una herramienta por método (`ach`, `aar`, `intent`, `rcf`, `redteam`, `spc`, `triz_matrix`). Recibe `args` (la
+Por defecto, el servidor ofrece los métodos que tienen `mcp = true` en la sección `[surfaces]` de
+`method.toml` y cuyo estado no es `experimental`. Con `clarent mcp --include-experimental` también se
+incluyen los métodos experimentales que tengan `mcp = true`. Actualmente ninguno lo tiene activado.
+
+- `list_methods` devuelve el identificador, el estado y el resumen de cada método disponible en el servidor.
+- Una herramienta por método (`ach`, `aar`, `intent`, `rcf`, `redteam`, `spc`, `triz_matrix`, `kt`). Recibe `args` (la
   línea de comandos después de `clarent <método>`, como lista), `cwd` (donde se resuelven las rutas relativas) y
   `lang` opcional (`en` o `es`). Devuelve `exit_code`, `stdout` y `stderr` del CLI real. La descripción incluye el
   `--help` del método.

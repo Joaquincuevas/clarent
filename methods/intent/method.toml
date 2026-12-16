@@ -13,7 +13,7 @@ cli = true
 skill = true
 agent = false
 hook = true
-mcp = false
+mcp = true
 action = false
 
 # verification: read = opened and read | exists = confirmed to exist | blocked = exists, server blocks scripts | unverified = from memory

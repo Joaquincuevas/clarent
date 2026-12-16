@@ -31,9 +31,11 @@ one run per case, so anecdotes with numbers, failures included):
   cannot pick it out of the six.
 - rcf on 400 pytest PRs: forecasts were optimistic, and the "similar PRs" idea added nothing over the full history.
 
-Eight methods, ~300 tests, Apache-2.0, Python ≥ 3.11 with no dependencies. Eight people outside the project have
-contributed fixes, a translation, real examples and two experimental methods; new methods (Pugh, Delphi, Key
-Assumptions Check, bow-tie, House of Quality…) are open as good first issues with acceptance criteria.
+Eight methods plus four experimental ones, ~390 tests, Apache-2.0, Python ≥ 3.11 with no dependencies. Ten people
+outside the project have contributed fixes, a translation, real examples and four experimental methods; new methods
+(Pugh, Key Assumptions Check, bow-tie, House of Quality…) are open as good first issues with acceptance criteria.
+
+48-second video: https://joaquincuevas.github.io/clarent/assets/clarent-demo.mp4
 
 [Disclose here how the project was built, including any use of Claude Code.]
 

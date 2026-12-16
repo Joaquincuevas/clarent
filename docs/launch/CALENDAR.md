@@ -24,6 +24,8 @@ UTC−3 in summer)**. Every post links to the repo's good first issues. The same
 
 ## Week 2 (Dec 14–18): clarent
 
+Superseded on Dec 16: Clarent's dates are now in [GROWTH.md](GROWTH.md#dates).
+
 | Day | Time (Chile) | Channel | Text |
 |---|---|---|---|
 | Mon Dec 14 | 12:00 | GitHub Discussions (Announcements) | `clarent/docs/launch/contribute.md` |

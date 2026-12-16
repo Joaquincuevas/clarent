@@ -8,7 +8,7 @@ Métodos clásicos de decisión e ingeniería (CIA/Heuer, militar, Toyota, NASA,
 - Idioma: producto en inglés; research/ en español; READMEs en/es con IDs de sección sincronizados.
 
 ## Identidad y git (no negociable)
-- Mis commits: autor y committer "Joaquin Cuevas Muñoz <jjcuevas@miuandes.cl>". Sin Co-Authored-By ni atribución a Claude o a otra IA, en ningún commit, PR, comentario, rama ni tag. Verifica con git log --format=full.
+- Mis commits: autor y committer "Joaquin Cuevas Muñoz <104908303+Joaquincuevas@users.noreply.github.com>". Sin Co-Authored-By ni atribución a Claude o a otra IA, en ningún commit, PR, comentario, rama ni tag. Verifica con git log --format=full.
 - Mis ramas: merge local con --no-ff y push normal a main. Nunca gh pr merge en mis ramas.
 - PRs externos: gh pr merge --squash (el contribuidor queda como autor; GitHub como committer está bien).
 - main tiene un ruleset (checks requeridos, bloqueo de force push y de borrado, bypass de admin). Nunca force push a main ni --admin sin que yo lo pida.

@@ -126,10 +126,16 @@ def _chart(a) -> int:
     text = (json.dumps(engine.to_dict(res), indent=2, ensure_ascii=False) + "\n" if a.format == "json"
             else render.markdown(s, res))
     if a.svg:
-        Path(a.svg).write_text(render.svg(s, res), encoding="utf-8")
+        try:
+            Path(a.svg).write_text(render.svg(s, res), encoding="utf-8")
+        except OSError as exc:
+            raise SPCError(f"{a.svg}: {exc.strerror or exc}")
         print(t("svg_written", path=a.svg), file=sys.stderr)
     if a.out:
-        Path(a.out).write_text(text, encoding="utf-8")
+        try:
+            Path(a.out).write_text(text, encoding="utf-8")
+        except OSError as exc:
+            raise SPCError(f"{a.out}: {exc.strerror or exc}")
         print(t("report_written", path=a.out))
     else:
         _out(text)

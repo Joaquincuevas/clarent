@@ -64,7 +64,10 @@ def _score(args: argparse.Namespace) -> int:
     text = (json.dumps(result, indent=2, ensure_ascii=False) + "\n" if args.format == "json"
             else engine.render(result, lang=args.lang))
     if args.out:
-        Path(args.out).write_text(text, encoding="utf-8")
+        try:
+            Path(args.out).write_text(text, encoding="utf-8")
+        except OSError as exc:
+            raise engine.BrierError(f"{args.out}: {exc.strerror or exc}")
     else:
         print(text, end="")
     return 0

@@ -142,7 +142,10 @@ def _check(a) -> int:
     out = (json.dumps(engine.to_dict(res, f.title), indent=2, ensure_ascii=False)
            if a.format == "json" else render.markdown(f, res))
     if a.out:
-        Path(a.out).write_text(out, encoding="utf-8")
+        try:
+            Path(a.out).write_text(out, encoding="utf-8")
+        except OSError as exc:
+            raise RedTeamError(f"{a.out}: {exc.strerror or exc}")
         print(t("report_written", path=a.out))
     else:
         _out(out)
@@ -163,7 +166,10 @@ def _compare(a) -> int:
     out = (json.dumps(compare_mod.to_dict(c), indent=2, ensure_ascii=False)
            if a.format == "json" else compare_mod.text(c))
     if a.out:
-        Path(a.out).write_text(out + "\n", encoding="utf-8")
+        try:
+            Path(a.out).write_text(out + "\n", encoding="utf-8")
+        except OSError as exc:
+            raise RedTeamError(f"{a.out}: {exc.strerror or exc}")
         print(t("report_written", path=a.out))
     else:
         _out(out)

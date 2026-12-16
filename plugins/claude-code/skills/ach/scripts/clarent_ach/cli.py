@@ -85,7 +85,10 @@ def _score(a) -> int:
     out = (json.dumps(engine.to_dict(res), indent=2, ensure_ascii=False)
            if a.format == "json" else render.markdown(an, res))
     if a.out:
-        Path(a.out).write_text(out, encoding="utf-8")
+        try:
+            Path(a.out).write_text(out, encoding="utf-8")
+        except OSError as exc:
+            raise ACHError(f"{a.out}: {exc.strerror or exc}")
         print(t("report_written", path=a.out))
     else:
         if hasattr(sys.stdout, "reconfigure"):

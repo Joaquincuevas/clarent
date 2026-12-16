@@ -16,6 +16,10 @@
 [![All Contributors](https://img.shields.io/badge/all_contributors-11-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
+[![Clarent en 48 segundos: el problema, cómo funciona, los doce métodos, un ejemplo real de TRIZ, la hoja de ruta](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/assets/promo.gif)](https://joaquincuevas.github.io/clarent/assets/clarent-demo.mp4)
+
+<sub>Haz clic para ver el video completo de 48 segundos (en inglés). Cada línea sale de este repositorio; [`demo-video/`](demo-video/) (Remotion) lo regenera.</sub>
+
 ![clarent ach puntuando el ejemplo flaky-test y luego listando las siguientes pruebas a ejecutar](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/demo/ach.gif)
 
 <sub>Salida real de `clarent ach` sobre el ejemplo sintético flaky-test; solo la velocidad de tecleo y las pausas están escenificadas ([`docs/demo/make_ach_gif.py`](docs/demo/make_ach_gif.py) lo regenera).</sub>

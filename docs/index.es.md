@@ -4,6 +4,10 @@ Métodos clásicos de decisión e ingeniería (análisis de la CIA, doctrina del
 TRIZ soviético) como **comandos que calculan**. Un modelo o una persona propone; un motor determinista puntúa,
 valida y rechaza lo que no tiene evidencia. Dentro de los motores no corre ningún modelo.
 
+<video controls muted playsinline preload="metadata" poster="../assets/social-preview.png" width="100%" src="../assets/clarent-demo.mp4"></video>
+
+<sub>Clarent en 48 segundos (en inglés). Cada línea del video sale de este repositorio.</sub>
+
 | Método | Origen | Qué hace |
 |---|---|---|
 | [`ach`](methods/ach.md) | Heuer, CIA | Ordena causas rivales de un bug por la evidencia que las contradice y elige la siguiente prueba. |

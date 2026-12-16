@@ -1,5 +1,7 @@
 # X (thread)
 
+Attach `docs/assets/clarent-demo.mp4` to tweet 1 (native video).
+
 ```
 1/ Agents (and people) debug by anchoring on the first plausible cause.
 The CIA wrote a method against exactly that: Analysis of Competing Hypotheses.
@@ -17,6 +19,7 @@ only 5/10. Full eval with the failures is in the repo.
 ```
 
 ```
-4/ 8 methods, stdlib Python, Apache-2.0. Next methods (Pugh, Delphi, Ishikawa, CARVER) are open good first issues:
+4/ 8 methods + 4 experimental, stdlib Python, Apache-2.0, 10 outside contributors. Next methods (Pugh, Ishikawa,
+bow-tie, House of Quality) are open good first issues:
 https://github.com/Joaquincuevas/clarent
 ```

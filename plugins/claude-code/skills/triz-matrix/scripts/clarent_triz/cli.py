@@ -62,7 +62,10 @@ def register(sub: argparse._SubParsersAction) -> None:
 def _emit(a, text: str) -> int:
     out = getattr(a, "out", None)
     if out:
-        Path(out).write_text(text, encoding="utf-8", newline="\n")
+        try:
+            Path(out).write_text(text, encoding="utf-8", newline="\n")
+        except OSError as exc:
+            raise TrizError(f"{out}: {exc.strerror or exc}")
         print(f"report written to {out}")
     else:
         print(text)

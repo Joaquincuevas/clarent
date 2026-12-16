@@ -31,7 +31,11 @@ def _run(args: argparse.Namespace) -> int:
         return 2
     text = json.dumps(result, indent=2, ensure_ascii=False) + "\n" if args.format == "json" else engine.render(result)
     if args.out:
-        Path(args.out).write_text(text, encoding="utf-8")
+        try:
+            Path(args.out).write_text(text, encoding="utf-8")
+        except OSError as exc:
+            print(f"error: {args.out}: {exc.strerror or exc}", file=sys.stderr)
+            return 2
     else:
         print(text, end="")
     return 0

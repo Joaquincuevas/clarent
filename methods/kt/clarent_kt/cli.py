@@ -47,7 +47,10 @@ def register(sub: argparse._SubParsersAction) -> None:
 
 def _out(text: str, path: str | None) -> None:
     if path:
-        Path(path).write_text(text, encoding="utf-8")
+        try:
+            Path(path).write_text(text, encoding="utf-8")
+        except OSError as exc:
+            raise KTError(f"{path}: {exc.strerror or exc}")
         print(t("report_written", path=path))
     else:
         print(text, end="" if text.endswith("\n") else "\n")

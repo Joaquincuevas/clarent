@@ -164,7 +164,10 @@ def _report(a) -> int:
     r = engine.review(data, repo=_repo(a), incident=_incident(a.incident))
     text = report(data, r)
     if a.out:
-        Path(a.out).write_text(text, encoding="utf-8")
+        try:
+            Path(a.out).write_text(text, encoding="utf-8")
+        except OSError as exc:
+            raise AARError(f"{a.out}: {exc.strerror or exc}")
     else:
         print(text, end="")
     return 1 if r.errors else 0

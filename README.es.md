@@ -13,7 +13,7 @@
 [![good first issues](https://img.shields.io/github/issues/Joaquincuevas/clarent/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/clarent/labels/good%20first%20issue)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-10-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-11-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 ![clarent ach puntuando el ejemplo flaky-test y luego listando las siguientes pruebas a ejecutar](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/demo/ach.gif)
@@ -330,6 +330,7 @@ El ranking es juicio del autor, no una medición; las puntuaciones, los criterio
 - [KiranSinha872](https://github.com/KiranSinha872): en `brier`, un intervalo bootstrap con semilla decide el veredicto frente a la tasa base ([#57](https://github.com/Joaquincuevas/clarent/pull/57)).
 - [ktwu1997](https://github.com/ktwu1997): en `brier`, el bootstrap recalcula la tasa base en cada remuestreo, así que el intervalo incluye su incertidumbre ([#61](https://github.com/Joaquincuevas/clarent/pull/61)).
 - [priyanshiranawat15](https://github.com/priyanshiranawat15): `delphi`, rondas de estimaciones anónimas con convergencia por IQR y valores atípicos que deben justificarse ([#77](https://github.com/Joaquincuevas/clarent/pull/77)); `carver`, priorización defensiva de tus propios activos con una prueba de sensibilidad ±1 del primer lugar ([#78](https://github.com/Joaquincuevas/clarent/pull/78)).
+- [hunkyukang](https://github.com/hunkyukang): en `redteam`, `skipped_classes` escrito como objeto clase-motivo ya no rechaza todo el archivo de hallazgos ([#72](https://github.com/Joaquincuevas/clarent/pull/72)).
 
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
 <!-- prettier-ignore-start -->
@@ -349,6 +350,7 @@ El ranking es juicio del autor, no una medición; las puntuaciones, los criterio
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/KiranSinha872"><img src="https://avatars.githubusercontent.com/u/231606215?v=4&size=80" width="80px" height="80px" alt="KiranSinha"/><br /><sub><b>KiranSinha</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=KiranSinha872" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/ktwu1997"><img src="https://avatars.githubusercontent.com/u/136313490?v=4&size=80" width="80px" height="80px" alt="ktwu1997"/><br /><sub><b>ktwu1997</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=ktwu1997" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/priyanshiranawat15"><img src="https://avatars.githubusercontent.com/u/147159890?v=4&size=80" width="80px" height="80px" alt="priyanshiranawat15"/><br /><sub><b>priyanshiranawat15</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=priyanshiranawat15" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/hunkyukang"><img src="https://avatars.githubusercontent.com/u/53483069?v=4&size=80" width="80px" height="80px" alt="hunkyukang"/><br /><sub><b>hunkyukang</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=hunkyukang" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>

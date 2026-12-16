@@ -17,6 +17,7 @@ All notable changes to this project are documented here. The format follows
 
 - `brier`: the bootstrap behind the base-rate verdict recomputes the base rate in each resample, so the interval includes the uncertainty in the base rate; seed and resample count are unchanged, by [ktwu1997](https://github.com/ktwu1997) (#61, closes #60).
 - `redteam`: `skipped_classes` written as an object mapping classes to reasons is converted to the list form with a warning instead of refusing the whole findings file, and a wrong-typed value gets an accurate message, by [hunkyukang](https://github.com/hunkyukang) (#72, closes #26).
+- Every method's `--out` and `--svg` report an unwritable path as `error: <path>: <reason>` with exit code 2 instead of a traceback, by [lowjiahao727-star](https://github.com/lowjiahao727-star) (#99, closes #88).
 
 ## [0.4.0] - 2026-12-08
 

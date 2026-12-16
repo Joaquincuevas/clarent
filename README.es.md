@@ -13,7 +13,7 @@
 [![good first issues](https://img.shields.io/github/issues/Joaquincuevas/clarent/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/clarent/labels/good%20first%20issue)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-11-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-12-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 [![Clarent en 48 segundos: el problema, cómo funciona, los doce métodos, un ejemplo real de TRIZ, la hoja de ruta](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/assets/promo.gif)](https://joaquincuevas.github.io/clarent/assets/clarent-demo.mp4)
@@ -335,6 +335,7 @@ El ranking es juicio del autor, no una medición; las puntuaciones, los criterio
 - [ktwu1997](https://github.com/ktwu1997): en `brier`, el bootstrap recalcula la tasa base en cada remuestreo, así que el intervalo incluye su incertidumbre ([#61](https://github.com/Joaquincuevas/clarent/pull/61)).
 - [priyanshiranawat15](https://github.com/priyanshiranawat15): `delphi`, rondas de estimaciones anónimas con convergencia por IQR y valores atípicos que deben justificarse ([#77](https://github.com/Joaquincuevas/clarent/pull/77)); `carver`, priorización defensiva de tus propios activos con una prueba de sensibilidad ±1 del primer lugar ([#78](https://github.com/Joaquincuevas/clarent/pull/78)).
 - [hunkyukang](https://github.com/hunkyukang): en `redteam`, `skipped_classes` escrito como objeto clase-motivo ya no rechaza todo el archivo de hallazgos ([#72](https://github.com/Joaquincuevas/clarent/pull/72)).
+- [lowjiahao727-star](https://github.com/lowjiahao727-star): en todos los métodos, una ruta de `--out` o `--svg` que no se puede escribir sale con código 2 y sin traceback ([#99](https://github.com/Joaquincuevas/clarent/pull/99)).
 
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
 <!-- prettier-ignore-start -->
@@ -355,6 +356,7 @@ El ranking es juicio del autor, no una medición; las puntuaciones, los criterio
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/ktwu1997"><img src="https://avatars.githubusercontent.com/u/136313490?v=4&size=80" width="80px" height="80px" alt="ktwu1997"/><br /><sub><b>ktwu1997</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=ktwu1997" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/priyanshiranawat15"><img src="https://avatars.githubusercontent.com/u/147159890?v=4&size=80" width="80px" height="80px" alt="priyanshiranawat15"/><br /><sub><b>priyanshiranawat15</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=priyanshiranawat15" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/hunkyukang"><img src="https://avatars.githubusercontent.com/u/53483069?v=4&size=80" width="80px" height="80px" alt="hunkyukang"/><br /><sub><b>hunkyukang</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=hunkyukang" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/lowjiahao727-star"><img src="https://avatars.githubusercontent.com/u/246082724?v=4&size=80" width="80px" height="80px" alt="lowjiahao727-star"/><br /><sub><b>lowjiahao727-star</b></sub></a><br /><a href="https://github.com/Joaquincuevas/clarent/commits?author=lowjiahao727-star" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>

@@ -20,6 +20,10 @@
 
 <sub>Salida real de `clarent ach` sobre el ejemplo sintético flaky-test; solo la velocidad de tecleo y las pausas están escenificadas ([`docs/demo/make_ach_gif.py`](docs/demo/make_ach_gif.py) lo regenera).</sub>
 
+[![Clarent en 48 segundos: el problema, cómo funciona, los doce métodos, un ejemplo real de TRIZ, la hoja de ruta](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/demo-video/out/promo.gif)](https://github.com/Joaquincuevas/clarent/blob/main/demo-video/out/clarent-demo.mp4)
+
+<sub>Haz clic para ver el video completo de 48 segundos (en inglés). Cada línea sale de este repositorio; [`demo-video/`](demo-video/) (Remotion) lo regenera.</sub>
+
 **Métodos clásicos de decisión, optimización e ingeniería, como herramientas que calculan, no prompts que suenan inteligentes.**
 
 ## Contribuye<!-- id: contribute-now -->

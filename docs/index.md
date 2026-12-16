@@ -4,6 +4,10 @@ Classic decision and engineering methods (CIA analysis, US Army doctrine, Toyota
 **commands that compute**. A model or a person proposes; a deterministic engine scores, validates and refuses what
 has no evidence. No model runs inside the engines.
 
+<video controls muted playsinline preload="metadata" poster="assets/social-preview.png" width="100%" src="assets/clarent-demo.mp4"></video>
+
+<sub>Clarent in 48 seconds. Every line in the video comes from this repository.</sub>
+
 | Method | Origin | What it does |
 |---|---|---|
 | [`ach`](methods/ach.md) | Heuer, CIA | Ranks rival causes of a bug by contradicting evidence and picks the next test. |

@@ -1,4 +1,2 @@
 node_modules/
-out/*
-!out/clarent-demo.mp4
-!out/promo.gif
+out/

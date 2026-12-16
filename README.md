@@ -16,13 +16,13 @@ English | [Español](https://github.com/Joaquincuevas/clarent/blob/main/README.e
 [![All Contributors](https://img.shields.io/badge/all_contributors-11-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
+[![Clarent in 48 seconds: the problem, how it works, the twelve methods, a real TRIZ example, the roadmap](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/assets/promo.gif)](https://joaquincuevas.github.io/clarent/assets/clarent-demo.mp4)
+
+<sub>Click for the full 48-second video. Every line in it comes from this repository; [`demo-video/`](demo-video/) (Remotion) regenerates it.</sub>
+
 ![clarent ach scoring the flaky-test example, then listing the next tests to run](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/demo/ach.gif)
 
 <sub>Real output of `clarent ach` on the synthetic flaky-test example; only typing speed and pauses are staged ([`docs/demo/make_ach_gif.py`](docs/demo/make_ach_gif.py) regenerates it).</sub>
-
-[![Clarent in 48 seconds: the problem, how it works, the twelve methods, a real TRIZ example, the roadmap](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/demo-video/out/promo.gif)](https://github.com/Joaquincuevas/clarent/blob/main/demo-video/out/clarent-demo.mp4)
-
-<sub>Click for the full 48-second video. Every line in it comes from this repository; [`demo-video/`](demo-video/) (Remotion) regenerates it.</sub>
 
 **Classic decision, optimization and engineering methods — as tools that compute, not prompts that sound smart.**
 

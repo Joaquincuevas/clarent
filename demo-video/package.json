@@ -5,8 +5,8 @@
   "description": "Remotion source for the Clarent demo video (not part of the Python package)",
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts ClarentDemo out/clarent-demo.mp4",
-    "gif": "remotion render src/index.ts ClarentPromo out/promo.gif --codec=gif --every-nth-frame=2 --scale=0.5"
+    "render": "remotion render src/index.ts ClarentDemo ../docs/assets/clarent-demo.mp4",
+    "gif": "remotion render src/index.ts ClarentPromo out/promo-remotion.gif --codec=gif --every-nth-frame=2 --scale=0.5"
   },
   "dependencies": {
     "@remotion/cli": "4.0.290",

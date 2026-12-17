@@ -1,0 +1,24 @@
+import unittest
+
+from methods.qfd.clarent_qfd.cli import _rank, _validate
+
+
+class QfdTests(unittest.TestCase):
+    def test_rank_and_unserved_need(self):
+        needs, requirements, cells, roof = _validate({"needs": [{"id": "N1", "text": "A", "weight": 5}, {"id": "N2", "text": "B", "weight": 2}], "requirements": [{"id": "TR1", "text": "X"}, {"id": "TR2", "text": "Y"}], "cells": [{"need": "N1", "requirement": "TR1", "value": 9, "reason": "direct"}]})
+        result = _rank(needs, requirements, cells, roof)
+        self.assertEqual(result["ranking"][0]["id"], "TR1")
+        self.assertIn("N2", result["unserved"])
+        self.assertIn("TR2", result["empty_requirements"])
+
+    def test_invalid_relationship_rejected(self):
+        with self.assertRaises(ValueError):
+            _validate({"needs": [{"id": "N1", "text": "A", "weight": 1}], "requirements": [{"id": "TR1", "text": "X"}], "cells": [{"need": "N1", "requirement": "TR1", "value": 4, "reason": "bad"}]})
+
+    def test_unknown_need_rejected(self):
+        with self.assertRaises(ValueError):
+            _validate({"needs": [{"id": "N1", "text": "A", "weight": 1}], "requirements": [{"id": "TR1", "text": "X"}], "cells": [{"need": "N9", "requirement": "TR1", "value": 9, "reason": "bad"}]})
+
+
+if __name__ == "__main__":
+    unittest.main()

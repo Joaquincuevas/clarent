@@ -1,0 +1,27 @@
+id = "qfd"
+name = "House of Quality"
+version = "0.1.0"
+family = "lean"
+status = "experimental"
+summary = "Rank technical requirements from weighted user needs."
+
+[python]
+module = "clarent_qfd"
+
+[surfaces]
+cli = true
+skill = false
+agent = false
+hook = false
+mcp = false
+action = false
+
+[[sources]]
+title = "Akao, Quality Function Deployment (1990)"
+citation = "ISBN-10 0915299410"
+verification = "exists"
+
+[novelty]
+checked_on = "2026-12-17"
+status = "none"
+evidence = "A direct implementation was not found; no prior art scan was performed."

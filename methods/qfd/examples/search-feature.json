@@ -1,0 +1,17 @@
+{
+  "needs": [
+    {"id": "N1", "text": "find relevant results", "weight": 5},
+    {"id": "N2", "text": "return results quickly", "weight": 4},
+    {"id": "N4", "text": "search my own drafts", "weight": 2}
+  ],
+  "requirements": [
+    {"id": "TR1", "text": "query p95"},
+    {"id": "TR2", "text": "index update latency"}
+  ],
+  "cells": [
+    {"need": "N1", "requirement": "TR1", "value": 9, "reason": "Fast query execution improves result retrieval"},
+    {"need": "N2", "requirement": "TR1", "value": 3, "reason": "Tail latency is tied to query speed"},
+    {"need": "N1", "requirement": "TR2", "value": 3, "reason": "Fresh indexing improves available results"}
+  ],
+  "roof": []
+}

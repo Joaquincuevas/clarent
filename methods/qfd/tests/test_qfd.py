@@ -44,6 +44,14 @@ class QfdTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "9, 3, or 1"):
             _validate({**base, "cells": [{"need": "N1", "requirement": "TR1", "value": True, "reason": "bad"}]})
 
+    def test_rejects_non_string_relationship_ids(self):
+        with self.assertRaisesRegex(ValueError, "IDs must be strings"):
+            _validate({
+                "needs": [{"id": "N1", "text": "A", "weight": 5}],
+                "requirements": [{"id": "TR1", "text": "X"}],
+                "cells": [{"need": [], "requirement": "TR1", "value": 9, "reason": "bad"}],
+            })
+
 
 if __name__ == "__main__":
     unittest.main()

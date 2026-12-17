@@ -1,0 +1,14 @@
+{
+  "frs": [
+    {"id": "FR1", "text": "p99 < 20 ms"},
+    {"id": "FR2", "text": "Predictable capacity"}
+  ],
+  "dps": [
+    {"id": "DP1", "text": "eviction policy"},
+    {"id": "DP2", "text": "TTL"}
+  ],
+  "cells": [
+    {"fr": "FR1", "dp": "DP1", "reason": "Eviction affects request latency"},
+    {"fr": "FR2", "dp": "DP2", "reason": "TTL bounds retained capacity"}
+  ]
+}

@@ -17,7 +17,7 @@ class BowtieTests(unittest.TestCase):
 
     def test_barrier_requires_owner_and_check(self):
         with self.assertRaises(ValueError):
-            _validate({"threats": [{"id": "T1", "text": "bad"}], "consequences": [], "barriers": [{"id": "B1", "paths": ["T1"]}]})
+            _validate({"top_event": "event", "threats": [{"id": "T1", "text": "bad"}], "consequences": [], "barriers": [{"id": "B1", "paths": ["T1"]}]})
 
 
     def test_rejects_non_object_items_and_wrong_barrier_side(self):

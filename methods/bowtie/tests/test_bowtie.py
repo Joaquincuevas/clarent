@@ -26,6 +26,10 @@ class BowtieTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unknown mitigating path"):
             _validate({"top_event": "event", "threats": [{"id": "T1", "text": "bad"}], "consequences": [], "barriers": [{"id": "B1", "owner": "Ops", "check": "test", "side": "mitigating", "paths": ["T1"]}]})
 
+    def test_rejects_non_string_path_ids(self):
+        with self.assertRaisesRegex(ValueError, "unknown preventive path"):
+            _validate({"top_event": "event", "threats": [{"id": "T1", "text": "bad"}], "consequences": [], "barriers": [{"id": "B1", "owner": "Ops", "check": "test", "side": "preventive", "paths": [[]]}]})
+
 
 if __name__ == "__main__":
     unittest.main()

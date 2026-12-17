@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-17
+
+An MCP Registry listing, Spanish output for `brier`, two experimental methods and three fixes; every change except
+the registry listing came from an outside contributor: thanks to maoji-y, priyanshiranawat15, ktwu1997, hunkyukang
+and lowjiahao727-star.
+
 ### Added
 
 - `server.json` and an `mcp-name` marker in the README, so the MCP server can be listed in the official MCP Registry as `io.github.Joaquincuevas/clarent`; a `clarent-methods` alias of the `clarent` command so `uvx --from 'clarent-methods[mcp]' clarent-methods mcp` starts it.
@@ -184,6 +190,7 @@ First public release, published on PyPI as `clarent-methods` (the CLI is still `
 - Standard-library-only runtime: no dependencies, Python >= 3.11.
 - Release workflow publishing to PyPI through Trusted Publishing (OIDC).
 
+[0.4.1]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.4.1
 [0.4.0]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.3.0
 [0.2.1]: https://github.com/Joaquincuevas/clarent/releases/tag/v0.2.1

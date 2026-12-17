@@ -57,39 +57,77 @@ def _validate(data: dict) -> tuple[list[dict], list[dict], list[dict]]:
 
 
 def _check(frs: list[dict], dps: list[dict], cells: list[dict]) -> dict:
-    fr_ids = [x["id"] for x in frs]
-    dp_ids = [x["id"] for x in dps]
-    by_dp = {fr: set() for fr in fr_ids}
+    """Classify the FR/DP matrix by searching valid row and column permutations."""
+    fr_ids = [item["id"] for item in frs]
+    dp_ids = [item["id"] for item in dps]
+    matrix = [[0 for _ in dp_ids] for _ in fr_ids]
     for cell in cells:
-        by_dp[cell["fr"]].add(cell["dp"])
+        matrix[fr_ids.index(cell["fr"])][dp_ids.index(cell["dp"])] = 1
 
-    indegree = {fr: len(by_dp[fr]) for fr in fr_ids}
-    remaining = set(fr_ids)
-    order = []
-    while remaining:
-        ready = sorted(fr for fr in remaining if indegree[fr] <= 1)
-        if not ready:
-            break
-        for fr in ready:
-            remaining.remove(fr)
-            order.append(fr)
-        indegree = {fr: indegree[fr] for fr in remaining}
+    active_cols = [j for j in range(len(dp_ids)) if any(row[j] for row in matrix)]
+    row_has_relation = all(any(row) for row in matrix)
+    col_has_relation = all(any(matrix[i][j] for i in range(len(fr_ids))) for j in active_cols)
+
+    if row_has_relation and len(active_cols) == len(fr_ids):
+        # A diagonal matrix is uncoupled regardless of the labels/order.
+        for row_perm in __import__("itertools").permutations(range(len(fr_ids))):
+            for col_perm in __import__("itertools").permutations(active_cols):
+                if all(matrix[row_perm[i]][col_perm[j]] == (1 if i == j else 0)
+                       for i in range(len(fr_ids)) for j in range(len(fr_ids))):
+                    return {
+                        "classification": "Uncoupled",
+                        "order": [dp_ids[j] for j in col_perm],
+                        "fr_order": [fr_ids[i] for i in row_perm],
+                        "couplings": [],
+                        "warning_extra_dps": len(dps) > len(frs),
+                    }
+
+    triangular = None
+    if row_has_relation and col_has_relation and len(active_cols) == len(fr_ids):
+        from itertools import permutations
+        for row_perm in permutations(range(len(fr_ids))):
+            for col_perm in permutations(active_cols):
+                lower = all(
+                    not matrix[row_perm[i]][col_perm[j]] or j <= i
+                    for i in range(len(fr_ids)) for j in range(len(fr_ids))
+                )
+                upper = all(
+                    not matrix[row_perm[i]][col_perm[j]] or j >= i
+                    for i in range(len(fr_ids)) for j in range(len(fr_ids))
+                )
+                if lower:
+                    triangular = ("Decoupled", row_perm, col_perm)
+                    break
+                if upper:
+                    triangular = ("Decoupled", row_perm, tuple(reversed(col_perm)))
+                    break
+            if triangular:
+                break
 
     couplings = []
-    for fr in fr_ids:
-        deps = sorted(by_dp[fr])
+    for i, fr_id in enumerate(fr_ids):
+        deps = [dp_ids[j] for j, value in enumerate(matrix[i]) if value]
         if len(deps) > 1:
-            couplings.append({"fr": fr, "dps": deps})
+            couplings.append({"fr": fr_id, "dps": deps})
 
-    if len(couplings) == 0:
-        kind = "Uncoupled"
-    elif len(order) == len(fr_ids) or not couplings:
-        kind = "Decoupled"
+    if triangular:
+        kind, row_perm, ordered_cols = triangular
+        order = [dp_ids[j] for j in ordered_cols]
+        fr_order = [fr_ids[i] for i in row_perm]
     else:
         kind = "Coupled"
+        order = []
+        fr_order = fr_ids
 
-    return {"classification": kind, "order": order, "couplings": couplings,
-            "warning_extra_dps": len(dps) > len(frs)}
+    return {
+        "classification": kind,
+        "order": order,
+        "fr_order": fr_order,
+        "couplings": couplings,
+        "warning_extra_dps": len(dps) > len(frs),
+        "warning_empty_frs": [fr_ids[i] for i, row in enumerate(matrix) if not any(row)],
+        "warning_unused_dps": [dp_ids[j] for j in range(len(dp_ids)) if not any(row[j] for row in matrix)],
+    }
 
 
 def register(sub: argparse._SubParsersAction) -> None:
@@ -110,12 +148,16 @@ def _check_file(args) -> int:
     kind = result["classification"]
     print(f"{kind}: " + ("matrix is triangular" if kind == "Decoupled" else "independence classification complete"))
     if result["order"]:
-        names = {x["id"]: x["text"] for x in frs}
-        print("Set order: " + " -> ".join(f"{x} ({names[x]})" for x in result["order"]))
+        names = {x["id"]: x["text"] for x in dps}
+        print("Set DP order: " + " -> ".join(f"{x} ({names[x]})" for x in result["order"]))
     for coupling in result["couplings"]:
         print("Coupling to break for an uncoupled design: " + coupling["fr"] + " depends on " + " and ".join(coupling["dps"]))
     if result["warning_extra_dps"]:
         print("Warning: more design parameters than functional requirements")
+    for fr in result.get("warning_empty_frs", []):
+        print(f"Warning: functional requirement {fr} has no design parameter")
+    for dp in result.get("warning_unused_dps", []):
+        print(f"Warning: design parameter {dp} is unused")
     return 0
 
 

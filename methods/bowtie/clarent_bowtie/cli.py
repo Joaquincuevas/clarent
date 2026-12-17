@@ -52,7 +52,7 @@ def _validate(data: dict) -> tuple[list[dict], list[dict], list[dict]]:
             raise ValueError(f"barrier {identifier} requires a non-empty paths list")
         allowed_ids = threat_ids if side == "preventive" else consequence_ids
         for path in paths:
-            if path not in allowed_ids:
+            if not isinstance(path, str) or path not in allowed_ids:
                 raise ValueError(f"unknown {side} path for barrier {identifier}: {path}")
         dependencies = barrier.get("dependencies", [])
         if not isinstance(dependencies, list) or not all(isinstance(x, str) and x.strip() for x in dependencies):

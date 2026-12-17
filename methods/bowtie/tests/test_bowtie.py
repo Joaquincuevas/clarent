@@ -1,0 +1,24 @@
+import unittest
+
+from methods.bowtie.clarent_bowtie.cli import _check, _validate
+
+
+class BowtieTests(unittest.TestCase):
+    def test_unguarded_and_shared_dependency(self):
+        threats, consequences, barriers = _validate({"threats": [{"id": "T1", "text": "bad command"}], "consequences": [{"id": "C1", "text": "loss"}], "barriers": [{"id": "B1", "owner": "Ops", "check": "restore", "paths": ["T1"], "dependencies": ["bucket"]}, {"id": "B2", "owner": "DB", "check": "test", "paths": ["C1"], "dependencies": ["bucket"]}]})
+        result = _check(threats, consequences, barriers)
+        self.assertEqual(result["shared"][0]["dependencies"], ["bucket"])
+        self.assertEqual(result["threats"][0]["count"], 1)
+        self.assertEqual(result["consequences"][0]["count"], 1)
+
+    def test_unknown_path_rejected(self):
+        with self.assertRaises(ValueError):
+            _validate({"threats": [{"id": "T1", "text": "bad"}], "consequences": [], "barriers": [{"id": "B1", "owner": "Ops", "check": "test", "paths": ["T9"]}]})
+
+    def test_barrier_requires_owner_and_check(self):
+        with self.assertRaises(ValueError):
+            _validate({"threats": [{"id": "T1", "text": "bad"}], "consequences": [], "barriers": [{"id": "B1", "paths": ["T1"]}]})
+
+
+if __name__ == "__main__":
+    unittest.main()

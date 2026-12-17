@@ -19,37 +19,40 @@ def _load(path: str) -> dict:
 
 
 def _validate(data: dict) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
-    needs = data.get("needs")
-    requirements = data.get("requirements")
-    cells = data.get("cells")
-    roof = data.get("roof", [])
+    if not isinstance(data, dict):
+        raise ValueError("top-level JSON value must be an object")
+    needs, requirements, cells, roof = data.get("needs"), data.get("requirements"), data.get("cells"), data.get("roof", [])
     if not isinstance(needs, list) or not needs:
         raise ValueError("needs must be a non-empty list")
     if not isinstance(requirements, list) or not requirements:
         raise ValueError("requirements must be a non-empty list")
-    if not isinstance(cells, list):
-        raise ValueError("cells must be a list")
-    if not isinstance(roof, list):
-        raise ValueError("roof must be a list")
-    need_ids = set()
-    req_ids = set()
+    if not isinstance(cells, list) or not isinstance(roof, list):
+        raise ValueError("cells and roof must be lists")
+
+    need_ids: set[str] = set()
+    req_ids: set[str] = set()
     for need in needs:
-        if not isinstance(need, dict) or not need.get("id") or not need.get("text"):
-            raise ValueError("each need requires id and text")
-        if isinstance(need.get("weight"), bool) or not isinstance(need.get("weight"), (int, float)) or not 1 <= need["weight"] <= 5:
+        if not isinstance(need, dict) or not isinstance(need.get("id"), str) or not need["id"].strip() or not isinstance(need.get("text"), str) or not need["text"].strip():
+            raise ValueError("each need requires non-empty id and text")
+        weight = need.get("weight")
+        if isinstance(weight, bool) or not isinstance(weight, (int, float)) or not 1 <= weight <= 5:
             raise ValueError("each need weight must be between 1 and 5")
+        if need["id"] in need_ids:
+            raise ValueError(f"duplicate need id: {need['id']}")
         need_ids.add(need["id"])
     for req in requirements:
-        if not isinstance(req, dict) or not req.get("id") or not req.get("text"):
-            raise ValueError("each technical requirement requires id and text")
+        if not isinstance(req, dict) or not isinstance(req.get("id"), str) or not req["id"].strip() or not isinstance(req.get("text"), str) or not req["text"].strip():
+            raise ValueError("each technical requirement requires non-empty id and text")
+        if req["id"] in req_ids:
+            raise ValueError(f"duplicate requirement id: {req['id']}")
         req_ids.add(req["id"])
-    if len(need_ids) != len(needs) or len(req_ids) != len(requirements):
-        raise ValueError("need and requirement ids must be unique")
+
     seen = set()
     for cell in cells:
         if not isinstance(cell, dict) or not all(k in cell for k in ("need", "requirement", "value", "reason")):
             raise ValueError("each relationship requires need, requirement, value, and reason")
-        if cell["value"] not in (9, 3, 1):
+        value = cell["value"]
+        if isinstance(value, bool) or value not in (9, 3, 1):
             raise ValueError("relationship value must be 9, 3, or 1")
         if not isinstance(cell["reason"], str) or not cell["reason"].strip():
             raise ValueError("each relationship must have a reason")
@@ -61,6 +64,17 @@ def _validate(data: dict) -> tuple[list[dict], list[dict], list[dict], list[dict
         if key in seen:
             raise ValueError(f"duplicate relationship: {key}")
         seen.add(key)
+
+    allowed = {"strong_positive", "positive", "negative", "strong_negative", "++", "+", "-", "--"}
+    for pair in roof:
+        if not isinstance(pair, dict) or not all(k in pair for k in ("left", "right", "correlation")):
+            raise ValueError("each roof correlation requires left, right, and correlation")
+        if pair["left"] not in req_ids or pair["right"] not in req_ids:
+            raise ValueError("roof correlation references an unknown technical requirement")
+        if pair["left"] == pair["right"]:
+            raise ValueError("roof correlation must reference two different requirements")
+        if pair["correlation"] not in allowed:
+            raise ValueError("invalid roof correlation")
     return needs, requirements, cells, roof
 
 
@@ -69,16 +83,23 @@ def _rank(needs: list[dict], requirements: list[dict], cells: list[dict], roof: 
     scores = {r["id"]: 0 for r in requirements}
     for cell in cells:
         scores[cell["requirement"]] += weights[cell["need"]] * cell["value"]
-    total = sum(scores.values()) or 1
-    ranking = sorted(({ "id": rid, "text": next(r["text"] for r in requirements if r["id"] == rid), "importance": score, "percent": round(score * 100 / total) } for rid, score in scores.items()), key=lambda x: (-x["importance"], x["id"]))
-    unserved = [n["id"] for n in needs if not any(c["need"] == n["id"] and c["value"] for c in cells)]
-    empty_reqs = [r["id"] for r in requirements if not any(c["requirement"] == r["id"] and c["value"] for c in cells)]
-    top_ids = {r["id"] for r in ranking[:3]}
-    negative = []
-    for pair in roof:
-        if pair.get("left") in top_ids and pair.get("right") in top_ids and pair.get("correlation") == "negative":
-            negative.append(pair)
-    return {"ranking": ranking, "unserved": unserved, "empty_requirements": empty_reqs, "negative_roof": negative}
+    total = sum(scores.values())
+    relative = {rid: (score / total * 100 if total else 0.0) for rid, score in scores.items()}
+    texts = {r["id"]: r["text"] for r in requirements}
+    ranking = sorted(
+        ({"id": rid, "text": texts[rid], "importance": score,
+          "absolute_importance": score, "relative_importance": round(relative[rid], 2),
+          "percent": round(relative[rid], 2)} for rid, score in scores.items()),
+        key=lambda item: (-item["importance"], item["id"]),
+    )
+    unserved = [n["id"] for n in needs if not any(c["need"] == n["id"] for c in cells)]
+    empty_reqs = [r["id"] for r in requirements if scores[r["id"]] == 0]
+    top_ids = {item["id"] for item in ranking[:3]}
+    negative = [pair for pair in roof if pair["left"] in top_ids and pair["right"] in top_ids
+                and pair["correlation"] in ("negative", "strong_negative", "-", "--")]
+    return {"ranking": ranking, "absolute_importance": scores,
+            "relative_importance": {rid: round(value, 2) for rid, value in relative.items()},
+            "unserved": unserved, "empty_requirements": empty_reqs, "negative_roof": negative}
 
 
 def register(sub: argparse._SubParsersAction) -> None:

@@ -6,7 +6,9 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts ClarentDemo ../docs/assets/clarent-demo.mp4",
-    "gif": "remotion render src/index.ts ClarentPromo out/promo-remotion.gif --codec=gif --every-nth-frame=2 --scale=0.5"
+    "gif": "remotion render src/index.ts ClarentPromo out/promo-remotion.gif --codec=gif --every-nth-frame=2 --scale=0.5",
+    "story:data": "python story/make_data.py && python story/run_story.py",
+    "render:story": "remotion render src/index.ts ClarentStory ../docs/assets/clarent-demo-story.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.290",

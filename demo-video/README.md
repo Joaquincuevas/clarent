@@ -20,3 +20,20 @@ npm run render                      # ../docs/assets/clarent-demo.mp4 (1920x1080
 - With no Chrome download allowed, pass a local browser: `npm run render -- --browser-executable=/usr/bin/google-chrome`.
 - **Social preview:** `docs/assets/social-preview.png` (1280x640) is the frame at 8.5 s, for the repo's Settings → Social preview:
   `ffmpeg -ss 8.5 -i ../docs/assets/clarent-demo.mp4 -frames:v 1 -vf "scale=1280:720,crop=1280:640:0:40" ../docs/assets/social-preview.png`
+
+## Story video (LinkedIn, 1080x1350)
+
+`docs/assets/clarent-demo-story.mp4` (62 s, Spanish captions) and `docs/assets/promo-story.gif`: one outage of
+`checkout-api`, three hypotheses, then `ach score`, `kt analyze` and `ach next`.
+
+```bash
+pip install clarent-methods          # or pip install -e . from the repo root
+npm run story:data                   # SYNTHETIC inputs (story/make_data.py) + real CLI output (story/run_story.py)
+npm run render:story                 # ../docs/assets/clarent-demo-story.mp4
+./make-story-gif.sh                  # ../docs/assets/promo-story.gif (the ACH scene)
+```
+
+- No output is typed by hand: `story/run_story.py` saves the CLI's stdout to `src/story/outputs.json` and the scenes
+  only pick lines from it (`src/story/data.ts`). Re-run it after a change to `ach` or `kt` output.
+- Captions and scene lengths: `CAPTIONS` and `STORY_DURATIONS` in `src/story/data.ts`.
+- `kt` here is Kepner-Tregoe Problem Analysis (IS / IS NOT); the next action comes from `ach next`.

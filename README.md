@@ -20,6 +20,10 @@ English | [Español](https://github.com/Joaquincuevas/clarent/blob/main/README.e
 
 <sub>Click for the full 48-second video. Every line in it comes from this repository; [`demo-video/`](demo-video/) (Remotion) regenerates it.</sub>
 
+[![A 62-second outage story: ACH rules out two of three hypotheses, Kepner-Tregoe narrows where it fails, ach next picks the test (Spanish captions)](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/assets/promo-story.gif)](https://joaquincuevas.github.io/clarent/assets/clarent-demo-story.mp4)
+
+<sub>Click for the 62-second outage story (Spanish captions): `ach score`, `kt analyze` and `ach next` on a SYNTHETIC incident, real CLI output ([`demo-video/story/`](demo-video/story/) regenerates it).</sub>
+
 ![clarent ach scoring the flaky-test example, then listing the next tests to run](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/demo/ach.gif)
 
 <sub>Real output of `clarent ach` on the synthetic flaky-test example; only typing speed and pauses are staged ([`docs/demo/make_ach_gif.py`](docs/demo/make_ach_gif.py) regenerates it).</sub>

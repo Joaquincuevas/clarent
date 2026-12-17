@@ -9,46 +9,68 @@ from pathlib import Path
 def _validate(data: dict) -> tuple[list[dict], list[dict], list[dict]]:
     if not isinstance(data, dict):
         raise ValueError("top-level JSON value must be an object")
+    if not isinstance(data.get("top_event"), str) or not data["top_event"].strip():
+        raise ValueError("top_event must be a non-empty string")
     threats = data.get("threats")
     consequences = data.get("consequences")
     barriers = data.get("barriers")
     if not isinstance(threats, list) or not isinstance(consequences, list) or not isinstance(barriers, list):
         raise ValueError("threats, consequences, and barriers must be lists")
-    threats = [x for x in threats if isinstance(x, dict)]
-    consequences = [x for x in consequences if isinstance(x, dict)]
-    barriers = [x for x in barriers if isinstance(x, dict)]
-    threat_ids = {x.get("id") for x in threats}
-    consequence_ids = {x.get("id") for x in consequences}
-    for item in threats:
-        if not item.get("id") or not item.get("text"):
-            raise ValueError("each threat requires id and text")
-    for item in consequences:
-        if not item.get("id") or not item.get("text"):
-            raise ValueError("each consequence requires id and text")
+    if not all(isinstance(x, dict) for x in threats + consequences + barriers):
+        raise ValueError("threats, consequences, and barriers must contain only objects")
+
+    def validate_nodes(items: list[dict], label: str) -> set[str]:
+        ids = set()
+        for item in items:
+            identifier = item.get("id")
+            if not isinstance(identifier, str) or not identifier.strip() or not isinstance(item.get("text"), str) or not item["text"].strip():
+                raise ValueError(f"each {label} requires non-empty id and text")
+            if identifier in ids:
+                raise ValueError(f"duplicate {label} id: {identifier}")
+            ids.add(identifier)
+        return ids
+
+    threat_ids = validate_nodes(threats, "threat")
+    consequence_ids = validate_nodes(consequences, "consequence")
+    barrier_ids = set()
     for barrier in barriers:
-        if not barrier.get("id") or not barrier.get("owner") or not barrier.get("check"):
-            raise ValueError("each barrier requires id, owner, and check")
+        identifier = barrier.get("id")
+        if not isinstance(identifier, str) or not identifier.strip():
+            raise ValueError("each barrier requires a non-empty id")
+        if identifier in barrier_ids:
+            raise ValueError(f"duplicate barrier id: {identifier}")
+        barrier_ids.add(identifier)
+        if not isinstance(barrier.get("owner"), str) or not barrier["owner"].strip():
+            raise ValueError(f"barrier {identifier} requires an owner")
+        if not isinstance(barrier.get("check"), str) or not barrier["check"].strip():
+            raise ValueError(f"barrier {identifier} requires a check")
+        side = barrier.get("side")
+        if side not in ("preventive", "mitigating"):
+            raise ValueError(f"barrier {identifier} side must be preventive or mitigating")
         paths = barrier.get("paths")
-        if not isinstance(paths, list):
-            raise ValueError("each barrier requires a paths list")
+        if not isinstance(paths, list) or not paths:
+            raise ValueError(f"barrier {identifier} requires a non-empty paths list")
+        allowed_ids = threat_ids if side == "preventive" else consequence_ids
         for path in paths:
-            if path not in threat_ids and path not in consequence_ids:
-                raise ValueError(f"unknown threat/consequence path: {path}")
+            if path not in allowed_ids:
+                raise ValueError(f"unknown {side} path for barrier {identifier}: {path}")
+        dependencies = barrier.get("dependencies", [])
+        if not isinstance(dependencies, list) or not all(isinstance(x, str) and x.strip() for x in dependencies):
+            raise ValueError(f"barrier {identifier} dependencies must be a list of non-empty strings")
     return threats, consequences, barriers
 
 
 def _check(threats: list[dict], consequences: list[dict], barriers: list[dict]) -> dict:
-    barrier_paths = {b["id"]: set(b["paths"]) for b in barriers}
-    threats_out = []
+        threats_out = []
     consequences_out = []
     for threat in threats:
-        tied = [b for b in barriers if threat["id"] in b["paths"]]
+        tied = [b for b in barriers if b["side"] == "preventive" and threat["id"] in b["paths"]]
         if not tied:
             threats_out.append({"id": threat["id"], "text": threat["text"], "count": 0})
         elif len(tied) == 1:
             threats_out.append({"id": threat["id"], "text": threat["text"], "count": 1})
     for consequence in consequences:
-        tied = [b for b in barriers if consequence["id"] in b["paths"]]
+        tied = [b for b in barriers if b["side"] == "mitigating" and consequence["id"] in b["paths"]]
         if not tied:
             consequences_out.append({"id": consequence["id"], "text": consequence["text"], "count": 0})
         elif len(tied) == 1:

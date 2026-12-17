@@ -19,6 +19,31 @@ class QfdTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             _validate({"needs": [{"id": "N1", "text": "A", "weight": 1}], "requirements": [{"id": "TR1", "text": "X"}], "cells": [{"need": "N9", "requirement": "TR1", "value": 9, "reason": "bad"}]})
 
+    def test_validates_roof_and_reports_negative_top_three(self):
+        needs, requirements, cells, roof = _validate({
+            "needs": [{"id": "N1", "text": "A", "weight": 5}],
+            "requirements": [{"id": "TR1", "text": "X"}, {"id": "TR2", "text": "Y"}],
+            "cells": [
+                {"need": "N1", "requirement": "TR1", "value": 9, "reason": "direct"},
+                {"need": "N1", "requirement": "TR2", "value": 3, "reason": "indirect"},
+            ],
+            "roof": [{"left": "TR1", "right": "TR2", "correlation": "negative"}],
+        })
+        result = _rank(needs, requirements, cells, roof)
+        self.assertEqual(result["negative_roof"], roof)
+        self.assertEqual(sum(result["relative_importance"].values()), 100.0)
+
+    def test_rejects_unknown_roof_requirement_and_boolean_relationship(self):
+        base = {
+            "needs": [{"id": "N1", "text": "A", "weight": 5}],
+            "requirements": [{"id": "TR1", "text": "X"}],
+            "cells": [],
+        }
+        with self.assertRaisesRegex(ValueError, "unknown technical requirement"):
+            _validate({**base, "roof": [{"left": "TR1", "right": "TR9", "correlation": "negative"}]})
+        with self.assertRaisesRegex(ValueError, "9, 3, or 1"):
+            _validate({**base, "cells": [{"need": "N1", "requirement": "TR1", "value": True, "reason": "bad"}]})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -51,6 +51,8 @@ def _validate(data: dict) -> tuple[list[dict], list[dict], list[dict], list[dict
     for cell in cells:
         if not isinstance(cell, dict) or not all(k in cell for k in ("need", "requirement", "value", "reason")):
             raise ValueError("each relationship requires need, requirement, value, and reason")
+        if not isinstance(cell["need"], str) or not isinstance(cell["requirement"], str):
+            raise ValueError("relationship need and requirement IDs must be strings")
         value = cell["value"]
         if isinstance(value, bool) or value not in (9, 3, 1):
             raise ValueError("relationship value must be 9, 3, or 1")
@@ -69,7 +71,7 @@ def _validate(data: dict) -> tuple[list[dict], list[dict], list[dict], list[dict
     for pair in roof:
         if not isinstance(pair, dict) or not all(k in pair for k in ("left", "right", "correlation")):
             raise ValueError("each roof correlation requires left, right, and correlation")
-        if pair["left"] not in req_ids or pair["right"] not in req_ids:
+        if not isinstance(pair["left"], str) or not isinstance(pair["right"], str) or pair["left"] not in req_ids or pair["right"] not in req_ids:
             raise ValueError("roof correlation references an unknown technical requirement")
         if pair["left"] == pair["right"]:
             raise ValueError("roof correlation must reference two different requirements")

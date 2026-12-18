@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `clarent mcp` serves only the methods whose manifest sets `surfaces.mcp = true` and that are not experimental (8 tools plus `list_methods`), and `--include-experimental` adds experimental methods that opt in; the MCP docs list the same tools, by [hunkyukang](https://github.com/hunkyukang) (#107, closes #89).
+
 ## [0.4.1] - 2026-12-17
 
 An MCP Registry listing, Spanish output for `brier`, two experimental methods and three fixes; every change except

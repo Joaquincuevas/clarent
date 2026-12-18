@@ -1,0 +1,27 @@
+id = "bowtie"
+name = "Bow-tie Barrier Validation"
+version = "0.1.0"
+family = "systems"
+status = "experimental"
+summary = "Validate that threats and consequences have adequate barriers."
+
+[python]
+module = "clarent_bowtie"
+
+[surfaces]
+cli = true
+skill = false
+agent = false
+hook = false
+mcp = false
+action = false
+
+[[sources]]
+title = "Bow-tie analysis (historical course notes and safety literature)"
+citation = "First mentioned in 1979 in ICI course notes at the University of Queensland; origin uncertain"
+verification = "unverified"
+
+[novelty]
+checked_on = "2026-12-17"
+status = "none"
+evidence = "A direct implementation was not found; no prior art scan was performed."

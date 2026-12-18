@@ -1,0 +1,9 @@
+{
+  "top_event": "Production database deleted",
+  "threats": [{"id": "T3", "text": "manual psql session on prod"}],
+  "consequences": [{"id": "C2", "text": "data loss > 1 h"}],
+  "barriers": [
+    {"id": "B2", "side": "preventive", "owner": "Platform", "check": "quarterly restore test", "paths": ["T3"], "dependencies": ["backup bucket credentials"]},
+    {"id": "B4", "side": "mitigating", "owner": "Database", "check": "verify restore coverage", "paths": ["C2"], "dependencies": ["backup bucket credentials"]}
+  ]
+}

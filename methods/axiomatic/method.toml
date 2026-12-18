@@ -1,0 +1,27 @@
+id = "axiomatic"
+name = "Axiomatic Design Independence"
+version = "0.1.0"
+family = "systems"
+status = "experimental"
+summary = "Classify a design matrix as uncoupled, decoupled, or coupled."
+
+[python]
+module = "clarent_axiomatic"
+
+[surfaces]
+cli = true
+skill = false
+agent = false
+hook = false
+mcp = false
+action = false
+
+[[sources]]
+title = "Suh, The Principles of Design (1990)"
+citation = "ISBN-10 0195043456"
+verification = "exists"
+
+[novelty]
+checked_on = "2026-12-17"
+status = "none"
+evidence = "A direct implementation was not found; no prior art scan was performed."

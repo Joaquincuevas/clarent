@@ -20,6 +20,10 @@
 
 <sub>Haz clic para ver el video completo de 48 segundos (en inglés). Cada línea sale de este repositorio; [`demo-video/`](demo-video/) (Remotion) lo regenera.</sub>
 
+[![Una caída en 62 segundos: ACH descarta dos de tres hipótesis, Kepner-Tregoe acota dónde falla y ach next elige la prueba](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/assets/promo-story.gif)](https://joaquincuevas.github.io/clarent/assets/clarent-demo-story.mp4)
+
+<sub>Haz clic para ver la historia completa de 62 segundos: `ach score`, `kt analyze` y `ach next` sobre un incidente SINTÉTICO, con la salida real del CLI ([`demo-video/story/`](demo-video/story/) la regenera).</sub>
+
 ![clarent ach puntuando el ejemplo flaky-test y luego listando las siguientes pruebas a ejecutar](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/demo/ach.gif)
 
 <sub>Salida real de `clarent ach` sobre el ejemplo sintético flaky-test; solo la velocidad de tecleo y las pausas están escenificadas ([`docs/demo/make_ach_gif.py`](docs/demo/make_ach_gif.py) lo regenera).</sub>

@@ -1,0 +1,23 @@
+{
+ "note": "SYNTHETIC EXAMPLE",
+ "changes": [
+  {
+   "id": "tls-rotation",
+   "at": "2026-12-17T13:20:00Z",
+   "text": "Rotación de certificados TLS del balanceador",
+   "ref": "change log #3312"
+  },
+  {
+   "id": "v2.14",
+   "at": "2026-12-17T14:03:00Z",
+   "text": "Deploy v2.14: nuevo cliente de pagos con timeout de 2 s",
+   "ref": "git show v2.14"
+  },
+  {
+   "id": "dashboards",
+   "at": "2026-12-17T14:40:00Z",
+   "text": "Nuevos dashboards de latencia",
+   "ref": "change log #3318"
+  }
+ ]
+}

@@ -2,13 +2,14 @@
 
     clarent list [--format json]
     clarent doctor [method ...] [--fail-on-stale] [--format json]
-    clarent [--lang en|es] <method> <args...>     e.g.  clarent ach score analysis.json
+    clarent [--lang CODE] <method> <args...>     e.g.  clarent ach score analysis.json
     clarent completion {bash,zsh}
 """
 from __future__ import annotations
 
 import argparse
 import difflib
+import importlib
 import json
 import os
 import shlex
@@ -18,7 +19,7 @@ from . import __version__, registry
 
 _BUILTIN_COMMANDS = ("list", "doctor", "init", "hook", "mcp", "completion")
 
-USAGE = """usage: clarent [--lang en|es] {list,doctor,init,hook,mcp,completion,<method>} ...
+USAGE = """usage: clarent [--lang CODE] {list,doctor,init,hook,mcp,completion,<method>} ...
 
 commands:
   list [--format json]     show the available methods
@@ -88,6 +89,22 @@ def _pop_lang(argv: list[str]) -> list[str]:
             out.append(argv[i])
             i += 1
     return out
+
+
+def _apply_lang(method: registry.Method, lang: str) -> None:
+    name = f"{method.module}.i18n"
+    try:
+        i18n = importlib.import_module(name)
+    except ModuleNotFoundError as exc:
+        if exc.name != name:
+            raise
+        return
+    if lang not in i18n.M:
+        print(f"warning: {method.id} has no {lang!r} messages; using English", file=sys.stderr)
+        os.environ["CLARENT_LANG"] = lang = "en"
+    # Some methods cache CLARENT_LANG when their package is imported.
+    if hasattr(i18n, "set_lang"):
+        i18n.set_lang(lang)
 
 
 def _list(args: list[str]) -> int:
@@ -180,7 +197,11 @@ def main(argv: list[str] | None = None) -> int:
     methods = registry.discover()
     for m in methods:
         if m.id == cmd:
-            return registry.get_main(m)(rest)
+            method_main = registry.get_main(m)
+            lang = os.environ.get("CLARENT_LANG")
+            if lang is not None:
+                _apply_lang(m, lang)
+            return method_main(rest)
     method_ids = sorted(m.id for m in methods)
     matches = difflib.get_close_matches(cmd, [*_BUILTIN_COMMANDS, *method_ids], n=1)
     suggestion = f"; did you mean {matches[0]!r}?" if matches else ""

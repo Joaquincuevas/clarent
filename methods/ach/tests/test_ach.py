@@ -230,6 +230,27 @@ class CliTests(unittest.TestCase):
                 code = e.code
         return code, out.getvalue(), err.getvalue()
 
+    def test_next_json_matches_score(self):
+        code, report, _ = self.run_cli("score", str(EXAMPLE), "--format", "json")
+        self.assertEqual(code, 0)
+        code, out, _ = self.run_cli("next", str(EXAMPLE), "--format", "json")
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out), {"next_tests": json.loads(report)["next_tests"]})
+
+    def test_next_json_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "empty.json"
+            path.write_text(json.dumps(base()), encoding="utf-8")
+            code, out, _ = self.run_cli("next", str(path), "--format", "json")
+            self.assertEqual(code, 1)
+            self.assertEqual(json.loads(out), {"next_tests": []})
+
+    def test_next_defaults_to_text(self):
+        result = self.run_cli("next", str(EXAMPLE))
+        self.assertEqual(result, self.run_cli("next", str(EXAMPLE), "--format", "md"))
+        self.assertEqual(result[0], 0)
+        self.assertEqual(result[1].splitlines()[0], "T1  priority=36.0  for=H5  against=H1")
+
     def test_init_validate_score_roundtrip(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = str(Path(tmp) / "a.json")

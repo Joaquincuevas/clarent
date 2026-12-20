@@ -54,8 +54,9 @@ def register(sub: argparse._SubParsersAction) -> None:
         p = sub.add_parser(name, help=hlp)
         p.add_argument("path")
         p.add_argument("--strict", action="store_true", help="treat warnings as errors")
-        if name == "score":
+        if name in ("score", "next"):
             p.add_argument("--format", choices=("md", "json"), default="md")
+        if name == "score":
             p.add_argument("--out", help="write the report to this file")
         p.set_defaults(func=globals()[f"_{name}"])
 
@@ -100,6 +101,9 @@ def _score(a) -> int:
 def _next(a) -> int:
     an = _load(a.path, a.strict)
     res = engine.score(an)
+    if a.format == "json":
+        print(json.dumps({"next_tests": engine.to_dict(res)["next_tests"]}, indent=2, ensure_ascii=False))
+        return 0 if res.next_tests else 1
     if not res.next_tests:
         print(t("no_tests"))
         return 1

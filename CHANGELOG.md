@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `clarent ach next --format json` prints `{"next_tests": [...]}` with the same items as `ach score --format json`, so an agent can ask for the next discriminating test without the full report, by [hunkyukang](https://github.com/hunkyukang) (#114, closes #85).
+
 ### Changed
 
 - `clarent mcp` serves only the methods whose manifest sets `surfaces.mcp = true` and that are not experimental (8 tools plus `list_methods`), and `--include-experimental` adds experimental methods that opt in; the MCP docs list the same tools, by [hunkyukang](https://github.com/hunkyukang) (#107, closes #89).

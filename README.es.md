@@ -16,19 +16,21 @@
 [![All Contributors](https://img.shields.io/badge/all_contributors-12-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
-[![Clarent en 48 segundos: el problema, cómo funciona, los doce métodos, un ejemplo real de TRIZ, la hoja de ruta](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/assets/promo.gif)](https://joaquincuevas.github.io/clarent/assets/clarent-demo.mp4)
+**Métodos clásicos de decisión, optimización e ingeniería, como herramientas que calculan, no prompts que suenan inteligentes.**
 
-<sub>Haz clic para ver el video completo de 48 segundos (en inglés). Cada línea sale de este repositorio; [`demo-video/`](demo-video/) (Remotion) lo regenera.</sub>
+Cuando un test intermitente, una caída o un compromiso de diseño tiene varias respuestas posibles, Clarent aplica el método clásico a tu evidencia (ACH, Kepner-Tregoe, TRIZ, SPC y más) y entrega un resultado verificable: qué hipótesis sobrevive, dónde está la falla y qué prueba correr después.
 
-[![Una caída en 62 segundos: ACH descarta dos de tres hipótesis, Kepner-Tregoe acota dónde falla y ach next elige la prueba](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/assets/promo-story.gif)](https://joaquincuevas.github.io/clarent/assets/clarent-demo-story.mp4)
+Pruébalo con un comando; solo necesitas [uv](https://docs.astral.sh/uv/):
 
-<sub>Haz clic para ver la historia completa de 62 segundos: `ach score`, `kt analyze` y `ach next` sobre un incidente SINTÉTICO, con la salida real del CLI ([`demo-video/story/`](demo-video/story/) la regenera).</sub>
+```bash
+uvx --from clarent-methods clarent triz-matrix lookup latency "Device complexity"
+```
+
+¿Sin terminal? Los mismos motores corren en el [playground del navegador](https://joaquincuevas.github.io/clarent/playground/).
 
 ![clarent ach puntuando el ejemplo flaky-test y luego listando las siguientes pruebas a ejecutar](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/demo/ach.gif)
 
 <sub>Salida real de `clarent ach` sobre el ejemplo sintético flaky-test; solo la velocidad de tecleo y las pausas están escenificadas ([`docs/demo/make_ach_gif.py`](docs/demo/make_ach_gif.py) lo regenera).</sub>
-
-**Métodos clásicos de decisión, optimización e ingeniería, como herramientas que calculan, no prompts que suenan inteligentes.**
 
 ## Contribuye<!-- id: contribute-now -->
 
@@ -164,6 +166,14 @@ Ya existen colecciones de "marcos de pensamiento como prompts" (la más grande q
 ## Demostración<!-- id: demo -->
 
 Todo lo que sigue es la salida real del comando mostrado, sobre los ejemplos sintéticos incluidos en [`methods/`](methods/). Los archivos de [`docs/demo/`](docs/demo/) contienen las salidas completas y se regeneran con `python tools/gen_demo.py` (el CI falla si se desincronizan).
+
+[![Clarent en 48 segundos: el problema, cómo funciona, los doce métodos, un ejemplo real de TRIZ, la hoja de ruta](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/assets/promo.gif)](https://joaquincuevas.github.io/clarent/assets/clarent-demo.mp4)
+
+<sub>Haz clic para ver el video completo de 48 segundos (en inglés). Cada línea sale de este repositorio; [`demo-video/`](demo-video/) (Remotion) lo regenera.</sub>
+
+[![Una caída en 62 segundos: ACH descarta dos de tres hipótesis, Kepner-Tregoe acota dónde falla y ach next elige la prueba](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/assets/promo-story.gif)](https://joaquincuevas.github.io/clarent/assets/clarent-demo-story.mp4)
+
+<sub>Haz clic para ver la historia completa de 62 segundos: `ach score`, `kt analyze` y `ach next` sobre un incidente SINTÉTICO, con la salida real del CLI ([`demo-video/story/`](demo-video/story/) la regenera).</sub>
 
 ### `ach` — depurar con hipótesis en competencia<!-- id: demo-ach -->
 

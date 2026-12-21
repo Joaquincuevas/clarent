@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - `clarent ach next --format json` prints `{"next_tests": [...]}` with the same items as `ach score --format json`, so an agent can ask for the next discriminating test without the full report, by [hunkyukang](https://github.com/hunkyukang) (#114, closes #85).
+- A regression test for `spc chart --out` without `--svg` on an unwritable path, by [Alper-YLMZ](https://github.com/Alper-YLMZ) (#116, closes #113).
 
 ### Changed
 

@@ -68,6 +68,12 @@ class OutWriteErrors(unittest.TestCase):
             bad = str(Path(d) / "missing" / "x.md")
             self.assert_clean_error(run_cmd("redteam", "check", str(p), "--out", bad), bad)
 
+    def test_spc_chart_out_only(self):
+        p = ROOT / "methods" / "spc" / "examples" / "flaky-rate.json"
+        with tempfile.TemporaryDirectory() as d:
+            bad = str(Path(d) / "missing" / "x.md")
+            self.assert_clean_error(run_cmd("spc", "chart", str(p), "--out", bad), bad)
+
     def test_spc_chart_out_and_svg(self):
         p = ROOT / "methods" / "spc" / "examples" / "flaky-rate.json"
         with tempfile.TemporaryDirectory() as d:

@@ -106,6 +106,12 @@ pip install clarent-methods                                        # el CLI `cla
 /plugin install clarent-methods@clarent                            # ...e instala las skills
 ```
 
+La [CLI `skills`](https://github.com/vercel-labs/skills) instala las mismas skills, todas o de a una:
+
+```bash
+npx skills add Joaquincuevas/clarent --skill ach -a claude-code     # solo ach; quita --skill para elegir de la lista
+```
+
 ### Autocompletado de la shell<!-- id: shell-completion -->
 
 En Bash, activa el autocompletado de los comandos de Clarent y los nombres de los métodos instalados.

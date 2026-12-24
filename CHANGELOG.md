@@ -16,6 +16,10 @@ All notable changes to this project are documented here. The format follows
 - `clarent mcp` serves only the methods whose manifest sets `surfaces.mcp = true` and that are not experimental (8 tools plus `list_methods`), and `--include-experimental` adds experimental methods that opt in; the MCP docs list the same tools, by [hunkyukang](https://github.com/hunkyukang) (#107, closes #89).
 - An unsupported `--lang` or `CLARENT_LANG` prints `warning: <method> has no '<code>' messages; using English` on stderr and the method runs in English instead of failing with a traceback; the usage line shows `[--lang CODE]`, by [hunkyukang](https://github.com/hunkyukang) (#108, closes #87).
 
+### Fixed
+
+- The `rcf` skill header is valid YAML, so installers with a strict parser no longer skip it: `npx skills add Joaquincuevas/clarent` finds the eight skills. A test keeps every skill header that way, and both READMEs show that install.
+
 ## [0.4.1] - 2026-12-17
 
 An MCP Registry listing, Spanish output for `brier`, two experimental methods and three fixes; every change except

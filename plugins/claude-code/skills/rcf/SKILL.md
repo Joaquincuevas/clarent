@@ -1,6 +1,6 @@
 ---
 name: rcf
-description: Answer "how long will this take?" from this repository's own history (reference class forecasting): similar merged PRs first, your estimate second. Refuses with under 10 similar cases and logs forecasts so calibration can be checked.
+description: 'Answer "how long will this take?" from this repository''s own history (reference class forecasting): similar merged PRs first, your estimate second. Refuses with under 10 similar cases and logs forecasts so calibration can be checked.'
 disable-model-invocation: true
 argument-hint: [work to estimate]
 ---

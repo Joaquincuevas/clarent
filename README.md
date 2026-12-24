@@ -106,6 +106,12 @@ pip install clarent-methods                                        # the `claren
 /plugin install clarent-methods@clarent                            # ...and install the skills
 ```
 
+The [`skills` CLI](https://github.com/vercel-labs/skills) installs the same skills, all or one at a time:
+
+```bash
+npx skills add Joaquincuevas/clarent --skill ach -a claude-code     # only ach; drop --skill to choose from the list
+```
+
 ### Shell completion<!-- id: shell-completion -->
 
 Load completion for Clarent commands and installed method names in Bash.

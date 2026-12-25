@@ -1,5 +1,5 @@
 ---
-title: ACH matrix online: Analysis of Competing Hypotheses in your browser
+title: "ACH matrix online: Analysis of Competing Hypotheses in your browser"
 description: Build and score an Analysis of Competing Hypotheses (ACH) matrix in your browser. No account, no upload; share a matrix as a link or export CSV and Markdown.
 ---
 

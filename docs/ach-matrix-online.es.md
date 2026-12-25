@@ -1,5 +1,5 @@
 ---
-title: Matriz ACH en línea: Análisis de Hipótesis Competidoras en tu navegador
+title: "Matriz ACH en línea: Análisis de Hipótesis Competidoras en tu navegador"
 description: Construye y puntúa una matriz de Análisis de Hipótesis Competidoras (ACH) en tu navegador. Sin cuenta ni subida de datos; comparte la matriz por enlace o exporta a CSV y Markdown.
 ---
 

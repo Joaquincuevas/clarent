@@ -739,11 +739,11 @@ summary {
 }
 .kt-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin-top: 16px;
 }
-.kt-grid label {
+.kt-grid > div > label {
   font-size: 12px;
   font-weight: 650;
   display: block;
@@ -756,9 +756,37 @@ summary {
 .kt-grid .hint {
   margin-top: 6px;
 }
-#kt-dims {
-  min-height: 102px;
-  padding: 6px;
+.kt-dims {
+  grid-column: 1 / -1;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 10px 12px;
+  margin: 0;
+  min-width: 0;
+}
+.kt-dims legend {
+  font-size: 12px;
+  font-weight: 650;
+  padding: 0 6px;
+}
+.kt-dims-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.kt-dim-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0;
+  cursor: pointer;
+  word-break: break-word;
+}
+.kt-dim-chip input {
+  width: auto;
+  margin: 0;
 }
 #kt-to-ach {
   font-size: 12px;

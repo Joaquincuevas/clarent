@@ -44,7 +44,7 @@
         <h1 data-i18n="headline">Less guessing.<br />Better decisions.</h1>
         <p data-i18n="intro">
           A small workbench for hard engineering questions. Bring your evidence,
-          explore a trade-off, or challenge a design.
+          explore a trade-off, challenge a design, or isolate a failure.
         </p>
         <div class="runtime-line">
           <span
@@ -445,15 +445,10 @@
                 ISO timestamp for WHEN and the change window.
               </p>
             </div>
-            <div class="kt-dims-col">
-              <label for="kt-dims" data-i18n="ktDims"
-                >Dimension columns</label
-              ><select id="kt-dims" multiple size="4"></select>
-              <p class="hint" data-i18n="ktDimsHint">
-                Ctrl/Cmd or Shift to pick several. Leave empty for all other
-                columns.
-              </p>
-            </div>
+            <fieldset id="kt-dims" class="kt-dims">
+              <legend data-i18n="ktDims">Dimension columns</legend>
+              <div id="kt-dims-list" class="kt-dims-list"></div>
+            </fieldset>
           </div>
           <details id="kt-changes-details">
             <summary data-i18n="ktChangesSummary">

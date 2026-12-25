@@ -525,6 +525,20 @@ def kt_checks(page, lang):
     assert report(page, 'kt') == expected_rep, lang
     results_text = page.locator('#kt-results').inner_text()
     assert '#9352' in results_text and '62ca6426' in results_text, results_text
+    assert '∈' not in results_text and '∧' not in results_text, results_text
+    expected_clause = (
+        'run is #9352 or #9358, and sha is b8570390 or fd90f701'
+        if lang == 'en'
+        else 'run es #9352 o #9358, y sha es b8570390 o fd90f701'
+    )
+    assert expected_clause in results_text, results_text
+    assert '--' not in page.locator('#kt-results').text_content(), page.locator('#kt-results').text_content()
+    dim_vals = page.evaluate("[...document.querySelectorAll('#kt-dims-list input[type=checkbox]')].map(i => i.value)")
+    assert 'failed' not in dim_vals and 'started' not in dim_vals and 'job' in dim_vals, dim_vals
+    links = page.evaluate(
+        "[...document.querySelectorAll('#kt-results a')].map(a => [a.href, a.target, a.rel])"
+    )
+    assert links and all(h.startswith('https://') and tgt == '_blank' and rel == 'noopener noreferrer' for h, tgt, rel in links), links
 
     # Every control in the KT panel has an accessible name.
     unnamed = page.evaluate("""() => [...document.querySelectorAll('#kt button, #kt input, #kt select, #kt textarea')]
@@ -547,10 +561,10 @@ def kt_checks(page, lang):
     assert page.locator('#ach-input').input_value() == before_ach
     assert page.locator('#ach-undo').is_hidden()
 
-    # Custom JSON table: header populates selects and runs cleanly.
+    # Custom JSON table with outcome named 'status': says failures, shows ∞ for inf RR.
     page.locator('[data-method=kt]').click()
     small = [
-        {"env": "prod" if i < 6 else "stage", "region": "us" if i % 2 else "eu", "failed": 1 if i < 6 else 0}
+        {"env": "prod" if i < 6 else "stage", "region": "us" if i % 2 else "eu", "status": 1 if i < 6 else 0}
         for i in range(12)
     ]
     page.fill('#kt-runs', json.dumps(small))
@@ -558,18 +572,55 @@ def kt_checks(page, lang):
         page.locator('#kt-changes-details summary').click()
     page.fill('#kt-changes', '')
     opts = page.evaluate("[...document.querySelectorAll('#kt-outcome option')].map(o => o.value)")
-    assert opts == ['env', 'region', 'failed'], opts
-    page.select_option('#kt-outcome', 'failed')
+    assert opts == ['env', 'region', 'status'], opts
+    page.select_option('#kt-outcome', 'status')
     page.select_option('#kt-time', '')
-    page.select_option('#kt-dims', ['env', 'region'])
+    dim_vals = page.evaluate("[...document.querySelectorAll('#kt-dims-list input[type=checkbox]')].map(i => i.value)")
+    assert dim_vals == ['env', 'region'], dim_vals
+    run(page, 'kt')
+    assert any(d['dim'] == 'env' and d['value'] == 'prod' for d in report(page, 'kt')['distinctions'])
+    custom_text = page.locator('#kt-results').inner_text()
+    assert ('6 failures' in custom_text and 'Fails in 6/12 rows' in custom_text) if lang == 'en' else ('6 fallos' in custom_text and 'Falla en 6/12 filas' in custom_text), custom_text
+    assert '∞' in custom_text and '\tinf\t' not in custom_text, custom_text
+
+    # Semicolon- and tab-separated tables (Excel Spanish / TSV) with quoted values.
+    semi = 'env;note;status\n' + '\n'.join(
+        f'{"prod" if i < 6 else "stage"};"a;b";{1 if i < 6 else 0}' for i in range(12)
+    )
+    page.fill('#kt-runs', semi)
+    assert page.evaluate("[...document.querySelectorAll('#kt-outcome option')].map(o => o.value)") == ['env', 'note', 'status']
+    run(page, 'kt')
+    assert any(d['dim'] == 'env' and d['value'] == 'prod' for d in report(page, 'kt')['distinctions'])
+    tsv = 'env\tstatus\n' + '\n'.join(f'{"prod" if i < 6 else "stage"}\t{1 if i < 6 else 0}' for i in range(12))
+    page.fill('#kt-runs', tsv)
+    assert page.evaluate("[...document.querySelectorAll('#kt-outcome option')].map(o => o.value)") == ['env', 'status']
     run(page, 'kt')
     assert any(d['dim'] == 'env' and d['value'] == 'prod' for d in report(page, 'kt')['distinctions'])
 
-    # Bad table shows a plain error message with no Python traceback.
+    # Send to ACH when nothing stands out gives a plain browser message.
+    flat = 'env,status\n' + '\n'.join(f'{"a" if i % 2 else "b"},{1 if i < 6 else 0}' for i in range(12))
+    page.fill('#kt-runs', flat)
+    run(page, 'kt')
+    page.locator('#kt-to-ach').click()
+    page.wait_for_function("!document.querySelector('#kt-to-ach').disabled")
+    nothing_err = page.locator('#kt-error').inner_text()
+    assert ('no hypothesis to send' in nothing_err) if lang == 'en' else ('no hay hipótesis que enviar' in nothing_err), nothing_err
+    assert '--' not in nothing_err and 'nothing to import' not in nothing_err, nothing_err
+
+    # Broken JSON says invalid JSON with no CLI flags.
+    page.fill('#kt-runs', '[{"a":1,')
+    page.locator('[data-run=kt]').click()
+    page.wait_for_function("!document.querySelector('[data-run=kt]').disabled")
+    bad_json_err = page.locator('#kt-error').inner_text()
+    assert ('Invalid JSON' in bad_json_err) if lang == 'en' else ('JSON inválido' in bad_json_err), bad_json_err
+    assert '--' not in bad_json_err, bad_json_err
+
+    # Bad table shows a plain error message with no Python traceback and no CLI flags.
     page.fill('#kt-runs', 'os,failed\nlinux,maybe\nmacos,0\n')
     page.locator('[data-run=kt]').click()
     page.wait_for_function("!document.querySelector('[data-run=kt]').disabled")
     assert page.locator('#kt-error').is_visible()
+    assert '--' not in page.locator('#kt-error').inner_text()
     assert page.locator('#kt-results').inner_text() == ''
     plain_errors(page)
 

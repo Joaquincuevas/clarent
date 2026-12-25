@@ -29,7 +29,8 @@ def _run_kt(request):
     runs_path.write_text(runs_text, encoding="utf-8")
     outcome = (request.get("outcome") or "").strip()
     if not outcome:
-        raise kt_model.KTError(kt_i18n.t("need_outcome"))
+        msg = "Elige una columna de resultado del encabezado." if request.get("lang") == "es" else "Choose an outcome column from the table header."
+        raise kt_model.KTError(msg)
     time_col = (request.get("time_col") or "").strip() or None
     dims_raw = request.get("dims")
     if isinstance(dims_raw, list):

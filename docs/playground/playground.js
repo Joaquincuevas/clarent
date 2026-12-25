@@ -10,7 +10,7 @@ const messages = {
     eyebrow: "REAL ENGINES. RIGHT HERE.",
     headline: "Less guessing.\nBetter decisions.",
     intro:
-      "A small workbench for hard engineering questions. Bring your evidence, explore a trade-off, or challenge a design.",
+      "A small workbench for hard engineering questions. Bring your evidence, explore a trade-off, challenge a design, or isolate a failure.",
     loading: "Loading Python in your browser…",
     ready: "Python ready · all computation stays in this tab",
     failed: "Python could not load. Check your connection and retry.",
@@ -212,9 +212,14 @@ const messages = {
     ktTime: "Time column (optional)",
     ktTimeHint: "ISO timestamp for WHEN and the change window.",
     ktDims: "Dimension columns",
-    ktDimsHint:
-      "Ctrl/Cmd or Shift to pick several. Leave empty for all other columns.",
     ktNone: "(none)",
+    ktEmptyRuns: "Paste or upload a run table first.",
+    ktNoOutcome: "Choose an outcome column from the table header.",
+    ktNothingToSend:
+      "No value or change stands out, so there is no hypothesis to send yet.",
+    ktIsWord: "is",
+    ktOr: "or",
+    ktAndJoin: ", and ",
     ktChangesSummary: "Changes JSON (optional) · commits or deploys",
     ktChangesLabel: "Changes JSON",
     ktUploadChanges: "Upload JSON",
@@ -226,7 +231,7 @@ const messages = {
     ktSpecNone: "No single dimension value stands out.",
     ktSpecSummary: "{f}/{n} failures match {clauses} ({fo}/{no} outside).",
     ktMeta:
-      "{rows} rows · {f} {outcome} ({rate}) · alpha {alpha} · min n {m}",
+      "{rows} rows · {f} failures ({rate}) · alpha {alpha} · min n {m}",
     ktSpecTable: "IS / IS NOT table",
     ktIs: "IS (fails)",
     ktIsNot: "IS NOT (could fail, does not)",
@@ -234,7 +239,7 @@ const messages = {
     ktWhere: "Where",
     ktWhen: "When",
     ktMagnitude: "Magnitude",
-    ktWhatIs: "{outcome} in {f}/{n} rows",
+    ktWhatIs: "Fails in {f}/{n} rows",
     ktWhatNot: "{k} rows did not fail",
     ktNoneVal: "None",
     ktNotSpecific: "Not specific to: {dims}",
@@ -273,7 +278,7 @@ const messages = {
     eyebrow: "MOTORES REALES. AQUÍ MISMO.",
     headline: "Menos conjeturas.\nMejores decisiones.",
     intro:
-      "Un espacio para preguntas difíciles de ingeniería. Trae tu evidencia, explora una contradicción o cuestiona un diseño.",
+      "Un espacio para preguntas difíciles de ingeniería. Trae tu evidencia, explora una contradicción, cuestiona un diseño o aísla un fallo.",
     loading: "Cargando Python en tu navegador…",
     ready: "Python listo · todo se calcula en esta pestaña",
     failed: "No se pudo cargar Python. Revisa tu conexión y reintenta.",
@@ -480,9 +485,14 @@ const messages = {
     ktTime: "Columna de tiempo (opcional)",
     ktTimeHint: "Fecha ISO para CUÁNDO y la ventana de cambios.",
     ktDims: "Columnas de dimensión",
-    ktDimsHint:
-      "Ctrl/Cmd o Shift para elegir varias. Vacío usa el resto de columnas.",
     ktNone: "(ninguna)",
+    ktEmptyRuns: "Pega o sube una tabla de corridas primero.",
+    ktNoOutcome: "Elige una columna de resultado del encabezado.",
+    ktNothingToSend:
+      "Ningún valor ni cambio destaca, así que todavía no hay hipótesis que enviar.",
+    ktIsWord: "es",
+    ktOr: "o",
+    ktAndJoin: ", y ",
     ktChangesSummary: "Cambios JSON (opcional) · commits o despliegues",
     ktChangesLabel: "Cambios JSON",
     ktUploadChanges: "Subir JSON",
@@ -494,7 +504,7 @@ const messages = {
     ktSpecNone: "Ningún valor destaca por sí solo.",
     ktSpecSummary: "{f}/{n} fallos cumplen {clauses} ({fo}/{no} fuera).",
     ktMeta:
-      "{rows} filas · {f} {outcome} ({rate}) · alfa {alpha} · n mín. {m}",
+      "{rows} filas · {f} fallos ({rate}) · alfa {alpha} · n mín. {m}",
     ktSpecTable: "Tabla ES / NO ES",
     ktIs: "ES (falla)",
     ktIsNot: "NO ES (podría fallar, no falla)",
@@ -502,7 +512,7 @@ const messages = {
     ktWhere: "Dónde",
     ktWhen: "Cuándo",
     ktMagnitude: "Magnitud",
-    ktWhatIs: "{outcome} en {f}/{n} filas",
+    ktWhatIs: "Falla en {f}/{n} filas",
     ktWhatNot: "{k} filas no fallaron",
     ktNoneVal: "Ninguno",
     ktNotSpecific: "No es específico de: {dims}",
@@ -777,19 +787,42 @@ function currentRequest(method) {
       worsening: $("worsening").value,
     };
   if (method === "kt") {
+    const rawRuns = $("kt-runs").value;
+    const cleanRuns = rawRuns.replace(/^\uFEFF/, "").trimStart();
+    if (!cleanRuns) throw Error(t("ktEmptyRuns"));
+    const looksJson =
+      cleanRuns[0] === "[" ||
+      cleanRuns[0] === "{" ||
+      ktRunName.toLowerCase().endsWith(".json");
+    if (looksJson) {
+      try {
+        JSON.parse(cleanRuns);
+      } catch (err) {
+        throw Error(`${t("badJson")}: ${err.message}`);
+      }
+    }
+    const rawChanges = $("kt-changes").value;
+    if (rawChanges.trim()) {
+      try {
+        JSON.parse(rawChanges);
+      } catch (err) {
+        throw Error(`${t("badJson")}: ${err.message}`);
+      }
+    }
     const outcome = $("kt-outcome").value;
+    if (!outcome) throw Error(t("ktNoOutcome"));
     const timeCol = $("kt-time").value;
-    const dims = [...$("kt-dims").selectedOptions]
-      .map((o) => o.value)
+    const dims = [...$("kt-dims-list").querySelectorAll("input:checked")]
+      .map((el) => el.value)
       .filter((c) => c !== outcome && c !== timeCol);
     return {
       method,
       name: ktRunName,
-      runs: $("kt-runs").value,
+      runs: looksJson ? rawRuns : normalizeKtRuns(rawRuns),
       outcome,
       time_col: timeCol,
       dims: dims.length ? dims : null,
-      changes: $("kt-changes").value,
+      changes: rawChanges,
     };
   }
   return {
@@ -840,7 +873,8 @@ async function run(method) {
       console.error(e);
       $(method + "-results").replaceChildren();
       const missing = method === "ach" ? missingSummary() : "";
-      const message = plainError(e);
+      const rawMessage = plainError(e);
+      const message = method === "kt" ? ktBrowserText(rawMessage) : rawMessage;
       error.textContent = missing ? `${missing}\n\n${t("engineSays")} ${message}` : message;
       error.hidden = false;
     }
@@ -1059,15 +1093,32 @@ const ktPct = (f, n) => (n ? `${((100 * f) / n).toFixed(1)}%` : "-");
 const ktFmtP = (p) =>
   p === null || p === undefined ? "-" : p < 1e-4 ? "<0.0001" : p.toPrecision(4).replace(/\.?0+(e|$)/, "$1");
 const ktFmtRr = (rr) =>
-  rr === null || rr === undefined ? "-" : rr === "inf" ? "inf" : Number(rr).toFixed(2);
+  rr === null || rr === undefined ? "-" : rr === "inf" ? "∞" : Number(rr).toFixed(2);
+const ktJoinList = (items, conj) =>
+  items.length <= 1
+    ? items[0] || ""
+    : items.length === 2
+      ? `${items[0]} ${conj} ${items[1]}`
+      : `${items.slice(0, -1).join(", ")} ${conj} ${items[items.length - 1]}`;
 const ktClauses = (joint) =>
   joint.clauses
-    .map((c) =>
-      c.values.length === 1
-        ? `${c.dim}=${c.values[0]}`
-        : `${c.dim} ∈ {${c.values.join(", ")}}`,
-    )
-    .join(" ∧ ");
+    .map((c) => `${c.dim} ${t("ktIsWord")} ${ktJoinList(c.values, t("ktOr"))}`)
+    .join(t("ktAndJoin"));
+function ktBrowserText(msg) {
+  return String(msg)
+    .replace(/\s*\(--min-n \d+\)/g, "")
+    .replace(/;\s*(?:choose one with|elige una con) --outcome/gi, "")
+    .replace(/no --time column/gi, "no time column")
+    .replace(/no hay columna --time/gi, "no hay columna de tiempo")
+    .replace(/Name it in --dims to force it\./g, "Select it under Dimension columns to include it.")
+    .replace(/Nómbrala en --dims para forzarla\./g, "Márcala en Columnas de dimensión para incluirla.");
+}
+const ktRefCell = (ref) =>
+  !ref
+    ? "-"
+    : ref.startsWith("https://")
+      ? make("td", {}, make("a", { href: ref, target: "_blank", rel: "noopener noreferrer", text: ref }))
+      : ref;
 const ktVals = (cs) =>
   cs.map((c) => `${c.dim}=${c.value} (${c.is.failed}/${c.is.n})`).join("; ");
 const ktLines = (lines) => {
@@ -1181,7 +1232,7 @@ function renderKt(r) {
       changesNodes.push(
         table(
           [t("idCol"), t("ktAt"), t("ktChangeText"), t("refLabel")],
-          r.changes.in_window.map((c) => row([c.id, c.at, c.text, c.ref || "-"])),
+          r.changes.in_window.map((c) => row([c.id, c.at, c.text, ktRefCell(c.ref)])),
         ),
       );
     }
@@ -1227,7 +1278,7 @@ function renderKt(r) {
     heading("ktChanges"),
     ...changesNodes,
     r.refused > 0 ? note(fmt("ktRefused", { n: r.refused, m: r.min_n })) : null,
-    warningList(r.warnings),
+    warningList((r.warnings || []).map(ktBrowserText)),
   );
 }
 
@@ -2075,26 +2126,70 @@ function loadExample() {
   }
 }
 $("redteam-example").addEventListener("click", loadExample);
-function parseCsvHeader(line) {
-  const out = [];
-  let cur = "",
-    inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
+function ktDetectDelimiter(text) {
+  const firstLine = text.split(/\r?\n/, 1)[0] || "";
+  const counts = { ",": 0, ";": 0, "\t": 0 };
+  let inQuotes = false;
+  for (let i = 0; i < firstLine.length; i++) {
+    const ch = firstLine[i];
     if (inQuotes) {
-      if (ch === '"' && line[i + 1] === '"') {
+      if (ch === '"' && firstLine[i + 1] === '"') i++;
+      else if (ch === '"') inQuotes = false;
+    } else if (ch === '"') inQuotes = true;
+    else if (ch in counts) counts[ch]++;
+  }
+  if (counts[","] > 0 && counts[","] >= counts[";"] && counts[","] >= counts["\t"]) return ",";
+  if (counts["\t"] > 0 && counts["\t"] >= counts[";"]) return "\t";
+  if (counts[";"] > 0) return ";";
+  return ",";
+}
+function ktParseDelimited(text, delim) {
+  const rows = [];
+  let row = [],
+    cur = "",
+    inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"' && text[i + 1] === '"') {
         cur += '"';
         i++;
       } else if (ch === '"') inQuotes = false;
       else cur += ch;
-    } else if (ch === '"') inQuotes = true;
-    else if (ch === ",") {
-      out.push(cur.trim());
+    } else if (ch === '"' && !cur) inQuotes = true;
+    else if (ch === delim) {
+      row.push(cur);
+      cur = "";
+    } else if (ch === "\r" || ch === "\n") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cur);
+      if (row.some((cell) => cell !== "")) rows.push(row);
+      row = [];
       cur = "";
     } else cur += ch;
   }
-  out.push(cur.trim());
-  return out.filter(Boolean);
+  row.push(cur);
+  if (row.some((cell) => cell !== "")) rows.push(row);
+  return rows;
+}
+function ktToCsv(rows) {
+  return rows
+    .map((r) =>
+      r
+        .map((cell) =>
+          /[",\r\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell,
+        )
+        .join(","),
+    )
+    .join("\n");
+}
+function normalizeKtRuns(text) {
+  const clean = text.replace(/^\uFEFF/, "");
+  const trimmed = clean.trimStart();
+  if (!trimmed || trimmed[0] === "[" || trimmed[0] === "{") return clean;
+  const delim = ktDetectDelimiter(trimmed);
+  if (delim === ",") return clean;
+  return ktToCsv(ktParseDelimited(clean, delim));
 }
 function parseKtColumns(text) {
   const clean = text.replace(/^\uFEFF/, "").trimStart();
@@ -2114,16 +2209,37 @@ function parseKtColumns(text) {
       return [];
     }
   }
-  const firstLine = clean.split(/\r?\n/, 1)[0] || "";
+  const delim = ktDetectDelimiter(clean);
+  const header = ktParseDelimited(clean.split(/\r?\n/, 1)[0] || "", delim)[0] || [];
   const seen = new Set();
-  return parseCsvHeader(firstLine).filter((c) => !seen.has(c) && seen.add(c));
+  return header
+    .map((c) => c.trim())
+    .filter((c) => c && !seen.has(c) && seen.add(c));
+}
+function renderKtDimCheckboxes(cols, outcome, time, presetDims = null, prevChecked = null) {
+  const list = $("kt-dims-list");
+  const eligible = cols.filter((c) => c !== outcome && c !== time);
+  const keepPrev = !presetDims && prevChecked !== null;
+  list.replaceChildren(
+    ...eligible.map((c) => {
+      const box = make("input", { type: "checkbox", value: c });
+      box.checked = presetDims
+        ? presetDims.has(c)
+        : keepPrev
+          ? prevChecked.has(c)
+          : true;
+      box.addEventListener("change", () => markChanged("kt"));
+      return make("label", { class: "kt-dim-chip" }, box, make("span", { text: c }));
+    }),
+  );
 }
 function populateKtColumns(preset = null) {
   const cols = parseKtColumns($("kt-runs").value);
   const prevOutcome = $("kt-outcome").value;
   const prevTime = $("kt-time").value;
-  const prevDims = new Set([...$("kt-dims").selectedOptions].map((o) => o.value));
-  const hadDims = $("kt-dims").options.length > 0;
+  const prevBoxes = [...$("kt-dims-list").querySelectorAll("input")];
+  const prevDims = new Set(prevBoxes.filter((el) => el.checked).map((el) => el.value));
+  const hadDims = prevBoxes.length > 0;
   const outcomeGuess =
     cols.find((c) => /^(failed|failure|outcome|status|result|error|fallo)$/i.test(c)) ||
     cols[cols.length - 1] ||
@@ -2162,18 +2278,7 @@ function populateKtColumns(preset = null) {
     ...cols.map((c) => make("option", { value: c, text: c })),
   );
   $("kt-time").value = time;
-  $("kt-dims").replaceChildren(
-    ...cols.map((c) => {
-      const selected = presetDims
-        ? presetDims.has(c)
-        : keepPrevDims
-          ? prevDims.has(c)
-          : c !== outcome && c !== time;
-      const opt = make("option", { value: c, text: c });
-      opt.selected = selected;
-      return opt;
-    }),
-  );
+  renderKtDimCheckboxes(cols, outcome, time, presetDims, keepPrevDims ? prevDims : null);
 }
 function loadKtExample() {
   if (!ktExample) return;
@@ -2218,7 +2323,11 @@ async function sendKtToAch() {
     $("ach-h-text-0")?.focus();
   } catch (e) {
     console.error(e);
-    error.textContent = plainError(e);
+    const msg = plainError(e);
+    error.textContent =
+      msg.startsWith("nothing to import:") || msg.startsWith("nada que importar:")
+        ? t("ktNothingToSend")
+        : ktBrowserText(msg);
     error.hidden = false;
   } finally {
     button.disabled = !ready;
@@ -2235,8 +2344,19 @@ $("kt-runs").addEventListener("input", () => {
   populateKtColumns();
   markChanged("kt");
 });
-for (const id of ["kt-outcome", "kt-time", "kt-dims"])
-  $(id).addEventListener("change", () => markChanged("kt"));
+for (const id of ["kt-outcome", "kt-time"])
+  $(id).addEventListener("change", () => {
+    const cols = parseKtColumns($("kt-runs").value);
+    const prev = new Set(
+      [...$("kt-dims-list").querySelectorAll("input:checked")].map((el) => el.value),
+    );
+    const prevNames = new Set(
+      [...$("kt-dims-list").querySelectorAll("input")].map((el) => el.value),
+    );
+    for (const c of cols) if (!prevNames.has(c)) prev.add(c);
+    renderKtDimCheckboxes(cols, $("kt-outcome").value, $("kt-time").value, null, prev);
+    markChanged("kt");
+  });
 $("kt-changes").addEventListener("input", () => markChanged("kt"));
 $("kt-runs-file").addEventListener("change", async (event) => {
   const file = event.target.files?.[0];

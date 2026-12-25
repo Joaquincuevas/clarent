@@ -117,6 +117,60 @@ const messages = {
     quoteNote:
       "Risk prioritizes anchored findings; it does not establish whether an attack is correct.",
     languageNote: "Original case text stays in its source language.",
+    blank: "Start a blank matrix",
+    tableEditor: "Matrix editor",
+    analysisTitle: "Title",
+    analysisQuestion: "Question",
+    titlePlaceholder: "ACH analysis",
+    questionPlaceholder: "What are you trying to explain?",
+    tableHint:
+      "Rows are evidence, columns are hypotheses. CC / C = consistent · N = neutral · I / II = inconsistent · ? = not rated yet.",
+    addEvidence: "+ Add evidence",
+    addHypothesis: "+ Add hypothesis",
+    tableLocked:
+      "The table shows the last JSON it could display. Fix the JSON to keep editing the table.",
+    editJson: "Edit as JSON",
+    exportCsv: "Download CSV",
+    exportMd: "Download Markdown",
+    corner: "Evidence ↓ · Hypotheses →",
+    statementOf: "Statement, {h}",
+    statementPlaceholder: "A possible explanation",
+    catchAllLabel: "Catch-all",
+    catchAllOf: "Catch-all (something else), {h}",
+    remove: "Remove",
+    removeOf: "Remove {id}",
+    textLabel: "Text",
+    textPlaceholder: "What was seen, or what could be tested",
+    refLabel: "Source (ref)",
+    refPlaceholder: "Log line, file:line, URL…",
+    typeLabel: "Type",
+    credLabel: "Credibility",
+    relLabel: "Relevance",
+    fieldOf: "{field}, {e}",
+    ratingOf: "Rating of {e} for {h}",
+    observed: "Observation",
+    proposed: "Proposed test",
+    low: "low",
+    medium: "medium",
+    high: "high",
+    unrated: "?",
+    incomplete: "This matrix is not finished yet.",
+    missStatement: "Write a statement for {ids}.",
+    missText: "Write the text of {ids}.",
+    missRatings:
+      "{n} cells are not rated yet; the engine counts an empty cell as N (neutral).",
+    missRatingOne:
+      "1 cell is not rated yet; the engine counts an empty cell as N (neutral).",
+    engineSays: "The engine says:",
+    exportTitle: "Title",
+    exportQuestion: "Question",
+    exportHypotheses: "Hypotheses",
+    exportMatrix: "Matrix",
+    idCol: "ID",
+    evidenceCol: "Evidence",
+    rankCol: "Rank",
+    notScored:
+      "Not scored yet: run “Score hypotheses” and download again to include the ranking.",
   },
   es: {
     skip: "Ir al espacio de trabajo",
@@ -237,6 +291,60 @@ const messages = {
       "El riesgo prioriza los hallazgos anclados; no establece si un ataque es correcto.",
     languageNote:
       "El texto original de cada caso conserva su idioma de origen.",
+    blank: "Empezar una matriz en blanco",
+    tableEditor: "Editor de la matriz",
+    analysisTitle: "Título",
+    analysisQuestion: "Pregunta",
+    titlePlaceholder: "Análisis ACH",
+    questionPlaceholder: "¿Qué intentas explicar?",
+    tableHint:
+      "Las filas son evidencia y las columnas, hipótesis. CC / C = consistente · N = neutral · I / II = inconsistente · ? = sin valorar.",
+    addEvidence: "+ Añadir evidencia",
+    addHypothesis: "+ Añadir hipótesis",
+    tableLocked:
+      "La tabla muestra el último JSON que pudo representar. Corrige el JSON para seguir editando la tabla.",
+    editJson: "Editar como JSON",
+    exportCsv: "Descargar CSV",
+    exportMd: "Descargar Markdown",
+    corner: "Evidencia ↓ · Hipótesis →",
+    statementOf: "Enunciado, {h}",
+    statementPlaceholder: "Una explicación posible",
+    catchAllLabel: "Otra causa",
+    catchAllOf: "Otra causa (catch-all), {h}",
+    remove: "Quitar",
+    removeOf: "Quitar {id}",
+    textLabel: "Texto",
+    textPlaceholder: "Qué se observó o qué se podría probar",
+    refLabel: "Fuente (ref)",
+    refPlaceholder: "Línea de log, archivo:línea, URL…",
+    typeLabel: "Tipo",
+    credLabel: "Credibilidad",
+    relLabel: "Relevancia",
+    fieldOf: "{field}, {e}",
+    ratingOf: "Valoración de {e} para {h}",
+    observed: "Observación",
+    proposed: "Prueba propuesta",
+    low: "baja",
+    medium: "media",
+    high: "alta",
+    unrated: "?",
+    incomplete: "Esta matriz aún no está terminada.",
+    missStatement: "Escribe un enunciado para {ids}.",
+    missText: "Escribe el texto de {ids}.",
+    missRatings:
+      "Hay {n} celdas sin valorar; el motor cuenta una celda vacía como N (neutral).",
+    missRatingOne:
+      "Hay 1 celda sin valorar; el motor cuenta una celda vacía como N (neutral).",
+    engineSays: "El motor dice:",
+    exportTitle: "Título",
+    exportQuestion: "Pregunta",
+    exportHypotheses: "Hipótesis",
+    exportMatrix: "Matriz",
+    idCol: "ID",
+    evidenceCol: "Evidencia",
+    rankCol: "Puesto",
+    notScored:
+      "Aún sin puntuar: ejecuta «Puntuar hipótesis» y descarga de nuevo para incluir el orden.",
   },
 };
 let lang =
@@ -251,30 +359,62 @@ let ready = false,
   sequence = 0,
   cases = [],
   catalog = [];
+// achModel is the last JSON the table could show; the textarea stays the request source.
+let achModel = null,
+  achJsonValid = true,
+  achSource = "case";
 let engineVersion = "",
   lastResults = {},
   pending = new Map(),
   inputVersion = { ach: 0, triz: 0, redteam: 0 };
 const jobs = { ach: 0, triz: 0, redteam: 0 };
 const t = (key) => messages[lang][key] || key;
-const esc = (value) =>
-  String(value ?? "").replace(
-    /[&<>"']/g,
-    (ch) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        ch
-      ],
-  );
 const pretty = (value) => JSON.stringify(value, null, 2);
-const cell = (value) => `<td>${esc(value)}</td>`;
-const table = (heads, rows, cls = "") =>
-  `<div class="table-scroll"><table class="${cls}"><thead><tr>${heads.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
-const heading = (key) => `<h3>${t(key)}</h3>`;
-const note = (text) => `<p class="result-note">${esc(text)}</p>`;
+const fmt = (key, vars) =>
+  t(key).replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ""));
+// Builds DOM nodes; strings become text nodes, never parsed as markup.
+function make(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (value === undefined || value === null || value === false) continue;
+    if (key === "text") node.textContent = value;
+    else if (key === "value" || key === "checked" || key === "disabled")
+      node[key] = value;
+    else node.setAttribute(key, value === true ? "" : value);
+  }
+  for (const child of children.flat())
+    if (child !== null && child !== undefined && child !== false)
+      node.append(child instanceof Node ? child : String(child));
+  return node;
+}
+const cell = (value) => make("td", { text: value });
+const table = (heads, rows, cls) =>
+  make(
+    "div",
+    { class: "table-scroll" },
+    make(
+      "table",
+      { class: cls },
+      make("thead", {}, make("tr", {}, heads.map((h) => make("th", { scope: "col", text: h })))),
+      make("tbody", {}, rows),
+    ),
+  );
+const heading = (key) => make("h3", { text: t(key) });
+const note = (text) => make("p", { class: "result-note", text });
 const warningList = (warnings) =>
   warnings.length
-    ? `<details><summary>${t("warnings")} (${warnings.length})</summary>${warnings.map((w) => `<p class="warning">${esc(w)}</p>`).join("")}</details>`
-    : "";
+    ? make(
+        "details",
+        {},
+        make("summary", { text: `${t("warnings")} (${warnings.length})` }),
+        warnings.map((w) => make("p", { class: "warning", text: w })),
+      )
+    : null;
+const fragment = (...nodes) => {
+  const out = document.createDocumentFragment();
+  for (const node of nodes.flat()) if (node) out.append(node);
+  return out;
+};
 
 function translate() {
   document.documentElement.lang = lang;
@@ -285,6 +425,9 @@ function translate() {
   });
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
     el.setAttribute("aria-label", t(el.dataset.i18nAria));
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
   });
   $("theme").textContent = t(theme === "dark" ? "light" : "dark");
   $("runtime").textContent = t(runtimeState);
@@ -345,7 +488,7 @@ async function startRuntime() {
     translate();
     document.querySelectorAll(".run").forEach((b) => (b.disabled = false));
     await loadCatalog();
-    if ($("ach-input").value) await run("ach");
+    if ($("ach-input").value && achSource === "case") await run("ach");
   } catch {
     failRuntime();
   }
@@ -353,20 +496,25 @@ async function startRuntime() {
 
 function populateCases() {
   const selected = $("case").value;
-  $("case").innerHTML = cases
-    .map(
-      (c) =>
-        `<option value="${esc(c.id)}">${esc((lang === "es" ? "Prueba un bug real: " : "Try a real bug: ") + c.id)}</option>`,
-    )
-    .join("");
+  $("case").replaceChildren(
+    ...cases.map((c) =>
+      make("option", {
+        value: c.id,
+        text: (lang === "es" ? "Prueba un bug real: " : "Try a real bug: ") + c.id,
+      }),
+    ),
+  );
   if (cases.some((c) => c.id === selected)) $("case").value = selected;
+  if (achSource === "blank") $("case").selectedIndex = -1;
   $("case").disabled = false;
 }
 function selectCase() {
   const c = cases.find((item) => item.id === $("case").value);
   if (!c) return;
-  $("ach-input").value = pretty(c.analysis);
+  achSource = "case";
+  setAchData(structuredClone(c.analysis));
   $("case-source").href = c.issue;
+  $("case-source").hidden = false;
   markChanged("ach");
   $("ach-results").replaceChildren();
   delete lastResults.ach;
@@ -376,11 +524,10 @@ async function loadCatalog() {
   const improving = $("improving").value || "9",
     worsening = $("worsening").value || "36";
   catalog = await rpc({ method: "catalog" });
-  const options = catalog
-    .map((p) => `<option value="${p.id}">${p.id}. ${esc(p.name)}</option>`)
-    .join("");
   for (const id of ["improving", "worsening"]) {
-    $(id).innerHTML = options;
+    $(id).replaceChildren(
+      ...catalog.map((p) => make("option", { value: String(p.id), text: `${p.id}. ${p.name}` })),
+    );
     $(id).disabled = false;
   }
   $("improving").value = improving;
@@ -447,7 +594,7 @@ async function run(method) {
       job !== jobs[method]
     )
       return;
-    lastResults[method] = { result, request, lang };
+    lastResults[method] = { result, request, lang, version };
     render(method, result, request);
   } catch (e) {
     if (
@@ -456,7 +603,10 @@ async function run(method) {
       requestLang === lang
     ) {
       $(method + "-results").replaceChildren();
-      error.textContent = e.message;
+      const missing = method === "ach" ? missingSummary() : "";
+      error.textContent = missing
+        ? `${missing}\n\n${t("engineSays")} ${e.message}`
+        : e.message;
       error.hidden = false;
     }
   } finally {
@@ -467,115 +617,733 @@ async function run(method) {
   }
 }
 function render(method, result, request) {
-  $(method + "-results").classList.remove("stale");
+  const out = $(method + "-results");
+  out.classList.remove("stale");
   const renderer = { ach: renderAch, triz: renderTriz, redteam: renderRedteam }[
     method
   ];
-  $(method + "-results").innerHTML = renderer(result, request);
+  out.replaceChildren(renderer(result, request));
+  if (method === "ach") {
+    const missing = missingSummary();
+    if (missing)
+      out.prepend(make("p", { class: "warning", "data-missing": "true", text: missing }));
+  }
 }
+const ratingClass = (rating) =>
+  ["I", "II"].includes(rating)
+    ? "inconsistent"
+    : ["C", "CC"].includes(rating)
+      ? "consistent"
+      : "neutral";
+const stateKey = (s) =>
+  s.catch_all ? "catchAll" : s.refuted ? "refuted" : s.contested ? "contested" : "alive";
+const resultTable = (heads, rows, cls) =>
+  make(
+    "div",
+    { class: "table-scroll" },
+    make(
+      "table",
+      { class: cls },
+      make("thead", {}, make("tr", {}, heads.map((x) => make("th", { scope: "col", text: x })))),
+      make("tbody", {}, rows),
+    ),
+  );
+const resultRow = (cells, cls) =>
+  make(
+    "tr",
+    { class: cls },
+    cells.map((c) => (c instanceof Node ? c : make("td", { text: c }))),
+  );
+const resultNote = (text) => make("p", { class: "result-note", text });
 function renderAch(r, { data }) {
-  const hText = (id) => data.hypotheses.find((h) => h.id === id)?.text || id;
+  const hyps = Array.isArray(data.hypotheses) ? data.hypotheses : [];
+  const hText = (id) => hyps.find((x) => String(x.id) === id)?.text || id;
   const lead =
     r.verdict === "no-discrimination"
       ? t("none")
       : t(r.leaders.length > 1 ? "tie" : "leader");
-  let html = `<div class="summary-card"><span class="overline">${lead}</span><strong>${esc(r.leaders.map((id) => `${id} · ${hText(id)}`).join(" / "))}</strong>${note(t("notProbability"))}</div>`;
-  html += note(t(r.fragile ? "fragile" : "stable")) + heading("matrix");
-  html += `<div class="legend"><span class="consistent">C / CC · ${lang === "es" ? "consistente" : "consistent"}</span><span class="inconsistent">I / II · ${lang === "es" ? "inconsistente" : "inconsistent"}</span><span class="neutral">N · neutral</span></div>`;
-  const observed = data.evidence.filter(
+  const out = document.createDocumentFragment();
+  out.append(
+    make(
+      "div",
+      { class: "summary-card" },
+      make("span", { class: "overline", text: lead }),
+      make("strong", { text: r.leaders.map((id) => `${id} · ${hText(id)}`).join(" / ") }),
+      resultNote(t("notProbability")),
+    ),
+    resultNote(t(r.fragile ? "fragile" : "stable")),
+    make("h3", { text: t("matrix") }),
+    make(
+      "div",
+      { class: "legend" },
+      make("span", { class: "consistent", text: `C / CC · ${lang === "es" ? "consistente" : "consistent"}` }),
+      make("span", { class: "inconsistent", text: `I / II · ${lang === "es" ? "inconsistente" : "inconsistent"}` }),
+      make("span", { class: "neutral", text: "N · neutral" }),
+    ),
+  );
+  const observed = (Array.isArray(data.evidence) ? data.evidence : []).filter(
     (e) =>
       String(e.status || "").toLowerCase() === "observed" ||
       (!e.status && e.ref),
   );
-  html += table(
-    [t("evidence"), ...data.hypotheses.map((h) => h.id)],
-    observed.map(
-      (e) =>
-        `<tr>${cell(e.id + " · " + e.text)}${data.hypotheses
-          .map((h) => {
-            const rating = (e.ratings?.[h.id] || "N").toUpperCase();
-            return `<td class="${["I", "II"].includes(rating) ? "inconsistent" : ["C", "CC"].includes(rating) ? "consistent" : "neutral"}">${esc(rating)}</td>`;
-          })
-          .join("")}</tr>`,
+  out.append(
+    resultTable(
+      [t("evidence"), ...hyps.map((x) => String(x.id))],
+      observed.map((e) =>
+        resultRow([
+          `${e.id} · ${e.text}`,
+          ...hyps.map((x) => {
+            const rating = String(e.ratings?.[x.id] || "N").toUpperCase();
+            return make("td", { class: ratingClass(rating), text: rating });
+          }),
+        ]),
+      ),
+      "matrix",
     ),
-    "matrix",
-  );
-  html +=
-    heading("ranking") +
-    table(
+    make("h3", { text: t("ranking") }),
+    resultTable(
       [t("hypothesis"), t("inconsistency"), t("state")],
-      r.scores.map(
-        (s) =>
-          `<tr>${cell(s.id + " · " + s.text)}${cell(s.inconsistency)}${cell(t(s.catch_all ? "catchAll" : s.refuted ? "refuted" : s.contested ? "contested" : "alive"))}</tr>`,
+      r.scores.map((s) =>
+        resultRow([`${s.id} · ${s.text}`, String(s.inconsistency), t(stateKey(s))]),
       ),
-    );
-  html +=
-    heading("sensitivity") +
-    table(
+    ),
+    make("h3", { text: t("sensitivity") }),
+    resultTable(
       [t("removed"), t("leadersWithout"), t("changes")],
-      r.sensitivity.map(
-        (s) =>
-          `<tr class="${s.changes_leader ? "changed" : ""}">${cell(s.evidence_id)}${cell(s.leaders_without.join(", "))}${cell(t(s.changes_leader ? "yes" : "no"))}</tr>`,
+      r.sensitivity.map((s) =>
+        resultRow(
+          [s.evidence_id, s.leaders_without.join(", "), t(s.changes_leader ? "yes" : "no")],
+          s.changes_leader ? "changed" : null,
+        ),
+      ),
+    ),
+    make("h3", { text: t("next") }),
+  );
+  const next = r.next_tests[0];
+  out.append(
+    next
+      ? make(
+          "div",
+          { class: "summary-card" },
+          make("strong", { text: `${next.id} · ${next.text}` }),
+          resultNote(`${t("priority")}: ${next.priority}`),
+        )
+      : resultNote(t("noTest")),
+  );
+  if (r.warnings.length)
+    out.append(
+      make(
+        "details",
+        {},
+        make("summary", { text: `${t("warnings")} (${r.warnings.length})` }),
+        r.warnings.map((w) => make("p", { class: "warning", text: w })),
       ),
     );
-  html += heading("next");
-  const next = r.next_tests[0];
-  if (next)
-    html += `<div class="summary-card"><strong>${esc(next.id + " · " + next.text)}</strong>${note(t("priority") + ": " + next.priority)}</div>`;
-  else html += note(t("noTest"));
-  return html + warningList(r.warnings);
+  return out;
 }
 function principleCards(principles) {
-  return `<div class="principles">${principles.map((p) => `<article class="principle"><span class="pill">${String(p.id).padStart(2, "0")}</span><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p><p class="example"><strong>${t("softwareExample")}</strong><br>${esc(p.software_example)}</p></article>`).join("")}</div>`;
+  return make(
+    "div",
+    { class: "principles" },
+    principles.map((p) =>
+      make(
+        "article",
+        { class: "principle" },
+        make("span", { class: "pill", text: String(p.id).padStart(2, "0") }),
+        make("h3", { text: p.name }),
+        make("p", { text: p.description }),
+        make(
+          "p",
+          { class: "example" },
+          make("strong", { text: t("softwareExample") }),
+          make("br"),
+          p.software_example,
+        ),
+      ),
+    ),
+  );
 }
 function renderTriz(r) {
   if (r.kind === "same-parameter")
-    return `<p class="warning">${t("sameParameter")}</p>`;
-  let html = heading("principles");
-  if (r.status)
-    html += note(
-      `${t("cellStatus")}: ${t(r.status)} · ${t("sources")}: ${r.sources_agreeing}`,
-    );
-  html += r.principles.length
-    ? principleCards(r.principles)
-    : note(t("emptyCell"));
-  if (r.alternative_1973 !== null)
-    html += `<details><summary>${t("alternative")}</summary>${principleCards(r.alternative_1973)}</details>`;
-  if (r.reverse_cell.length)
-    html += note(`${t("reverse")}: ${r.reverse_cell.join(", ")}`);
-  return html;
+    return make("p", { class: "warning", text: t("sameParameter") });
+  return fragment(
+    heading("principles"),
+    r.status &&
+      note(`${t("cellStatus")}: ${t(r.status)} · ${t("sources")}: ${r.sources_agreeing}`),
+    r.principles.length ? principleCards(r.principles) : note(t("emptyCell")),
+    r.alternative_1973 !== null &&
+      make(
+        "details",
+        {},
+        make("summary", { text: t("alternative") }),
+        principleCards(r.alternative_1973),
+      ),
+    r.reverse_cell.length && note(`${t("reverse")}: ${r.reverse_cell.join(", ")}`),
+  );
 }
 function renderRedteam(r) {
-  let html = heading("attackRanking") + note(t("quoteNote"));
-  html += r.attacks.length
-    ? table(
-        ["#", t("finding"), t("risk"), t("severity")],
-        r.attacks.map(
-          (a) =>
-            `<tr>${cell(a.rank)}<td><strong>${esc(a.id + " · " + a.class_id)}</strong><br>${esc(a.text)}<br><small>${t("anchor")}: ${esc(a.where)}<br>${t("check")}: ${esc(a.check)}</small></td>${cell(a.risk)}${cell(a.severity)}</tr>`,
+  return fragment(
+    heading("attackRanking"),
+    note(t("quoteNote")),
+    r.attacks.length
+      ? table(
+          ["#", t("finding"), t("risk"), t("severity")],
+          r.attacks.map((a) =>
+            make(
+              "tr",
+              {},
+              cell(a.rank),
+              make(
+                "td",
+                {},
+                make("strong", { text: a.id + " · " + a.class_id }),
+                make("br"),
+                a.text,
+                make("br"),
+                make(
+                  "small",
+                  {},
+                  `${t("anchor")}: ${a.where}`,
+                  make("br"),
+                  `${t("check")}: ${a.check}`,
+                ),
+              ),
+              cell(a.risk),
+              cell(a.severity),
+            ),
+          ),
+        )
+      : note(t("noAttacks")),
+    heading("rejections"),
+    r.rejected.length
+      ? table(
+          ["ID", t("kind"), t("reason")],
+          r.rejected.map((a) =>
+            make("tr", {}, cell(a.id), cell(t(a.kind)), cell(a.code + " · " + a.detail)),
+          ),
+        )
+      : note(t("noRejections")),
+    r.verify_next.length && heading("verification"),
+    r.verify_next.length &&
+      make(
+        "ul",
+        {},
+        r.verify_next.map((v) =>
+          make("li", {}, v.assumption + " · " + v.text, make("br"), v.check),
         ),
-      )
-    : note(t("noAttacks"));
-  html += heading("rejections");
-  html += r.rejected.length
-    ? table(
-        ["ID", t("kind"), t("reason")],
-        r.rejected.map(
-          (a) =>
-            `<tr>${cell(a.id)}${cell(t(a.kind))}${cell(a.code + " · " + a.detail)}</tr>`,
-        ),
-      )
-    : note(t("noRejections"));
-  if (r.verify_next.length)
-    html +=
-      heading("verification") +
-      `<ul>${r.verify_next.map((v) => `<li>${esc(v.assumption + " · " + v.text)}<br>${esc(v.check)}</li>`).join("")}</ul>`;
-  return html + warningList(r.warnings);
+      ),
+    warningList(r.warnings),
+  );
 }
+
+/* ACH table editor. It edits the same JSON the engine receives and never scores
+   or validates: running the matrix is the only check. */
+const RATINGS = ["CC", "C", "N", "I", "II"],
+  LEVELS = ["low", "medium", "high"],
+  STATUSES = ["observed", "proposed"];
+const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const list = (v) => (Array.isArray(v) ? v : []);
+const isBlank = (v) => String(v ?? "").trim() === "";
+const itemLabel = (item, index, prefix) =>
+  isBlank(item.id) ? `${prefix}#${index + 1}` : String(item.id);
+// Defaults shown for absent fields mirror model.parse(); they are not written back unless edited.
+const shownStatus = (e) =>
+  e.status !== undefined
+    ? String(e.status).toLowerCase()
+    : isBlank(e.ref)
+      ? "proposed"
+      : "observed";
+const shownLevel = (v) => (v === undefined ? "medium" : String(v).toLowerCase());
+const ratingFor = (e, hyp) =>
+  isObject(e.ratings) && !isBlank(hyp.id) && e.ratings[String(hyp.id)] !== undefined
+    ? String(e.ratings[String(hyp.id)]).toUpperCase()
+    : "";
+function tableable(data) {
+  if (!isObject(data)) return false;
+  for (const key of ["hypotheses", "evidence"])
+    if (data[key] !== undefined && !(Array.isArray(data[key]) && data[key].every(isObject)))
+      return false;
+  return list(data.evidence).every((e) => e.ratings === undefined || isObject(e.ratings));
+}
+function nextId(prefix, items) {
+  const used = new Set(items.map((item) => String(item.id)));
+  let n = 0;
+  for (const id of used) {
+    const match = id.match(new RegExp(`^${prefix}(\\d+)$`));
+    if (match) n = Math.max(n, Number(match[1]));
+  }
+  while (used.has(prefix + ++n));
+  return prefix + n;
+}
+const newEvidence = (id) => ({
+  id,
+  text: "",
+  ref: "",
+  status: "observed",
+  credibility: "medium",
+  relevance: "medium",
+  ratings: {},
+});
+const blankMatrix = () => ({
+  title: "",
+  question: "",
+  hypotheses: [1, 2, 3, 4].map((n) => ({ id: `H${n}`, text: "" })),
+  evidence: [1, 2, 3].map((n) => newEvidence(`E${n}`)),
+});
+function choices(values, current, label) {
+  const options = values.map((v) => make("option", { value: v, text: label(v) }));
+  if (current !== "" && !values.includes(current))
+    options.push(make("option", { value: current, text: current }));
+  return options;
+}
+function selectBox(props, values, current, label) {
+  const box = make("select", props, choices(values, current, label));
+  box.value = current;
+  return box;
+}
+function field(labelKey, id, control) {
+  return make("div", { class: "field" }, make("label", { for: id, text: t(labelKey) }), control);
+}
+function renderTable() {
+  const data = achModel || {},
+    hyps = list(data.hypotheses),
+    evs = list(data.evidence);
+  $("ach-analysis-title").value = data.title === undefined ? "" : String(data.title);
+  $("ach-question").value = data.question === undefined ? "" : String(data.question);
+  const table = $("ach-table");
+  const head = make(
+    "tr",
+    {},
+    make("th", { scope: "col", class: "corner", text: t("corner") }),
+    hyps.map((hyp, i) => {
+      const name = itemLabel(hyp, i, "H");
+      return make(
+        "th",
+        { scope: "col", class: "hyp-head" },
+        make(
+          "div",
+          { class: "head-line" },
+          make("span", { class: "item-id", text: name }),
+          make("button", {
+            type: "button",
+            class: "remove",
+            id: `ach-h-del-${i}`,
+            "data-action": "remove-hypothesis",
+            "data-col": i,
+            "aria-label": fmt("removeOf", { id: name }),
+            text: t("remove"),
+          }),
+        ),
+        make("textarea", {
+          id: `ach-h-text-${i}`,
+          class: "cell-text",
+          rows: 3,
+          "data-kind": "h-text",
+          "data-col": i,
+          "aria-label": fmt("statementOf", { h: name }),
+          placeholder: t("statementPlaceholder"),
+          value: hyp.text === undefined ? "" : String(hyp.text),
+        }),
+        make(
+          "label",
+          { class: "check" },
+          make("input", {
+            type: "checkbox",
+            id: `ach-h-ca-${i}`,
+            "data-kind": "h-catch-all",
+            "data-col": i,
+            "aria-label": fmt("catchAllOf", { h: name }),
+            checked: Boolean(hyp.catch_all),
+          }),
+          make("span", { text: t("catchAllLabel") }),
+        ),
+      );
+    }),
+  );
+  const rows = evs.map((e, j) => {
+    const name = itemLabel(e, j, "E");
+    const aria = (key) => fmt("fieldOf", { field: t(key), e: name });
+    return make(
+      "tr",
+      {},
+      make(
+        "th",
+        { scope: "row", class: "ev-head" },
+        make(
+          "div",
+          { class: "head-line" },
+          make("span", { class: "item-id", text: name }),
+          make("button", {
+            type: "button",
+            class: "remove",
+            id: `ach-e-del-${j}`,
+            "data-action": "remove-evidence",
+            "data-row": j,
+            "aria-label": fmt("removeOf", { id: name }),
+            text: t("remove"),
+          }),
+        ),
+        field(
+          "textLabel",
+          `ach-e-text-${j}`,
+          make("textarea", {
+            id: `ach-e-text-${j}`,
+            class: "cell-text",
+            rows: 2,
+            "data-kind": "e-text",
+            "data-row": j,
+            "aria-label": aria("textLabel"),
+            placeholder: t("textPlaceholder"),
+            value: e.text === undefined ? "" : String(e.text),
+          }),
+        ),
+        field(
+          "refLabel",
+          `ach-e-ref-${j}`,
+          make("input", {
+            type: "text",
+            id: `ach-e-ref-${j}`,
+            "data-kind": "e-ref",
+            "data-row": j,
+            "aria-label": aria("refLabel"),
+            placeholder: t("refPlaceholder"),
+            autocomplete: "off",
+            value: e.ref === undefined ? "" : String(e.ref),
+          }),
+        ),
+        make(
+          "div",
+          { class: "field-row" },
+          field(
+            "typeLabel",
+            `ach-e-status-${j}`,
+            selectBox(
+              { id: `ach-e-status-${j}`, "data-kind": "e-status", "data-row": j, "aria-label": aria("typeLabel") },
+              STATUSES,
+              shownStatus(e),
+              (v) => t(v),
+            ),
+          ),
+          field(
+            "credLabel",
+            `ach-e-cred-${j}`,
+            selectBox(
+              { id: `ach-e-cred-${j}`, "data-kind": "e-credibility", "data-row": j, "aria-label": aria("credLabel") },
+              LEVELS,
+              shownLevel(e.credibility),
+              (v) => t(v),
+            ),
+          ),
+          field(
+            "relLabel",
+            `ach-e-rel-${j}`,
+            selectBox(
+              { id: `ach-e-rel-${j}`, "data-kind": "e-relevance", "data-row": j, "aria-label": aria("relLabel") },
+              LEVELS,
+              shownLevel(e.relevance),
+              (v) => t(v),
+            ),
+          ),
+        ),
+      ),
+      hyps.map((hyp, i) => {
+        const rating = ratingFor(e, hyp);
+        return make(
+          "td",
+          { class: `rating-cell ${rating ? ratingClass(rating) : ""}` },
+          selectBox(
+            {
+              id: `ach-r-${j}-${i}`,
+              "data-kind": "rating",
+              "data-row": j,
+              "data-col": i,
+              "aria-label": fmt("ratingOf", { e: name, h: itemLabel(hyp, i, "H") }),
+              disabled: isBlank(hyp.id),
+            },
+            ["", ...RATINGS],
+            rating,
+            (v) => v || t("unrated"),
+          ),
+        );
+      }),
+    );
+  });
+  table.replaceChildren(
+    table.querySelector("caption"),
+    make("thead", {}, head),
+    make("tbody", {}, rows),
+  );
+}
+function setAchLocked(locked) {
+  achJsonValid = !locked;
+  $("ach-editor").disabled = locked;
+  $("ach-table-locked").hidden = !locked;
+  $("ach-csv").disabled = locked;
+  $("ach-md").disabled = locked;
+}
+function setAchData(data) {
+  achModel = data;
+  $("ach-input").value = pretty(data);
+  setAchLocked(false);
+  renderTable();
+}
+function writeAchJson() {
+  $("ach-input").value = pretty(achModel);
+  $("ach-error").hidden = true;
+  markChanged("ach");
+}
+function onAchJsonInput() {
+  markChanged("ach");
+  let data;
+  try {
+    data = JSON.parse($("ach-input").value);
+  } catch (error) {
+    setAchLocked(true);
+    $("ach-error").textContent = `${t("badJson")}: ${error.message}`;
+    $("ach-error").hidden = false;
+    return;
+  }
+  $("ach-error").hidden = true;
+  if (!tableable(data)) {
+    setAchLocked(true);
+    return;
+  }
+  achModel = data;
+  setAchLocked(false);
+  renderTable();
+}
+function onAchTableEdit(event) {
+  const target = event.target,
+    kind = target.dataset.kind;
+  const discrete = target.tagName === "SELECT" || target.type === "checkbox";
+  if (!kind || !achModel || discrete !== (event.type === "change")) return;
+  const hyp = list(achModel.hypotheses)[Number(target.dataset.col)],
+    e = list(achModel.evidence)[Number(target.dataset.row)];
+  if (kind === "h-text") hyp.text = target.value;
+  else if (kind === "h-catch-all") hyp.catch_all = target.checked;
+  else if (kind === "e-text") e.text = target.value;
+  else if (kind === "e-ref") {
+    e.ref = target.value;
+    const status = $(`ach-e-status-${target.dataset.row}`);
+    if (e.status === undefined && status) status.value = shownStatus(e);
+  } else if (kind === "e-status") e.status = target.value;
+  else if (kind === "e-credibility") e.credibility = target.value;
+  else if (kind === "e-relevance") e.relevance = target.value;
+  else if (kind === "rating") {
+    if (!isObject(e.ratings)) e.ratings = {};
+    if (target.value) e.ratings[String(hyp.id)] = target.value;
+    else delete e.ratings[String(hyp.id)];
+    target.parentElement.className = `rating-cell ${target.value ? ratingClass(target.value) : ""}`;
+  }
+  writeAchJson();
+}
+function onAchMetaInput(key, input) {
+  if (!achModel) return;
+  if (input.value === "") delete achModel[key];
+  else achModel[key] = input.value;
+  writeAchJson();
+}
+function changeStructure(change, focusId) {
+  if (!achModel) return;
+  change(achModel);
+  writeAchJson();
+  renderTable();
+  const focus = $(focusId(achModel));
+  if (focus) focus.focus();
+}
+function addHypothesis() {
+  changeStructure(
+    (data) => {
+      data.hypotheses = list(data.hypotheses);
+      data.hypotheses.push({ id: nextId("H", data.hypotheses), text: "" });
+    },
+    (data) => `ach-h-text-${data.hypotheses.length - 1}`,
+  );
+}
+function addEvidence() {
+  changeStructure(
+    (data) => {
+      data.evidence = list(data.evidence);
+      data.evidence.push(newEvidence(nextId("E", data.evidence)));
+    },
+    (data) => `ach-e-text-${data.evidence.length - 1}`,
+  );
+}
+function removeHypothesis(i) {
+  changeStructure(
+    (data) => {
+      const [removed] = data.hypotheses.splice(i, 1);
+      if (isBlank(removed.id)) return;
+      for (const e of list(data.evidence))
+        if (isObject(e.ratings)) delete e.ratings[String(removed.id)];
+    },
+    (data) =>
+      data.hypotheses.length
+        ? `ach-h-del-${Math.min(i, data.hypotheses.length - 1)}`
+        : "ach-add-hypothesis",
+  );
+}
+function removeEvidence(j) {
+  changeStructure(
+    (data) => data.evidence.splice(j, 1),
+    (data) =>
+      data.evidence.length
+        ? `ach-e-del-${Math.min(j, data.evidence.length - 1)}`
+        : "ach-add-evidence",
+  );
+}
+function startBlank() {
+  achSource = "blank";
+  setAchData(blankMatrix());
+  $("case").selectedIndex = -1;
+  $("case-source").hidden = true;
+  $("ach-error").hidden = true;
+  $("ach-results").replaceChildren();
+  delete lastResults.ach;
+  markChanged("ach");
+  $("ach-h-text-0").focus();
+}
+// Plain-language list of the empty cells the user can see. The engine still decides what is valid.
+function missingSummary() {
+  if (!achJsonValid || !achModel) return "";
+  const hyps = list(achModel.hypotheses),
+    evs = list(achModel.evidence),
+    parts = [];
+  const noStatement = hyps.filter((x) => isBlank(x.text)).map((x, i) => itemLabel(x, hyps.indexOf(x), "H"));
+  const noText = evs.filter((e) => isBlank(e.text)).map((e) => itemLabel(e, evs.indexOf(e), "E"));
+  let unrated = 0;
+  for (const e of evs)
+    for (const hyp of hyps) if (!isBlank(hyp.id) && !ratingFor(e, hyp)) unrated++;
+  if (noStatement.length) parts.push(fmt("missStatement", { ids: noStatement.join(", ") }));
+  if (noText.length) parts.push(fmt("missText", { ids: noText.join(", ") }));
+  if (unrated) parts.push(unrated === 1 ? t("missRatingOne") : fmt("missRatings", { n: unrated }));
+  return parts.length ? [t("incomplete"), ...parts].join(" ") : "";
+}
+
+/* Exports are built from the table data and, when it is current, the engine's ranking. */
+function exportData() {
+  const data = achModel || {},
+    hyps = list(data.hypotheses),
+    evs = list(data.evidence);
+  const scored =
+    lastResults.ach && lastResults.ach.version === inputVersion.ach
+      ? lastResults.ach.result
+      : null;
+  const ranking = {
+    title: t("ranking"),
+    note: scored ? t("notProbability") : t("notScored"),
+    head: scored ? [t("rankCol"), t("idCol"), t("hypothesis"), t("inconsistency"), t("state")] : [],
+    rows: scored
+      ? scored.scores.map((s) => [s.rank, s.id, s.text, s.inconsistency, t(stateKey(s))])
+      : [],
+  };
+  return {
+    title: data.title === undefined ? "" : String(data.title),
+    question: data.question === undefined ? "" : String(data.question),
+    sections: [
+      {
+        title: t("exportHypotheses"),
+        head: [t("idCol"), t("hypothesis"), t("catchAllLabel")],
+        rows: hyps.map((x, i) => [itemLabel(x, i, "H"), x.text ?? "", x.catch_all ? t("yes") : ""]),
+      },
+      {
+        title: t("exportMatrix"),
+        head: [
+          t("idCol"),
+          t("evidenceCol"),
+          t("refLabel"),
+          t("typeLabel"),
+          t("credLabel"),
+          t("relLabel"),
+          ...hyps.map((x, i) => itemLabel(x, i, "H")),
+        ],
+        rows: evs.map((e, j) => [
+          itemLabel(e, j, "E"),
+          e.text ?? "",
+          e.ref ?? "",
+          shownStatus(e),
+          shownLevel(e.credibility),
+          shownLevel(e.relevance),
+          ...hyps.map((x) => ratingFor(e, x)),
+        ]),
+      },
+      ranking,
+    ],
+  };
+}
+// Quote every field; a leading = + - @ (or tab/CR) gets a ' so spreadsheets show it as text.
+function csvCell(value) {
+  let text = String(value ?? "");
+  if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+function toCsv(x) {
+  const lines = [
+    [t("exportTitle"), x.title],
+    [t("exportQuestion"), x.question],
+  ];
+  for (const section of x.sections) {
+    lines.push([], [section.title]);
+    if (section.note) lines.push([section.note]);
+    if (section.head.length) lines.push(section.head, ...section.rows);
+  }
+  return "\uFEFF" + lines.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+}
+const mdCell = (value) =>
+  String(value ?? "")
+    .replace(/[\\|<>&`*_[\]]/g, (ch) => "\\" + ch)
+    .replace(/\r\n|\r|\n/g, "<br>");
+function toMarkdown(x) {
+  const out = [`# ${mdCell(x.title || t("titlePlaceholder"))}`, ""];
+  if (x.question) out.push(`**${mdCell(t("exportQuestion"))}:** ${mdCell(x.question)}`, "");
+  const row = (cells) => `| ${cells.map(mdCell).join(" | ")} |`;
+  for (const section of x.sections) {
+    out.push(`## ${mdCell(section.title)}`, "");
+    if (section.note) out.push(mdCell(section.note), "");
+    if (section.head.length)
+      out.push(
+        row(section.head),
+        `|${section.head.map(() => " --- ").join("|")}|`,
+        ...section.rows.map(row),
+        "",
+      );
+  }
+  return out.join("\n");
+}
+function download(name, type, text) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = make("a", { href: url, download: name, hidden: true });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$("ach-table").addEventListener("input", onAchTableEdit);
+$("ach-table").addEventListener("change", onAchTableEdit);
+$("ach-table").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+  if (button.dataset.action === "remove-hypothesis") removeHypothesis(Number(button.dataset.col));
+  else removeEvidence(Number(button.dataset.row));
+});
+$("ach-analysis-title").addEventListener("input", (event) => onAchMetaInput("title", event.target));
+$("ach-question").addEventListener("input", (event) => onAchMetaInput("question", event.target));
+$("ach-add-hypothesis").addEventListener("click", addHypothesis);
+$("ach-add-evidence").addEventListener("click", addEvidence);
+$("ach-blank").addEventListener("click", startBlank);
+$("ach-input").addEventListener("input", onAchJsonInput);
+$("ach-csv").addEventListener("click", () =>
+  download("ach-matrix.csv", "text/csv;charset=utf-8", toCsv(exportData())),
+);
+$("ach-md").addEventListener("click", () =>
+  download("ach-matrix.md", "text/markdown;charset=utf-8", toMarkdown(exportData())),
+);
 
 $("language").addEventListener("change", async () => {
   lang = $("language").value;
   translate();
+  if (achModel) renderTable();
   const url = new URL(location.href);
   url.searchParams.set("lang", lang);
   history.replaceState(null, "", url);
@@ -619,7 +1387,6 @@ document
   .querySelectorAll(".run")
   .forEach((b) => b.addEventListener("click", () => run(b.dataset.run)));
 for (const [id, method] of [
-  ["ach-input", "ach"],
   ["redteam-input", "redteam"],
   ["target-input", "redteam"],
 ])

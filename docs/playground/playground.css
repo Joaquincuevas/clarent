@@ -52,12 +52,14 @@ body {
 }
 button,
 select,
-textarea {
+textarea,
+input {
   font: inherit;
   color: inherit;
 }
 button,
-select {
+select,
+input[type="text"] {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 7px;
@@ -77,6 +79,8 @@ select:disabled {
 }
 button:focus-visible,
 select:focus-visible,
+input:focus-visible,
+.table-scroll:focus-visible,
 textarea:focus-visible,
 a:focus-visible,
 summary:focus-visible {
@@ -296,6 +300,145 @@ p {
   margin-left: auto;
   white-space: nowrap;
   font-size: 11px;
+}
+.case-bar button {
+  font-size: 11px;
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+.ach-editor {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.ach-editor:disabled {
+  opacity: 0.6;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.meta-grid label,
+.field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+.meta-grid input,
+.field input,
+.field select {
+  width: 100%;
+}
+.editor-scroll {
+  margin: 10px 0;
+  max-height: 640px;
+}
+.ach-table th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  vertical-align: top;
+}
+.ach-table thead th {
+  z-index: 1;
+}
+.ach-table .corner {
+  min-width: 300px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.ach-table .hyp-head {
+  min-width: 170px;
+}
+.ach-table .ev-head {
+  position: static;
+  background: var(--surface);
+  font-weight: 400;
+  min-width: 300px;
+}
+.head-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.item-id {
+  font:
+    700 12px ui-monospace,
+    monospace;
+}
+.ach-table .remove {
+  font-size: 10px;
+  padding: 2px 7px;
+  font-weight: 500;
+}
+.ach-table textarea.cell-text {
+  min-height: 0;
+  white-space: pre-wrap;
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 8px;
+  background: var(--surface);
+}
+.ach-table input[type="text"],
+.ach-table select {
+  padding: 5px 7px;
+  font-size: 12px;
+}
+.field {
+  margin-top: 6px;
+}
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-weight: 500;
+  font-size: 11px;
+}
+.check input {
+  accent-color: var(--accent);
+}
+.rating-cell {
+  text-align: center;
+  vertical-align: middle !important;
+}
+.rating-cell select {
+  min-width: 62px;
+  font-weight: 650;
+  background: transparent;
+  color: inherit;
+}
+.rating-cell select option {
+  background: var(--surface);
+  color: var(--ink);
+}
+.table-actions,
+.export-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.table-actions button,
+.export-bar button {
+  font-size: 12px;
+  padding: 6px 12px;
+}
+.export-bar {
+  margin-top: 12px;
+}
+#ach-json summary {
+  margin-top: 6px;
 }
 .editor-heading {
   display: flex;
@@ -691,6 +834,19 @@ li {
   }
   .case-bar a {
     font-size: 10px;
+  }
+  .meta-grid {
+    grid-template-columns: 1fr;
+  }
+  .ach-table .corner,
+  .ach-table .ev-head {
+    min-width: 220px;
+  }
+  .ach-table .hyp-head {
+    min-width: 150px;
+  }
+  .field-row {
+    grid-template-columns: 1fr;
   }
   .actions {
     align-items: flex-start;

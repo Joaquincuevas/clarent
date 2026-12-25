@@ -113,6 +113,8 @@
             <label for="case" data-i18n="realBug">Try a real bug</label
             ><select id="case" disabled>
               <option data-i18n="loadingCases">Loading cases…</option></select
+            ><button type="button" id="ach-blank" data-i18n="blank">
+              Start a blank matrix</button
             ><a
               id="case-source"
               target="_blank"
@@ -121,28 +123,84 @@
               >Read issue ↗</a
             >
           </div>
-          <div class="editor-heading">
-            <label for="ach-input" data-i18n="analysisJson">Analysis JSON</label
-            ><button type="button" id="copy-cli" data-i18n="copyCli">
-              Copy as CLI command
-            </button>
-          </div>
-          <p class="hint" data-i18n="editHint">
-            Edit hypotheses, evidence, and ratings below. C / CC = consistent ·
-            I / II = inconsistent · N = neutral.
+          <fieldset id="ach-editor" class="ach-editor">
+            <legend class="sr-only" data-i18n="tableEditor">
+              Matrix editor
+            </legend>
+            <div class="meta-grid">
+              <div>
+                <label for="ach-analysis-title" data-i18n="analysisTitle"
+                  >Title</label
+                ><input
+                  id="ach-analysis-title"
+                  type="text"
+                  autocomplete="off"
+                  data-i18n-placeholder="titlePlaceholder"
+                />
+              </div>
+              <div>
+                <label for="ach-question" data-i18n="analysisQuestion"
+                  >Question</label
+                ><input
+                  id="ach-question"
+                  type="text"
+                  autocomplete="off"
+                  data-i18n-placeholder="questionPlaceholder"
+                />
+              </div>
+            </div>
+            <p class="hint" id="ach-table-hint" data-i18n="tableHint">
+              Rows are evidence, columns are hypotheses. CC / C = consistent ·
+              N = neutral · I / II = inconsistent · ? = not rated yet.
+            </p>
+            <p class="hint" data-i18n="languageNote">
+              Original case text stays in its source language.
+            </p>
+            <div
+              class="table-scroll editor-scroll"
+              id="ach-table-box"
+              role="region"
+              tabindex="0"
+              aria-labelledby="ach-table-caption"
+            >
+              <table id="ach-table" class="ach-table">
+                <caption id="ach-table-caption" class="sr-only" data-i18n="tableEditor">
+                  Matrix editor
+                </caption>
+              </table>
+            </div>
+            <div class="table-actions">
+              <button type="button" id="ach-add-evidence" data-i18n="addEvidence">
+                + Add evidence</button
+              ><button type="button" id="ach-add-hypothesis" data-i18n="addHypothesis">
+                + Add hypothesis
+              </button>
+            </div>
+          </fieldset>
+          <p id="ach-table-locked" class="warning" hidden data-i18n="tableLocked">
+            The table shows the last valid JSON. Fix the JSON to keep editing.
           </p>
-          <p class="hint" data-i18n="languageNote">
-            Original case text stays in its source language.
-          </p>
-          <textarea
-            id="ach-input"
-            spellcheck="false"
-            aria-describedby="ach-help"
-          ></textarea>
-          <p id="ach-help" class="hint" data-i18n="achHelp">
-            Observed evidence needs a reference. Proposed tests use status:
-            "proposed" and are not scored as observations.
-          </p>
+          <details id="ach-json">
+            <summary data-i18n="editJson">Edit as JSON</summary>
+            <div class="editor-heading">
+              <label for="ach-input" data-i18n="analysisJson"
+                >Analysis JSON</label
+              >
+            </div>
+            <p class="hint" data-i18n="editHint">
+              Edit hypotheses, evidence, and ratings below. C / CC = consistent ·
+              I / II = inconsistent · N = neutral.
+            </p>
+            <textarea
+              id="ach-input"
+              spellcheck="false"
+              aria-describedby="ach-help"
+            ></textarea>
+            <p id="ach-help" class="hint" data-i18n="achHelp">
+              Observed evidence needs a reference. Proposed tests use status:
+              "proposed" and are not scored as observations.
+            </p>
+          </details>
           <div class="actions">
             <button
               type="button"
@@ -155,6 +213,15 @@
             ><span class="hint" data-i18n="local"
               >Runs locally. Your input stays in this tab.</span
             >
+          </div>
+          <div class="export-bar">
+            <button type="button" id="ach-csv" data-i18n="exportCsv">
+              Download CSV</button
+            ><button type="button" id="ach-md" data-i18n="exportMd">
+              Download Markdown</button
+            ><button type="button" id="copy-cli" data-i18n="copyCli">
+              Copy as CLI command
+            </button>
           </div>
           <div id="ach-error" class="error" role="alert" hidden></div>
           <div id="ach-results" class="results" aria-live="polite"></div>

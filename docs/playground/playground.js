@@ -229,7 +229,7 @@ const messages = {
     ktToAch: "Send to ACH →",
     ktSpec: "IS / IS NOT specification",
     ktSpecNone: "No single dimension value stands out.",
-    ktSpecSummary: "{f}/{n} failures match {clauses} ({fo}/{no} outside).",
+    ktSpecSummary: "Fails in {f} of {n} rows where {clauses}, and in {fo} of {no} elsewhere.",
     ktMeta:
       "{rows} rows · {f} failures ({rate}) · alpha {alpha} · min n {m}",
     ktSpecTable: "IS / IS NOT table",
@@ -502,7 +502,7 @@ const messages = {
     ktToAch: "Enviar a ACH →",
     ktSpec: "Especificación ES / NO ES",
     ktSpecNone: "Ningún valor destaca por sí solo.",
-    ktSpecSummary: "{f}/{n} fallos cumplen {clauses} ({fo}/{no} fuera).",
+    ktSpecSummary: "Falla en {f} de {n} filas donde {clauses}, y en {fo} de {no} en el resto.",
     ktMeta:
       "{rows} filas · {f} fallos ({rate}) · alfa {alpha} · n mín. {m}",
     ktSpecTable: "Tabla ES / NO ES",

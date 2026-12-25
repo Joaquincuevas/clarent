@@ -454,6 +454,25 @@ def share_link_checks(browser, page, url, cases):
             ctx.close()
     print("PASS: damaged, oversized (bomb), wrong-version and invalid links show plain messages and stay usable")
 
+    # A link pasted into an open tab only changes the hash: it must load, and undo must bring the old matrix back.
+    ctx, fresh = open_fresh(browser, url, wait_results=True)
+    try:
+        before = fresh.locator('#ach-input').input_value()
+        last = cases[-1]
+        fresh.evaluate("hash => { location.hash = hash }", case_links[last['id']].split('#', 1)[1])
+        fresh.wait_for_function("title => JSON.parse(document.querySelector('#ach-input').value).title === title", arg=last['analysis'].get('title'))
+        assert json.loads(fresh.locator('#ach-input').input_value()) == last['analysis']
+        assert fresh.evaluate("location.hash") == ""
+        fresh.locator('#ach-undo').click()
+        assert fresh.locator('#ach-input').input_value() == before
+        fresh.evaluate("location.hash = 'ach=v1.AAAA'")
+        fresh.wait_for_function("document.querySelector('#ach-link-banner').classList.contains('is-error')")
+        assert 'unchanged' in fresh.locator('#ach-link-banner').inner_text()
+        assert fresh.locator('#ach-input').input_value() == before
+    finally:
+        ctx.close()
+    print("PASS: a link pasted into an open tab loads, can be undone, and a damaged one changes nothing")
+
     # ?method=ach&start=blank opens a blank 4 x 3 matrix directly.
     ctx, fresh = open_fresh(browser, f"{url}?method=ach&start=blank", wait_results=False)
     try:

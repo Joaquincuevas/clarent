@@ -1,5 +1,5 @@
 ---
-title: ACH matrix online — Analysis of Competing Hypotheses in your browser
+title: ACH matrix online: Analysis of Competing Hypotheses in your browser
 description: Build and score an Analysis of Competing Hypotheses (ACH) matrix in your browser. No account, no upload; share a matrix as a link or export CSV and Markdown.
 ---
 
@@ -9,12 +9,12 @@ Build an Analysis of Competing Hypotheses matrix in your browser. No account, no
 
 <p><a class="md-button md-button--primary" href="../playground/?method=ach&amp;start=blank">Start a blank matrix</a></p>
 
-1. List rival explanations — the blank table starts with four (the engine requires at least two and warns below three), plus a "something else" catch-all.
-2. Add each piece of evidence with where it came from (`ref`). Leaving the source blank on an observation triggers a warning, not a refusal (only the CLI `--strict` flag refuses it); an item with neither `status` nor `ref` is treated as a proposed test.
-3. Rate each piece against every hypothesis, one row at a time (`CC`, `C`, `N`, `I`, `II`; unrated cells count as `N`).
-4. Read the ranking: the specific hypothesis with the least inconsistent evidence leads (the catch-all never leads).
+1. List the rival explanations. The blank table has room for four; two is the minimum. Mark one as "catch-all" to stand for "something else".
+2. Add each piece of evidence and where it came from. An observation without a source still counts, with a warning. A test you have not run yet goes in as a "proposed test" and is not scored.
+3. Rate each piece against every hypothesis, one row at a time, from `CC` (very consistent) to `II` (very inconsistent). A cell you leave empty counts as neutral.
+4. Read the ranking: the hypothesis with the least inconsistent evidence leads. The catch-all never leads.
 
-Unlike a spreadsheet, it also tests how fragile the result is when any single piece of evidence is removed, and recommends which proposed test to run next (the CLI report also lists per-evidence diagnosticity).
+Unlike a spreadsheet, it also tells you whether the leader changes when any single piece of evidence is removed, and which of your proposed tests to run next.
 
 **What it does not do:** the score is a ranking of inconsistencies, not a probability. On ten real, already solved bugs ([evaluation](eval.md)), the true cause was still standing in all ten and led (alone or tied) in five.
 

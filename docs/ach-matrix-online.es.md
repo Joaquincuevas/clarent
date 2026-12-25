@@ -1,5 +1,5 @@
 ---
-title: Matriz ACH en línea — Análisis de Hipótesis Competidoras en tu navegador
+title: Matriz ACH en línea: Análisis de Hipótesis Competidoras en tu navegador
 description: Construye y puntúa una matriz de Análisis de Hipótesis Competidoras (ACH) en tu navegador. Sin cuenta ni subida de datos; comparte la matriz por enlace o exporta a CSV y Markdown.
 ---
 
@@ -9,12 +9,12 @@ Construye una matriz de Análisis de Hipótesis Competidoras en tu navegador. Si
 
 <p><a class="md-button md-button--primary" href="../../playground/?lang=es&amp;method=ach&amp;start=blank">Empezar una matriz en blanco</a></p>
 
-1. Lista explicaciones rivales — la tabla en blanco parte con cuatro (el motor exige al menos dos y advierte por debajo de tres), más una opción comodín de «otra causa».
-2. Añade cada evidencia con su origen (`ref`). Dejar la fuente vacía en una observación produce una advertencia, no un rechazo (solo la opción `--strict` del CLI la rechaza); un elemento sin `status` ni `ref` se trata como prueba propuesta.
-3. Valora cada evidencia contra todas las hipótesis, una fila por vez (`CC`, `C`, `N`, `I`, `II`; las celdas sin valorar cuentan como `N`).
-4. Lee el orden: lidera la hipótesis específica con menos evidencia inconsistente (la opción comodín nunca lidera).
+1. Lista las explicaciones rivales. La tabla en blanco trae espacio para cuatro; el mínimo son dos. Marca una como «otra causa» para representar todo lo demás.
+2. Añade cada evidencia y de dónde viene. Una observación sin fuente cuenta igual, con una advertencia. Una prueba que aún no haces va como «prueba propuesta» y no se puntúa.
+3. Valora cada evidencia contra todas las hipótesis, una fila por vez, desde `CC` (muy consistente) hasta `II` (muy inconsistente). Una celda vacía cuenta como neutral.
+4. Lee el orden: lidera la hipótesis con menos evidencia inconsistente. «Otra causa» nunca lidera.
 
-A diferencia de una hoja de cálculo, también comprueba qué tan frágil es el resultado al retirar cualquier evidencia por separado y recomienda qué prueba propuesta ejecutar después (el informe del CLI además detalla el poder discriminante de cada evidencia).
+A diferencia de una hoja de cálculo, también te dice si cambia el líder al quitar cualquier evidencia, y cuál de tus pruebas propuestas hacer primero.
 
 **Lo que no hace:** la puntuación es un orden de inconsistencias, no una probabilidad. En diez bugs reales ya resueltos ([evaluación](eval.md)), la causa real seguía viva en los diez y lideró (sola o empatada) en cinco.
 

@@ -192,6 +192,10 @@ const messages = {
       "This link uses an unsupported format (v{v}). Showing the default example instead.",
     shareInvalid:
       "This link does not contain a valid ACH matrix. Showing the default example instead.",
+    shareDamagedKept: "This link is damaged and could not be opened. Your matrix is unchanged.",
+    shareOversizedKept: "This link is too large to unpack safely. Your matrix is unchanged.",
+    shareVersionKept: "This link uses an unsupported format (v{v}). Your matrix is unchanged.",
+    shareInvalidKept: "This link does not contain a valid ACH matrix. Your matrix is unchanged.",
     shareNoStream: "This browser cannot compress or unpack share links.",
   },
   es: {
@@ -388,6 +392,11 @@ const messages = {
       "Este enlace usa un formato no compatible (v{v}). Se muestra el ejemplo por defecto.",
     shareInvalid:
       "Este enlace no contiene una matriz ACH válida. Se muestra el ejemplo por defecto.",
+    shareDamagedKept: "Este enlace está dañado y no se pudo abrir. Tu matriz no cambió.",
+    shareOversizedKept:
+      "Este enlace es demasiado grande para desempaquetar con seguridad. Tu matriz no cambió.",
+    shareVersionKept: "Este enlace usa un formato no compatible (v{v}). Tu matriz no cambió.",
+    shareInvalidKept: "Este enlace no contiene una matriz ACH válida. Tu matriz no cambió.",
     shareNoStream:
       "Este navegador no puede comprimir ni desempaquetar enlaces compartidos.",
   },
@@ -1604,9 +1613,16 @@ async function decodeShareFragment(hash) {
   if (!tableable(data)) throw { code: "shareInvalid" };
   return data;
 }
-async function loadShareLink(hash) {
+const KEPT = {
+  shareDamaged: "shareDamagedKept",
+  shareOversized: "shareOversizedKept",
+  shareVersion: "shareVersionKept",
+  shareInvalid: "shareInvalidKept",
+};
+async function loadShareLink(hash, replaces = false) {
   try {
     const data = await decodeShareFragment(hash);
+    const before = replaces && snapshotAch();
     achSource = "link";
     switchMethod("ach");
     $("ach-input").value = pretty(data);
@@ -1614,10 +1630,13 @@ async function loadShareLink(hash) {
     $("case").selectedIndex = -1;
     $("case-source").hidden = true;
     showLinkBanner("shareLoaded");
+    if (before) offerUndo(before, "undoBlank", {}, "ach-share");
     if (ready) await run("ach");
     return true;
   } catch (err) {
-    showLinkBanner(err?.code || "shareDamaged", err?.vars || {}, true);
+    const key = err?.code || "shareDamaged";
+    // At start-up the default example is shown next; in an open tab the current matrix stays.
+    showLinkBanner(replaces && KEPT[key] ? KEPT[key] : key, err?.vars || {}, true);
     return false;
   }
 }
@@ -1734,6 +1753,13 @@ translate();
 const linkReady = initialHash.startsWith(SHARE_PREFIX)
   ? loadShareLink(initialHash)
   : Promise.resolve(false);
+// Pasting a link into a tab that already shows the playground only changes the hash: no page load.
+window.addEventListener("hashchange", async () => {
+  const hash = location.hash;
+  if (!hash.startsWith(SHARE_PREFIX)) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  await loadShareLink(hash, achModel !== null);
+});
 Promise.all([getJson("cases.json"), getJson("redteam-example.json"), linkReady])
   .then(([data, ex, loadedFromLink]) => {
     cases = data;

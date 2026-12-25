@@ -5,13 +5,16 @@ site, then run python tools/playground_smoke.py. No mocked Python or CDN respons
 """
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import base64
 import json
 import os
 from pathlib import Path
+import random
 import subprocess
 import sys
 import tempfile
 import threading
+import zlib
 
 from playwright.sync_api import sync_playwright
 
@@ -308,6 +311,185 @@ def table_editor_checks(page, lang):
     assert page.evaluate('localStorage.length === 0 && sessionStorage.length === 0')
 
 
+def check_requests(requests, context):
+    assert all(method == 'GET' for method, _ in requests), requests
+    assert all(u.startswith(('http://127.0.0.1:', 'https://cdn.jsdelivr.net/pyodide/')) for _, u in requests), requests
+    assert not context.cookies()
+
+
+def compress_fragment(raw_bytes):
+    co = zlib.compressobj(level=6, wbits=-15)
+    comp = co.compress(raw_bytes) + co.flush()
+    return base64.urlsafe_b64encode(comp).decode("ascii").rstrip("=")
+
+
+def open_fresh(browser, target_url, *, wait_results=True):
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, permissions=["clipboard-read", "clipboard-write"])
+    pg = ctx.new_page()
+    errs, reqs = [], []
+    pg.on("pageerror", lambda err: errs.append(str(err)))
+    pg.on("request", lambda req: reqs.append((req.method, req.url)))
+    pg.goto(target_url)
+    pg.wait_for_function("ready && !!lastResults.ach" if wait_results else "ready", timeout=180000)
+    assert not errs, errs
+    check_requests(reqs, ctx)
+    assert "Traceback" not in pg.locator("body").inner_text()
+    assert pg.evaluate("localStorage.length === 0 && sessionStorage.length === 0")
+    return ctx, pg
+
+
+def share_link_checks(browser, page, url, cases):
+    """Verify share links: 10 real cases, rich 4x6 round-trip, oversized, damaged, bomb, wrong-version, start=blank."""
+    prod_base = "https://joaquincuevas.github.io/clarent/playground/"
+    case_links = {}
+    print("Share link lengths for the 10 real ACH cases:")
+    for case in cases:
+        page.select_option('#case', case['id'])
+        page.wait_for_function("!document.querySelector('[data-run=ach]').disabled")
+        page.locator('#ach-share').click()
+        page.wait_for_function("document.getElementById('ach-share').textContent === 'Link copied'")
+        link = page.evaluate("navigator.clipboard.readText()")
+        assert link.startswith(url + "#ach=v1."), link[:80]
+        assert len(link) <= 8000, (case['id'], len(link))
+        prod_len = len(prod_base + "#" + link.split("#", 1)[1])
+        case_links[case['id']] = link
+        print(f"  {case['id']:20s} {prod_len} chars")
+
+    # Round-trip a real case in a fresh browser context.
+    first = cases[0]
+    ctx, fresh = open_fresh(browser, case_links[first['id']], wait_results=True)
+    try:
+        assert ach_json(fresh) == first['analysis']
+        assert report(fresh, 'ach') == native_ach(first['analysis'], 'en')
+        assert fresh.locator('#ach-link-banner').is_visible()
+        assert "shared link" in fresh.locator('#ach-link-banner').inner_text().lower()
+        assert fresh.evaluate("location.hash") == ""
+        assert fresh.evaluate("document.getElementById('case').selectedIndex") == -1
+    finally:
+        ctx.close()
+    print(f"PASS: real case ({first['id']}) round-trips through a share link in a fresh context")
+
+    # Round-trip a 4 x 6 matrix with accents, emoji, quotes and <script>.
+    rich = {
+        "title": 'Análisis rápido 🧪 — "quotes" & \'ticks\' <script>window.__xss=2</script>',
+        "question": "¿Por qué falló el envío con café, naïve, über, ñandú y 🔥?",
+        "hypotheses": [
+            {"id": "H1", "text": 'Caché con "comillas" y acentos (áéíóú)'},
+            {"id": "H2", "text": "Timeout en red ⚠️ con 'apóstrofos'"},
+            {"id": "H3", "text": "<script>window.__xss=3</script> en encabezado"},
+            {"id": "H4", "text": "Otra causa 🤷", "catch_all": True},
+        ],
+        "evidence": [
+            {"id": "E1", "text": 'Log: "timeout" en café-01 🔥', "ref": "https://example.invalid/log?a=1", "status": "observed", "credibility": "high", "relevance": "high", "ratings": {"H1": "I", "H2": "CC", "H3": "I", "H4": "N"}},
+            {"id": "E2", "text": "Sin error con caché vacía (ñandú)", "ref": "javascript:alert(1)", "status": "observed", "credibility": "high", "relevance": "medium", "ratings": {"H1": "C", "H2": "I", "H3": "N", "H4": "N"}},
+            {"id": "E3", "text": "<script>window.__xss=4</script> literal en payload", "ref": "<script>window.__xss=5</script>", "status": "observed", "credibility": "medium", "relevance": "high", "ratings": {"H1": "N", "H2": "C", "H3": "II", "H4": "N"}},
+            {"id": "E4", "text": "Reintento con “comillas curvas” y `backticks`", "ref": "ops.log:42", "status": "observed", "credibility": "medium", "relevance": "medium", "ratings": {"H1": "II", "H2": "C", "H3": "I", "H4": "N"}},
+            {"id": "E5", "text": "Misma latencia en nodo über-2 🧪", "ref": "metrics:99", "status": "observed", "credibility": "low", "relevance": "medium", "ratings": {"H1": "N", "H2": "CC", "H3": "N", "H4": "N"}},
+            {"id": "E6", "text": "Probar con proxy desactivado — ¿se repite?", "ref": "", "status": "proposed", "credibility": "high", "relevance": "high", "ratings": {"H1": "I", "H2": "CC", "H3": "N", "H4": "N"}},
+        ],
+    }
+    open_json(page)
+    page.fill('#ach-input', json.dumps(rich, ensure_ascii=False))
+    page.locator('#ach-share').click()
+    page.wait_for_function("document.getElementById('ach-share').textContent === 'Link copied'")
+    rich_link = page.evaluate("navigator.clipboard.readText()")
+    ctx, fresh = open_fresh(browser, rich_link, wait_results=True)
+    try:
+        assert ach_json(fresh) == rich
+        assert report(fresh, 'ach') == native_ach(rich, 'en')
+        assert fresh.locator('#ach-link-banner').is_visible()
+        assert fresh.evaluate("location.hash") == ""
+        assert fresh.evaluate("window.__xss === undefined && document.querySelectorAll('#ach script').length === 0")
+        assert fresh.evaluate("document.querySelectorAll('#ach a[href*=\"example.invalid\"], #ach a[href^=\"javascript:\"]').length === 0")
+        assert fresh.locator('#ach-e-ref-0').input_value() == "https://example.invalid/log?a=1"
+        assert fresh.locator('#ach-e-ref-1').input_value() == "javascript:alert(1)"
+    finally:
+        ctx.close()
+    print("PASS: 4 x 6 matrix with accents, emoji, quotes and <script> round-trips safely")
+
+    # Oversized matrix refused when generating a link.
+    rng = random.Random(42)
+    alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    huge = {
+        "title": "Oversized matrix",
+        "hypotheses": [{"id": "H1", "text": "A"}, {"id": "H2", "text": "B"}],
+        "evidence": [
+            {"id": f"E{i}", "text": "".join(rng.choices(alphabet, k=500)), "ref": f"r:{i}",
+             "status": "observed", "credibility": "medium", "relevance": "medium", "ratings": {"H1": "C", "H2": "I"}}
+            for i in range(1, 25)
+        ],
+    }
+    page.fill('#ach-input', json.dumps(huge))
+    page.locator('#ach-share').click()
+    page.locator('#ach-error').wait_for(state='visible', timeout=5000)
+    err_text = page.locator('#ach-error').inner_text()
+    assert "too large" in err_text.lower() and "json" in err_text.lower() and "markdown" in err_text.lower(), err_text
+    plain_errors(page)
+    page.select_option('#case', first['id'])
+    page.wait_for_function("!document.querySelector('[data-run=ach]').disabled")
+    if page.evaluate("document.getElementById('ach-json').open"):
+        page.locator('#ach-json summary').click()
+    print("PASS: oversized matrix refuses link creation and directs to JSON/Markdown")
+
+    # Damaged, decompression-bomb, wrong-version and invalid-structure links show plain messages and stay usable.
+    bomb = compress_fragment(b" " * (300 * 1024))
+    invalid_struct = compress_fragment(json.dumps({"hypotheses": "not-a-list"}).encode("utf-8"))
+    bad_cases = [
+        ("damaged-chars", f"{url}#ach=v1.not_valid!!!", "damaged"),
+        ("damaged-deflate", f"{url}#ach=v1.AAAA", "damaged"),
+        ("oversized-bomb", f"{url}#ach=v1.{bomb}", "too large"),
+        ("wrong-version", f"{url}#ach=v99.eJw", "unsupported format (v99)"),
+        ("invalid-structure", f"{url}#ach=v1.{invalid_struct}", "valid ach matrix"),
+    ]
+    for label, bad_url, expected_phrase in bad_cases:
+        ctx, fresh = open_fresh(browser, bad_url, wait_results=True)
+        try:
+            banner = fresh.locator('#ach-link-banner')
+            assert banner.is_visible(), label
+            assert expected_phrase in banner.inner_text().lower(), (label, banner.inner_text())
+            assert fresh.evaluate("location.hash") == "", label
+            # Page remains usable: default case loaded and scored.
+            assert report(fresh, 'ach') == native_ach(first['analysis'], 'en'), label
+        finally:
+            ctx.close()
+    print("PASS: damaged, oversized (bomb), wrong-version and invalid links show plain messages and stay usable")
+
+    # A link pasted into an open tab only changes the hash: it must load, and undo must bring the old matrix back.
+    ctx, fresh = open_fresh(browser, url, wait_results=True)
+    try:
+        before = fresh.locator('#ach-input').input_value()
+        last = cases[-1]
+        fresh.evaluate("hash => { location.hash = hash }", case_links[last['id']].split('#', 1)[1])
+        fresh.wait_for_function("title => JSON.parse(document.querySelector('#ach-input').value).title === title", arg=last['analysis'].get('title'))
+        assert json.loads(fresh.locator('#ach-input').input_value()) == last['analysis']
+        assert fresh.evaluate("location.hash") == ""
+        fresh.locator('#ach-undo').click()
+        assert fresh.locator('#ach-input').input_value() == before
+        fresh.evaluate("location.hash = 'ach=v1.AAAA'")
+        fresh.wait_for_function("document.querySelector('#ach-link-banner').classList.contains('is-error')")
+        assert 'unchanged' in fresh.locator('#ach-link-banner').inner_text()
+        assert fresh.locator('#ach-input').input_value() == before
+    finally:
+        ctx.close()
+    print("PASS: a link pasted into an open tab loads, can be undone, and a damaged one changes nothing")
+
+    # ?method=ach&start=blank opens a blank 4 x 3 matrix directly.
+    ctx, fresh = open_fresh(browser, f"{url}?method=ach&start=blank", wait_results=False)
+    try:
+        assert fresh.locator('#ach-table thead .hyp-head').count() == 4
+        assert fresh.locator('#ach-table tbody tr').count() == 3
+        blank = ach_json(fresh)
+        assert [h["text"] for h in blank["hypotheses"]] == [""] * 4
+        assert [e["text"] for e in blank["evidence"]] == [""] * 3
+        assert fresh.evaluate("document.getElementById('case').selectedIndex") == -1
+        assert fresh.locator('#case-source').is_hidden()
+        assert fresh.locator('#ach-error').is_hidden()
+        assert fresh.locator('#ach-results').inner_text() == ""
+    finally:
+        ctx.close()
+    print("PASS: ?method=ach&start=blank opens a blank matrix directly")
+
+
 def main():
     script = (ROOT/'docs/playground/playground.js').read_text(encoding='utf-8')
     assert not any(api in script for api in ('innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write')), \
@@ -344,6 +526,8 @@ def main():
             if artifacts:
                 page.screenshot(path=str(artifacts/'playground-desktop.png'), full_page=True)
             print(f"PASS: all {len(cases)} real ACH cases match native Python")
+
+            share_link_checks(browser, page, url, cases)
 
             page.locator('#copy-cli').click()
             command = page.locator('#cli-output').input_value()
@@ -432,9 +616,8 @@ def main():
             page.set_viewport_size({'width':390,'height':844})
             print("PASS: ACH table editor at 390 px (cards), 768 and 1280 px (table), Spanish, dark mode")
             assert not errors,errors
-            assert all(method == 'GET' for method,_ in requests),requests
-            assert all(url.startswith(('http://127.0.0.1:','https://cdn.jsdelivr.net/pyodide/')) for _,url in requests),requests
-            assert not context.cookies()
+            check_requests(requests, context)
+            assert "Traceback" not in page.locator("body").inner_text()
             browser.close()
             print("PASS: Spanish, dark mode, mobile layout, no outbound analysis requests")
 

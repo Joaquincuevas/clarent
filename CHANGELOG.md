@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Shareable ACH matrix links in the playground (compressed in the URL fragment, never sent to a server, with `?method=ach&start=blank`) and a bilingual `ach-matrix-online` guide page.
 - The playground ACH tab has a table editor: build or edit the matrix as evidence rows and hypothesis columns, start from a blank 4 x 3 matrix, undo the last removal or blank start, keep the JSON in sync under "Edit as JSON", and download the matrix and ranking as CSV or Markdown. Below 640 px the matrix shows as one card per evidence, and engine errors show without the Python traceback.
 - `clarent ach next --format json` prints `{"next_tests": [...]}` with the same items as `ach score --format json`, so an agent can ask for the next discriminating test without the full report, by [hunkyukang](https://github.com/hunkyukang) (#114, closes #85).
 - A regression test for `spc chart --out` without `--svg` on an unwritable path, by [Alper-YLMZ](https://github.com/Alper-YLMZ) (#116, closes #113).

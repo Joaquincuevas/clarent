@@ -22,6 +22,8 @@ fixes, still alive in 10/10 (7/10 before: a single heavy observation used to "re
 and most proposed tests could not break a tie at the top. Details: [evaluation](../eval.md).
 
 ## Try it
+Use it in your browser with no install: [ACH matrix online](../ach-matrix-online.md).
+
 ```bash
 clarent ach score methods/ach/examples/flaky-test.json
 clarent ach next  methods/ach/examples/flaky-test.json

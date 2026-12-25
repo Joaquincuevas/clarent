@@ -174,6 +174,29 @@ const messages = {
     rankCol: "Rank",
     notScored:
       "Not scored yet: run “Score hypotheses” and download again to include the ranking.",
+    copyLink: "Copy link to this matrix",
+    linkCopied: "Link copied",
+    shareNote:
+      "The matrix travels in the URL after # and never reaches a server. Anyone with the link can read it.",
+    shareFallback: "Share link · copy or select below",
+    shareOutputLabel: "Share link",
+    shareLoaded:
+      "Loaded from a shared link. Changes stay in this tab until you copy a new link.",
+    shareTooLong:
+      'This matrix is too large for a link ({n} characters; limit is {max}). Save the JSON (under "Edit as JSON") or download Markdown instead.',
+    shareDamaged:
+      "This link is damaged and could not be opened. Showing the default example instead.",
+    shareOversized:
+      "This link is too large to unpack safely. Showing the default example instead.",
+    shareVersion:
+      "This link uses an unsupported format (v{v}). Showing the default example instead.",
+    shareInvalid:
+      "This link does not contain a valid ACH matrix. Showing the default example instead.",
+    shareDamagedKept: "This link is damaged and could not be opened. Your matrix is unchanged.",
+    shareOversizedKept: "This link is too large to unpack safely. Your matrix is unchanged.",
+    shareVersionKept: "This link uses an unsupported format (v{v}). Your matrix is unchanged.",
+    shareInvalidKept: "This link does not contain a valid ACH matrix. Your matrix is unchanged.",
+    shareNoStream: "This browser cannot compress or unpack share links.",
   },
   es: {
     skip: "Ir al espacio de trabajo",
@@ -351,6 +374,31 @@ const messages = {
     rankCol: "Puesto",
     notScored:
       "Aún sin puntuar: ejecuta «Puntuar hipótesis» y descarga de nuevo para incluir el orden.",
+    copyLink: "Copiar enlace a esta matriz",
+    linkCopied: "Enlace copiado",
+    shareNote:
+      "La matriz viaja en la URL después de # y nunca llega a un servidor. Quien tenga el enlace puede leerla.",
+    shareFallback: "Enlace para compartir · copia o selecciona abajo",
+    shareOutputLabel: "Enlace para compartir",
+    shareLoaded:
+      "Cargada desde un enlace compartido. Los cambios quedan en esta pestaña hasta que copies un enlace nuevo.",
+    shareTooLong:
+      "Esta matriz es demasiado grande para un enlace ({n} caracteres; el límite es {max}). Guarda el JSON (en «Editar como JSON») o descarga el Markdown en su lugar.",
+    shareDamaged:
+      "Este enlace está dañado y no se pudo abrir. Se muestra el ejemplo por defecto.",
+    shareOversized:
+      "Este enlace es demasiado grande para desempaquetar con seguridad. Se muestra el ejemplo por defecto.",
+    shareVersion:
+      "Este enlace usa un formato no compatible (v{v}). Se muestra el ejemplo por defecto.",
+    shareInvalid:
+      "Este enlace no contiene una matriz ACH válida. Se muestra el ejemplo por defecto.",
+    shareDamagedKept: "Este enlace está dañado y no se pudo abrir. Tu matriz no cambió.",
+    shareOversizedKept:
+      "Este enlace es demasiado grande para desempaquetar con seguridad. Tu matriz no cambió.",
+    shareVersionKept: "Este enlace usa un formato no compatible (v{v}). Tu matriz no cambió.",
+    shareInvalidKept: "Este enlace no contiene una matriz ACH válida. Tu matriz no cambió.",
+    shareNoStream:
+      "Este navegador no puede comprimir ni desempaquetar enlaces compartidos.",
   },
 };
 let lang =
@@ -369,7 +417,8 @@ let ready = false,
 let achUndo = null;
 let achModel = null,
   achJsonValid = true,
-  achSource = "case";
+  achSource = "case",
+  linkBanner = null;
 let engineVersion = "",
   lastResults = {},
   pending = new Map(),
@@ -443,6 +492,7 @@ function translate() {
   if (engineVersion) $("version").textContent = `v${engineVersion}`;
   if (cases.length) populateCases();
   if (achUndo) $("ach-undo").textContent = fmt(achUndo.key, achUndo.vars);
+  if (linkBanner) $("ach-link-banner").textContent = fmt(linkBanner.key, linkBanner.vars);
 }
 
 function rpc(request) {
@@ -498,7 +548,9 @@ async function startRuntime() {
     translate();
     document.querySelectorAll(".run").forEach((b) => (b.disabled = false));
     await loadCatalog();
-    if ($("ach-input").value && achSource === "case") await run("ach");
+    await linkReady;
+    if ($("ach-input").value && (achSource === "case" || achSource === "link"))
+      await run("ach");
   } catch {
     failRuntime();
   }
@@ -515,13 +567,14 @@ function populateCases() {
     ),
   );
   if (cases.some((c) => c.id === selected)) $("case").value = selected;
-  if (achSource === "blank") $("case").selectedIndex = -1;
+  if (achSource !== "case") $("case").selectedIndex = -1;
   $("case").disabled = false;
 }
-function selectCase() {
+function selectCase(keepBanner = false) {
   const c = cases.find((item) => item.id === $("case").value);
   if (!c) return;
   clearUndo();
+  if (!keepBanner) clearLinkBanner();
   achSource = "case";
   setAchData(structuredClone(c.analysis));
   $("case-source").href = c.issue;
@@ -564,7 +617,11 @@ function markChanged(method) {
     }
     stale.textContent = t("stale");
   }
-  if (method === "ach") $("cli-details").hidden = true;
+  if (method === "ach") {
+    $("cli-details").hidden = true;
+    $("share-details").hidden = true;
+    $("ach-share").textContent = t("copyLink");
+  }
 }
 function parseEditor(id) {
   try {
@@ -1099,6 +1156,7 @@ function setAchLocked(locked) {
   $("ach-table-locked").hidden = !locked;
   $("ach-csv").disabled = locked;
   $("ach-md").disabled = locked;
+  $("ach-share").disabled = locked;
 }
 function setAchData(data) {
   achModel = data;
@@ -1263,6 +1321,7 @@ function removeEvidence(j) {
 }
 function startBlank() {
   const before = snapshotAch();
+  clearLinkBanner();
   achSource = "blank";
   setAchData(blankMatrix());
   $("case").selectedIndex = -1;
@@ -1437,23 +1496,170 @@ $("theme").addEventListener("click", () => {
   translate();
 });
 $("retry").addEventListener("click", startRuntime);
+/* Share links carry the matrix in the URL fragment (#ach=v1.<base64url(deflate-raw(json))>).
+   Nothing leaves the browser. 8,000 chars stays within common browser and chat-app URL limits;
+   256 KiB unpacked caps decompression to prevent memory exhaustion on hostile links. */
+const SHARE_PREFIX = "#ach=",
+  SHARE_VERSION = "1",
+  MAX_SHARE_URL_LENGTH = 8000,
+  MAX_SHARE_FRAGMENT_LENGTH = 32768,
+  MAX_UNPACKED_BYTES = 256 * 1024;
+function showLinkBanner(key, vars = {}, isError = false) {
+  linkBanner = { key, vars, isError };
+  const el = $("ach-link-banner");
+  el.textContent = fmt(key, vars);
+  el.classList.toggle("is-error", isError);
+  el.setAttribute("role", isError ? "alert" : "status");
+  el.hidden = false;
+}
+function clearLinkBanner() {
+  linkBanner = null;
+  $("ach-link-banner").hidden = true;
+}
+function toBase64Url(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function fromBase64Url(text) {
+  if (!/^[A-Za-z0-9\-_]+$/.test(text)) throw { code: "shareDamaged" };
+  const padded =
+    text.replace(/-/g, "+").replace(/_/g, "/") +
+    "=".repeat((4 - (text.length % 4)) % 4);
+  let binary;
+  try {
+    binary = atob(padded);
+  } catch {
+    throw { code: "shareDamaged" };
+  }
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+async function compressBytes(bytes) {
+  if (typeof CompressionStream === "undefined") throw { code: "shareNoStream" };
+  const stream = new CompressionStream("deflate-raw");
+  const writer = stream.writable.getWriter();
+  const readPromise = new Response(stream.readable).arrayBuffer();
+  await writer.write(bytes);
+  await writer.close();
+  return new Uint8Array(await readPromise);
+}
+async function decompressBytes(bytes) {
+  if (typeof DecompressionStream === "undefined") throw { code: "shareNoStream" };
+  const stream = new DecompressionStream("deflate-raw");
+  const writer = stream.writable.getWriter();
+  const reader = stream.readable.getReader();
+  const writeDone = (async () => {
+    try {
+      await writer.write(bytes);
+      await writer.close();
+    } catch {
+      // Reader cancellation or corrupt-stream errors surface on the read side.
+    }
+  })();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_UNPACKED_BYTES) {
+        reader.cancel().catch(() => {});
+        writer.abort().catch(() => {});
+        throw { code: "shareOversized" };
+      }
+      chunks.push(value);
+    }
+  } catch (err) {
+    if (err && err.code) throw err;
+    throw { code: "shareDamaged" };
+  } finally {
+    await writeDone;
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
+}
+async function encodeSharePayload(data) {
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  const compressed = await compressBytes(bytes);
+  return `v${SHARE_VERSION}.${toBase64Url(compressed)}`;
+}
+async function decodeShareFragment(hash) {
+  const raw = hash.slice(SHARE_PREFIX.length);
+  const match = raw.match(/^v(\d+)\.([A-Za-z0-9\-_]+)$/);
+  if (!match) throw { code: "shareDamaged" };
+  const [, version, encoded] = match;
+  if (version !== SHARE_VERSION)
+    throw { code: "shareVersion", vars: { v: version } };
+  if (encoded.length > MAX_SHARE_FRAGMENT_LENGTH)
+    throw { code: "shareOversized" };
+  const compressed = fromBase64Url(encoded);
+  const unpacked = await decompressBytes(compressed);
+  let text, data;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(unpacked);
+    data = JSON.parse(text);
+  } catch {
+    throw { code: "shareDamaged" };
+  }
+  if (!tableable(data)) throw { code: "shareInvalid" };
+  return data;
+}
+const KEPT = {
+  shareDamaged: "shareDamagedKept",
+  shareOversized: "shareOversizedKept",
+  shareVersion: "shareVersionKept",
+  shareInvalid: "shareInvalidKept",
+};
+async function loadShareLink(hash, replaces = false) {
+  try {
+    const data = await decodeShareFragment(hash);
+    const before = replaces && snapshotAch();
+    achSource = "link";
+    switchMethod("ach");
+    $("ach-input").value = pretty(data);
+    applyAchJson();
+    $("case").selectedIndex = -1;
+    $("case-source").hidden = true;
+    showLinkBanner("shareLoaded");
+    if (before) offerUndo(before, "undoBlank", {}, "ach-share");
+    if (ready) await run("ach");
+    return true;
+  } catch (err) {
+    const key = err?.code || "shareDamaged";
+    // At start-up the default example is shown next; in an open tab the current matrix stays.
+    showLinkBanner(replaces && KEPT[key] ? KEPT[key] : key, err?.vars || {}, true);
+    return false;
+  }
+}
+function switchMethod(method) {
+  if (!["ach", "triz", "redteam"].includes(method)) return;
+  currentMethod = method;
+  document.querySelectorAll("[data-method]").forEach((b) => {
+    const active = b.dataset.method === method;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-pressed", String(active));
+  });
+  document
+    .querySelectorAll(".method-panel")
+    .forEach((p) => (p.hidden = p.id !== currentMethod));
+  if (
+    ready &&
+    lastResults[currentMethod] &&
+    lastResults[currentMethod].lang !== lang
+  )
+    run(currentMethod);
+}
 document.querySelectorAll("[data-method]").forEach((button) =>
-  button.addEventListener("click", () => {
-    currentMethod = button.dataset.method;
-    document.querySelectorAll("[data-method]").forEach((b) => {
-      b.classList.toggle("active", b === button);
-      b.setAttribute("aria-pressed", String(b === button));
-    });
-    document
-      .querySelectorAll(".method-panel")
-      .forEach((p) => (p.hidden = p.id !== currentMethod));
-    if (
-      ready &&
-      lastResults[currentMethod] &&
-      lastResults[currentMethod].lang !== lang
-    )
-      run(currentMethod);
-  }),
+  button.addEventListener("click", () => switchMethod(button.dataset.method)),
 );
 document
   .querySelectorAll(".run")
@@ -1468,7 +1674,42 @@ for (const id of ["improving", "worsening"])
     parameterHints();
     markChanged("triz");
   });
-$("case").addEventListener("change", selectCase);
+$("case").addEventListener("change", () => selectCase());
+$("ach-share").addEventListener("click", async () => {
+  try {
+    const data = parseEditor("ach-input");
+    const payload = await encodeSharePayload(data);
+    const url = new URL(location.href);
+    url.searchParams.delete("start");
+    url.searchParams.delete("method");
+    url.hash = `ach=${payload}`;
+    const href = url.href;
+    if (href.length > MAX_SHARE_URL_LENGTH) {
+      $("share-details").hidden = true;
+      $("ach-error").textContent = fmt("shareTooLong", {
+        n: href.length,
+        max: MAX_SHARE_URL_LENGTH,
+      });
+      $("ach-error").hidden = false;
+      return;
+    }
+    $("ach-error").hidden = true;
+    $("share-output").value = href;
+    try {
+      await navigator.clipboard.writeText(href);
+      $("ach-share").textContent = t("linkCopied");
+      $("share-details").hidden = true;
+    } catch {
+      $("share-details").hidden = false;
+      $("share-details").open = true;
+      $("share-output").focus();
+      $("share-output").select();
+    }
+  } catch (e) {
+    $("ach-error").textContent = e?.code ? fmt(e.code, e.vars || {}) : e.message;
+    $("ach-error").hidden = false;
+  }
+});
 $("copy-cli").addEventListener("click", async () => {
   try {
     const data = parseEditor("ach-input");
@@ -1504,14 +1745,42 @@ async function getJson(path) {
   if (!response.ok) throw Error(path);
   return response.json();
 }
+const startupParams = new URLSearchParams(location.search);
+const initialHash = location.hash;
+if (initialHash.startsWith(SHARE_PREFIX))
+  history.replaceState(null, "", location.pathname + location.search);
 translate();
-Promise.all([getJson("cases.json"), getJson("redteam-example.json")])
-  .then(([data, ex]) => {
+const linkReady = initialHash.startsWith(SHARE_PREFIX)
+  ? loadShareLink(initialHash)
+  : Promise.resolve(false);
+// Pasting a link into a tab that already shows the playground only changes the hash: no page load.
+window.addEventListener("hashchange", async () => {
+  const hash = location.hash;
+  if (!hash.startsWith(SHARE_PREFIX)) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  await loadShareLink(hash, achModel !== null);
+});
+Promise.all([getJson("cases.json"), getJson("redteam-example.json"), linkReady])
+  .then(([data, ex, loadedFromLink]) => {
     cases = data;
     example = ex;
     populateCases();
-    selectCase();
     loadExample();
+    if (loadedFromLink) return;
+    const requestedMethod = startupParams.get("method");
+    if (
+      startupParams.get("start") === "blank" &&
+      (!requestedMethod || requestedMethod === "ach")
+    ) {
+      achSource = "blank";
+      switchMethod("ach");
+      setAchData(blankMatrix());
+      $("case").selectedIndex = -1;
+      $("case-source").hidden = true;
+      return;
+    }
+    selectCase(true);
+    if (requestedMethod) switchMethod(requestedMethod);
   })
   .catch(() => {
     $("ach-error").textContent = t("assetsError");

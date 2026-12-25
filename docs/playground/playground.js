@@ -133,6 +133,9 @@ const messages = {
     exportCsv: "Download CSV",
     exportMd: "Download Markdown",
     corner: "Evidence ↓ · Hypotheses →",
+    undo: "Undo",
+    undoRemove: "Undo: bring back {id}",
+    undoBlank: "Undo: bring back the previous matrix",
     statementOf: "Statement, {h}",
     statementPlaceholder: "A possible explanation",
     catchAllLabel: "Catch-all",
@@ -307,6 +310,9 @@ const messages = {
     exportCsv: "Descargar CSV",
     exportMd: "Descargar Markdown",
     corner: "Evidencia ↓ · Hipótesis →",
+    undo: "Deshacer",
+    undoRemove: "Deshacer: recuperar {id}",
+    undoBlank: "Deshacer: recuperar la matriz anterior",
     statementOf: "Enunciado, {h}",
     statementPlaceholder: "Una explicación posible",
     catchAllLabel: "Otra causa",
@@ -360,6 +366,7 @@ let ready = false,
   cases = [],
   catalog = [];
 // achModel is the last JSON the table could show; the textarea stays the request source.
+let achUndo = null;
 let achModel = null,
   achJsonValid = true,
   achSource = "case";
@@ -399,6 +406,8 @@ const table = (heads, rows, cls) =>
       make("tbody", {}, rows),
     ),
   );
+const row = (cells, cls) =>
+  make("tr", { class: cls }, cells.map((c) => (c instanceof Node ? c : cell(c))));
 const heading = (key) => make("h3", { text: t(key) });
 const note = (text) => make("p", { class: "result-note", text });
 const warningList = (warnings) =>
@@ -433,6 +442,7 @@ function translate() {
   $("runtime").textContent = t(runtimeState);
   if (engineVersion) $("version").textContent = `v${engineVersion}`;
   if (cases.length) populateCases();
+  if (achUndo) $("ach-undo").textContent = fmt(achUndo.key, achUndo.vars);
 }
 
 function rpc(request) {
@@ -511,6 +521,7 @@ function populateCases() {
 function selectCase() {
   const c = cases.find((item) => item.id === $("case").value);
   if (!c) return;
+  clearUndo();
   achSource = "case";
   setAchData(structuredClone(c.analysis));
   $("case-source").href = c.issue;
@@ -576,6 +587,19 @@ function currentRequest(method) {
     files: parseEditor("target-input"),
   };
 }
+// Pyodide reports a Python exception as a whole traceback. Show only the engine's own
+// message (the text after the last frame and the exception type); the console keeps the rest.
+function plainError(error) {
+  const text = String(error?.message ?? error).trimEnd();
+  if (!text.startsWith("Traceback (most recent call last)")) return text;
+  const lines = text.split("\n");
+  let i = lines.findLastIndex((line) => /^\s+File "/.test(line)) + 1;
+  while (i < lines.length - 1 && /^\s/.test(lines[i])) i++;
+  return lines
+    .slice(i)
+    .join("\n")
+    .replace(/^(?:[A-Za-z_]\w*\.)*[A-Za-z_]\w*: /, "");
+}
 async function run(method) {
   const button = document.querySelector(`[data-run="${method}"]`),
     error = $(method + "-error"),
@@ -602,11 +626,11 @@ async function run(method) {
       job === jobs[method] &&
       requestLang === lang
     ) {
+      console.error(e);
       $(method + "-results").replaceChildren();
       const missing = method === "ach" ? missingSummary() : "";
-      error.textContent = missing
-        ? `${missing}\n\n${t("engineSays")} ${e.message}`
-        : e.message;
+      const message = plainError(e);
+      error.textContent = missing ? `${missing}\n\n${t("engineSays")} ${message}` : message;
       error.hidden = false;
     }
   } finally {
@@ -637,24 +661,6 @@ const ratingClass = (rating) =>
       : "neutral";
 const stateKey = (s) =>
   s.catch_all ? "catchAll" : s.refuted ? "refuted" : s.contested ? "contested" : "alive";
-const resultTable = (heads, rows, cls) =>
-  make(
-    "div",
-    { class: "table-scroll" },
-    make(
-      "table",
-      { class: cls },
-      make("thead", {}, make("tr", {}, heads.map((x) => make("th", { scope: "col", text: x })))),
-      make("tbody", {}, rows),
-    ),
-  );
-const resultRow = (cells, cls) =>
-  make(
-    "tr",
-    { class: cls },
-    cells.map((c) => (c instanceof Node ? c : make("td", { text: c }))),
-  );
-const resultNote = (text) => make("p", { class: "result-note", text });
 function renderAch(r, { data }) {
   const hyps = Array.isArray(data.hypotheses) ? data.hypotheses : [];
   const hText = (id) => hyps.find((x) => String(x.id) === id)?.text || id;
@@ -669,10 +675,10 @@ function renderAch(r, { data }) {
       { class: "summary-card" },
       make("span", { class: "overline", text: lead }),
       make("strong", { text: r.leaders.map((id) => `${id} · ${hText(id)}`).join(" / ") }),
-      resultNote(t("notProbability")),
+      note(t("notProbability")),
     ),
-    resultNote(t(r.fragile ? "fragile" : "stable")),
-    make("h3", { text: t("matrix") }),
+    note(t(r.fragile ? "fragile" : "stable")),
+    heading("matrix"),
     make(
       "div",
       { class: "legend" },
@@ -687,10 +693,10 @@ function renderAch(r, { data }) {
       (!e.status && e.ref),
   );
   out.append(
-    resultTable(
+    table(
       [t("evidence"), ...hyps.map((x) => String(x.id))],
       observed.map((e) =>
-        resultRow([
+        row([
           `${e.id} · ${e.text}`,
           ...hyps.map((x) => {
             const rating = String(e.ratings?.[x.id] || "N").toUpperCase();
@@ -700,24 +706,24 @@ function renderAch(r, { data }) {
       ),
       "matrix",
     ),
-    make("h3", { text: t("ranking") }),
-    resultTable(
+    heading("ranking"),
+    table(
       [t("hypothesis"), t("inconsistency"), t("state")],
       r.scores.map((s) =>
-        resultRow([`${s.id} · ${s.text}`, String(s.inconsistency), t(stateKey(s))]),
+        row([`${s.id} · ${s.text}`, String(s.inconsistency), t(stateKey(s))]),
       ),
     ),
-    make("h3", { text: t("sensitivity") }),
-    resultTable(
+    heading("sensitivity"),
+    table(
       [t("removed"), t("leadersWithout"), t("changes")],
       r.sensitivity.map((s) =>
-        resultRow(
+        row(
           [s.evidence_id, s.leaders_without.join(", "), t(s.changes_leader ? "yes" : "no")],
           s.changes_leader ? "changed" : null,
         ),
       ),
     ),
-    make("h3", { text: t("next") }),
+    heading("next"),
   );
   const next = r.next_tests[0];
   out.append(
@@ -726,9 +732,9 @@ function renderAch(r, { data }) {
           "div",
           { class: "summary-card" },
           make("strong", { text: `${next.id} · ${next.text}` }),
-          resultNote(`${t("priority")}: ${next.priority}`),
+          note(`${t("priority")}: ${next.priority}`),
         )
-      : resultNote(t("noTest")),
+      : note(t("noTest")),
   );
   if (r.warnings.length)
     out.append(
@@ -904,17 +910,24 @@ function selectBox(props, values, current, label) {
 function field(labelKey, id, control) {
   return make("div", { class: "field" }, make("label", { for: id, text: t(labelKey) }), control);
 }
+const hypLabel = (hyp, i) =>
+  isBlank(hyp.text) ? itemLabel(hyp, i, "H") : `${itemLabel(hyp, i, "H")} · ${hyp.text}`;
 function renderTable() {
   const data = achModel || {},
     hyps = list(data.hypotheses),
     evs = list(data.evidence);
   $("ach-analysis-title").value = data.title === undefined ? "" : String(data.title);
   $("ach-question").value = data.question === undefined ? "" : String(data.question);
-  const table = $("ach-table");
+  const box = $("ach-table");
   const head = make(
     "tr",
     {},
-    make("th", { scope: "col", class: "corner", text: t("corner") }),
+    make(
+      "th",
+      { scope: "col", class: "corner" },
+      make("span", { class: "wide-only", text: t("corner") }),
+      make("span", { class: "narrow-only", text: t("exportHypotheses") }),
+    ),
     hyps.map((hyp, i) => {
       const name = itemLabel(hyp, i, "H");
       return make(
@@ -1051,6 +1064,12 @@ function renderTable() {
         return make(
           "td",
           { class: `rating-cell ${rating ? ratingClass(rating) : ""}` },
+          make("label", {
+            class: "rating-label narrow-only",
+            for: `ach-r-${j}-${i}`,
+            "data-col": i,
+            text: hypLabel(hyp, i),
+          }),
           selectBox(
             {
               id: `ach-r-${j}-${i}`,
@@ -1068,8 +1087,8 @@ function renderTable() {
       }),
     );
   });
-  table.replaceChildren(
-    table.querySelector("caption"),
+  box.replaceChildren(
+    box.querySelector("caption"),
     make("thead", {}, head),
     make("tbody", {}, rows),
   );
@@ -1093,6 +1112,10 @@ function writeAchJson() {
   markChanged("ach");
 }
 function onAchJsonInput() {
+  clearUndo();
+  applyAchJson();
+}
+function applyAchJson() {
   markChanged("ach");
   let data;
   try {
@@ -1119,7 +1142,13 @@ function onAchTableEdit(event) {
   if (!kind || !achModel || discrete !== (event.type === "change")) return;
   const hyp = list(achModel.hypotheses)[Number(target.dataset.col)],
     e = list(achModel.evidence)[Number(target.dataset.row)];
-  if (kind === "h-text") hyp.text = target.value;
+  clearUndo();
+  if (kind === "h-text") {
+    hyp.text = target.value;
+    const label = hypLabel(hyp, Number(target.dataset.col));
+    for (const el of $("ach-table").querySelectorAll(`.rating-label[data-col="${target.dataset.col}"]`))
+      el.textContent = label;
+  }
   else if (kind === "h-catch-all") hyp.catch_all = target.checked;
   else if (kind === "e-text") e.text = target.value;
   else if (kind === "e-ref") {
@@ -1139,6 +1168,7 @@ function onAchTableEdit(event) {
 }
 function onAchMetaInput(key, input) {
   if (!achModel) return;
+  clearUndo();
   if (input.value === "") delete achModel[key];
   else achModel[key] = input.value;
   writeAchJson();
@@ -1152,6 +1182,7 @@ function changeStructure(change, focusId) {
   if (focus) focus.focus();
 }
 function addHypothesis() {
+  clearUndo();
   changeStructure(
     (data) => {
       data.hypotheses = list(data.hypotheses);
@@ -1161,6 +1192,7 @@ function addHypothesis() {
   );
 }
 function addEvidence() {
+  clearUndo();
   changeStructure(
     (data) => {
       data.evidence = list(data.evidence);
@@ -1169,7 +1201,40 @@ function addEvidence() {
     (data) => `ach-e-text-${data.evidence.length - 1}`,
   );
 }
+/* One level of undo for the actions that delete work in one tap. It keeps the exact JSON text. */
+function snapshotAch() {
+  return {
+    text: $("ach-input").value,
+    source: achSource,
+    caseIndex: $("case").selectedIndex,
+    caseHref: $("case-source").getAttribute("href"),
+    caseHidden: $("case-source").hidden,
+  };
+}
+function offerUndo(snapshot, key, vars, focusId) {
+  achUndo = { ...snapshot, key, vars, focusId };
+  $("ach-undo").textContent = fmt(key, vars);
+  $("ach-undo").hidden = false;
+}
+function clearUndo() {
+  achUndo = null;
+  $("ach-undo").hidden = true;
+}
+function undoAch() {
+  const snap = achUndo;
+  if (!snap) return;
+  clearUndo();
+  achSource = snap.source;
+  $("case").selectedIndex = snap.caseIndex;
+  if (snap.caseHref !== null) $("case-source").setAttribute("href", snap.caseHref);
+  $("case-source").hidden = snap.caseHidden;
+  $("ach-input").value = snap.text;
+  applyAchJson();
+  $(snap.focusId)?.focus();
+}
 function removeHypothesis(i) {
+  const before = snapshotAch(),
+    name = itemLabel(achModel.hypotheses[i], i, "H");
   changeStructure(
     (data) => {
       const [removed] = data.hypotheses.splice(i, 1);
@@ -1182,8 +1247,11 @@ function removeHypothesis(i) {
         ? `ach-h-del-${Math.min(i, data.hypotheses.length - 1)}`
         : "ach-add-hypothesis",
   );
+  offerUndo(before, "undoRemove", { id: name }, `ach-h-del-${i}`);
 }
 function removeEvidence(j) {
+  const before = snapshotAch(),
+    name = itemLabel(achModel.evidence[j], j, "E");
   changeStructure(
     (data) => data.evidence.splice(j, 1),
     (data) =>
@@ -1191,8 +1259,10 @@ function removeEvidence(j) {
         ? `ach-e-del-${Math.min(j, data.evidence.length - 1)}`
         : "ach-add-evidence",
   );
+  offerUndo(before, "undoRemove", { id: name }, `ach-e-del-${j}`);
 }
 function startBlank() {
+  const before = snapshotAch();
   achSource = "blank";
   setAchData(blankMatrix());
   $("case").selectedIndex = -1;
@@ -1201,6 +1271,7 @@ function startBlank() {
   $("ach-results").replaceChildren();
   delete lastResults.ach;
   markChanged("ach");
+  offerUndo(before, "undoBlank", {}, "ach-blank");
   $("ach-h-text-0").focus();
 }
 // Plain-language list of the empty cells the user can see. The engine still decides what is valid.
@@ -1296,15 +1367,15 @@ const mdCell = (value) =>
 function toMarkdown(x) {
   const out = [`# ${mdCell(x.title || t("titlePlaceholder"))}`, ""];
   if (x.question) out.push(`**${mdCell(t("exportQuestion"))}:** ${mdCell(x.question)}`, "");
-  const row = (cells) => `| ${cells.map(mdCell).join(" | ")} |`;
+  const mdRow = (cells) => `| ${cells.map(mdCell).join(" | ")} |`;
   for (const section of x.sections) {
     out.push(`## ${mdCell(section.title)}`, "");
     if (section.note) out.push(mdCell(section.note), "");
     if (section.head.length)
       out.push(
-        row(section.head),
+        mdRow(section.head),
         `|${section.head.map(() => " --- ").join("|")}|`,
-        ...section.rows.map(row),
+        ...section.rows.map(mdRow),
         "",
       );
   }
@@ -1332,6 +1403,7 @@ $("ach-question").addEventListener("input", (event) => onAchMetaInput("question"
 $("ach-add-hypothesis").addEventListener("click", addHypothesis);
 $("ach-add-evidence").addEventListener("click", addEvidence);
 $("ach-blank").addEventListener("click", startBlank);
+$("ach-undo").addEventListener("click", undoAch);
 $("ach-input").addEventListener("input", onAchJsonInput);
 $("ach-csv").addEventListener("click", () =>
   download("ach-matrix.csv", "text/csv;charset=utf-8", toCsv(exportData())),

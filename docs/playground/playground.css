@@ -333,9 +333,20 @@ p {
 .field select {
   width: 100%;
 }
-.editor-scroll {
+.table-scroll.editor-scroll {
   margin: 10px 0;
-  max-height: 640px;
+  max-height: none;
+}
+.narrow-only {
+  display: none;
+}
+.undo-bar:has(.undo:not([hidden])) {
+  margin: 8px 0;
+}
+.undo {
+  font-size: 12px;
+  padding: 6px 12px;
+  border-color: var(--accent);
 }
 .ach-table th {
   text-transform: none;
@@ -395,8 +406,11 @@ p {
 }
 .field-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 8px;
+}
+.field-row > .field:first-child {
+  grid-column: 1 / -1;
 }
 .check {
   display: flex;
@@ -838,16 +852,7 @@ li {
   .meta-grid {
     grid-template-columns: 1fr;
   }
-  .ach-table .corner,
-  .ach-table .ev-head {
-    min-width: 220px;
-  }
-  .ach-table .hyp-head {
-    min-width: 150px;
-  }
-  .field-row {
-    grid-template-columns: 1fr;
-  }
+
   .actions {
     align-items: flex-start;
     flex-direction: column;
@@ -889,5 +894,88 @@ li {
   }
   .summary-card strong {
     font-size: 15px;
+  }
+}
+
+/* Below 640 px the matrix editor drops the table look: hypotheses become a short
+   stacked list and each evidence row becomes a card with one labelled select per
+   hypothesis. Same DOM, so there is a single copy of the state. */
+@media (max-width: 640px) {
+  .table-scroll.editor-scroll {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+  .ach-table,
+  .ach-table thead,
+  .ach-table tbody,
+  .ach-table tr,
+  .ach-table th,
+  .ach-table td {
+    display: block;
+    width: auto;
+    min-width: 0 !important;
+  }
+  .ach-table .wide-only {
+    display: none;
+  }
+  .ach-table .narrow-only {
+    display: block;
+  }
+  .ach-table th,
+  .ach-table .ev-head {
+    position: static;
+  }
+  .ach-table thead tr {
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--soft);
+    margin-bottom: 14px;
+  }
+  .ach-table .corner {
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 10px 12px 0;
+    border: 0;
+  }
+  .ach-table .hyp-head {
+    padding: 8px 12px 10px;
+  }
+  .ach-table thead tr .hyp-head:last-child {
+    border-bottom: 0;
+  }
+  .ach-table .hyp-head textarea.cell-text {
+    field-sizing: content;
+    min-height: 2.6em;
+    max-height: 5.6em;
+  }
+  .ach-table tbody tr {
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .ach-table .ev-head {
+    padding: 10px 12px;
+  }
+  .ach-table td.rating-cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    padding: 6px 12px;
+  }
+  .ach-table tbody tr td.rating-cell:last-child {
+    border-bottom: 0;
+  }
+  .rating-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
   }
 }

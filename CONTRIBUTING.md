@@ -58,7 +58,7 @@ docs/ (MkDocs) · docs/playground/ (Pyodide, in-browser) · evals/ (published ev
 
 The static Playground lives at `docs/playground/index.html`, served at
 `/clarent/playground/` by the existing MkDocs deployment. It runs the unmodified
-ACH, TRIZ matrix, and redteam packages in Pyodide 0.27.7 in a Web Worker.
+ACH, TRIZ matrix, redteam, and kt packages in Pyodide 0.27.7 in a Web Worker.
 There is no server-side execution or analytics. Runtime files download from
 jsDelivr (so the first visit needs a connection); analysis inputs are not sent
 to the CDN or persisted. The UI supports English and Spanish (`?lang=es`),

@@ -10,7 +10,7 @@ const messages = {
     eyebrow: "REAL ENGINES. RIGHT HERE.",
     headline: "Less guessing.\nBetter decisions.",
     intro:
-      "A small workbench for hard engineering questions. Bring your evidence, explore a trade-off, or challenge a design.",
+      "A small workbench for hard engineering questions. Bring your evidence, explore a trade-off, challenge a design, or isolate a failure.",
     loading: "Loading Python in your browser…",
     ready: "Python ready · all computation stays in this tab",
     failed: "Python could not load. Check your connection and retry.",
@@ -19,6 +19,7 @@ const messages = {
     achTab: "Compare hypotheses",
     trizTab: "Explore trade-offs",
     redteamTab: "Challenge a design",
+    ktTab: "Isolate a failure",
     achTitle: "What survives the evidence?",
     achDescription:
       "ACH ranks hypotheses by inconsistency, not by how convincing they sound.",
@@ -197,6 +198,76 @@ const messages = {
     shareVersionKept: "This link uses an unsupported format (v{v}). Your matrix is unchanged.",
     shareInvalidKept: "This link does not contain a valid ACH matrix. Your matrix is unchanged.",
     shareNoStream: "This browser cannot compress or unpack share links.",
+    ktTitle: "Where does it fail, and where does it not?",
+    ktDescription:
+      "Kepner-Tregoe IS / IS NOT isolates which dimension or change separates failing runs from passing ones.",
+    ktExampleLabel: "Real CI failure: pytest-unittest-skip",
+    ktSource: "Read PR ↗",
+    ktRunsLabel: "Run table (CSV or JSON)",
+    ktUploadRuns: "Upload file",
+    ktRunsHint:
+      "Paste or upload one row per run or job. Columns below fill from the table header.",
+    ktOutcome: "Outcome column",
+    ktOutcomeHint: "Pass/fail values (1/0, true/false, fail/pass).",
+    ktTime: "Time column (optional)",
+    ktTimeHint: "ISO timestamp for WHEN and the change window.",
+    ktDims: "Dimension columns",
+    ktNone: "(none)",
+    ktEmptyRuns: "Paste or upload a run table first.",
+    ktNoOutcome: "Choose an outcome column from the table header.",
+    ktNothingToSend:
+      "No value or change stands out, so there is no hypothesis to send yet.",
+    ktIsWord: "is",
+    ktOr: "or",
+    ktAndJoin: ", and ",
+    ktChangesSummary: "Changes JSON (optional) · commits or deploys",
+    ktChangesLabel: "Changes JSON",
+    ktUploadChanges: "Upload JSON",
+    ktChangesHint:
+      "Optional JSON list of {id, at, text, ref} objects placed against the first failure.",
+    ktAnalyze: "Analyze runs →",
+    ktToAch: "Send to ACH →",
+    ktSpec: "IS / IS NOT specification",
+    ktSpecNone: "No single dimension value stands out.",
+    ktSpecSummary: "Fails in {f} of {n} rows where {clauses}, and in {fo} of {no} elsewhere.",
+    ktMeta:
+      "{rows} rows · {f} failures ({rate}) · alpha {alpha} · min n {m}",
+    ktSpecTable: "IS / IS NOT table",
+    ktIs: "IS (fails)",
+    ktIsNot: "IS NOT (could fail, does not)",
+    ktWhat: "What",
+    ktWhere: "Where",
+    ktWhen: "When",
+    ktMagnitude: "Magnitude",
+    ktWhatIs: "Fails in {f}/{n} rows",
+    ktWhatNot: "{k} rows did not fail",
+    ktNoneVal: "None",
+    ktNotSpecific: "Not specific to: {dims}",
+    ktFirstFail: "First failure: {x}",
+    ktLastFail: "Last failure: {x}",
+    ktLastPass: "Last pass before it: {x}",
+    ktTrend: "Trend: {a}/{b} first half → {c}/{d} second half",
+    ktOutside: "{f}/{n} ({rate}) outside the specification",
+    ktDistinctions: "Distinctions (higher failure rate)",
+    ktSpared: "Spared (lower failure rate)",
+    ktDistNote:
+      "One-sided Fisher exact test per value with Holm correction.",
+    ktDim: "Dimension",
+    ktValue: "Value",
+    ktRr: "Rel. risk",
+    ktPHolm: "Holm p",
+    ktFirstSeen: "First seen",
+    ktChanges: "Window of changes",
+    ktWindow:
+      "{k} of {n} changes landed between {a} and {b}.",
+    ktWindowOpen: "{k} of {n} changes landed at or before {b}.",
+    ktAt: "At",
+    ktChangeText: "Change",
+    ktNewValue: "New value {dim}={value}, first seen {at}",
+    ktNoChanges: "No change in the window and no new dimension value.",
+    ktRefused: "{n} values had fewer than {m} rows on one side and were skipped.",
+    ktLoaded:
+      "Loaded from KT. Rate each evidence row against the hypotheses, then score.",
   },
   es: {
     skip: "Ir al espacio de trabajo",
@@ -207,7 +278,7 @@ const messages = {
     eyebrow: "MOTORES REALES. AQUÍ MISMO.",
     headline: "Menos conjeturas.\nMejores decisiones.",
     intro:
-      "Un espacio para preguntas difíciles de ingeniería. Trae tu evidencia, explora una contradicción o cuestiona un diseño.",
+      "Un espacio para preguntas difíciles de ingeniería. Trae tu evidencia, explora una contradicción, cuestiona un diseño o aísla un fallo.",
     loading: "Cargando Python en tu navegador…",
     ready: "Python listo · todo se calcula en esta pestaña",
     failed: "No se pudo cargar Python. Revisa tu conexión y reintenta.",
@@ -216,6 +287,7 @@ const messages = {
     achTab: "Comparar hipótesis",
     trizTab: "Explorar contradicciones",
     redteamTab: "Cuestionar un diseño",
+    ktTab: "Aislar un fallo",
     achTitle: "¿Qué resiste la evidencia?",
     achDescription:
       "ACH ordena las hipótesis por inconsistencia, no por lo convincentes que suenan.",
@@ -399,6 +471,75 @@ const messages = {
     shareInvalidKept: "Este enlace no contiene una matriz ACH válida. Tu matriz no cambió.",
     shareNoStream:
       "Este navegador no puede comprimir ni desempaquetar enlaces compartidos.",
+    ktTitle: "¿Dónde falla y dónde no?",
+    ktDescription:
+      "Kepner-Tregoe ES / NO ES aísla qué dimensión o cambio separa las corridas que fallan de las que pasan.",
+    ktExampleLabel: "Fallo real de CI: pytest-unittest-skip",
+    ktSource: "Ver PR ↗",
+    ktRunsLabel: "Tabla de corridas (CSV o JSON)",
+    ktUploadRuns: "Subir archivo",
+    ktRunsHint:
+      "Pega o sube una fila por corrida o trabajo. Las columnas se llenan desde el encabezado.",
+    ktOutcome: "Columna de resultado",
+    ktOutcomeHint: "Valores de fallo/éxito (1/0, true/false, fail/pass).",
+    ktTime: "Columna de tiempo (opcional)",
+    ktTimeHint: "Fecha ISO para CUÁNDO y la ventana de cambios.",
+    ktDims: "Columnas de dimensión",
+    ktNone: "(ninguna)",
+    ktEmptyRuns: "Pega o sube una tabla de corridas primero.",
+    ktNoOutcome: "Elige una columna de resultado del encabezado.",
+    ktNothingToSend:
+      "Ningún valor ni cambio destaca, así que todavía no hay hipótesis que enviar.",
+    ktIsWord: "es",
+    ktOr: "o",
+    ktAndJoin: ", y ",
+    ktChangesSummary: "Cambios JSON (opcional) · commits o despliegues",
+    ktChangesLabel: "Cambios JSON",
+    ktUploadChanges: "Subir JSON",
+    ktChangesHint:
+      "Lista JSON opcional de objetos {id, at, text, ref} frente al primer fallo.",
+    ktAnalyze: "Analizar corridas →",
+    ktToAch: "Enviar a ACH →",
+    ktSpec: "Especificación ES / NO ES",
+    ktSpecNone: "Ningún valor destaca por sí solo.",
+    ktSpecSummary: "Falla en {f} de {n} filas donde {clauses}, y en {fo} de {no} en el resto.",
+    ktMeta:
+      "{rows} filas · {f} fallos ({rate}) · alfa {alpha} · n mín. {m}",
+    ktSpecTable: "Tabla ES / NO ES",
+    ktIs: "ES (falla)",
+    ktIsNot: "NO ES (podría fallar, no falla)",
+    ktWhat: "Qué",
+    ktWhere: "Dónde",
+    ktWhen: "Cuándo",
+    ktMagnitude: "Magnitud",
+    ktWhatIs: "Falla en {f}/{n} filas",
+    ktWhatNot: "{k} filas no fallaron",
+    ktNoneVal: "Ninguno",
+    ktNotSpecific: "No es específico de: {dims}",
+    ktFirstFail: "Primer fallo: {x}",
+    ktLastFail: "Último fallo: {x}",
+    ktLastPass: "Último paso previo: {x}",
+    ktTrend: "Tendencia: {a}/{b} primera mitad → {c}/{d} segunda mitad",
+    ktOutside: "{f}/{n} ({rate}) fuera de la especificación",
+    ktDistinctions: "Distinciones (mayor tasa de fallo)",
+    ktSpared: "Sin fallo relativo (menor tasa)",
+    ktDistNote:
+      "Prueba exacta de Fisher unilateral por valor con corrección de Holm.",
+    ktDim: "Dimensión",
+    ktValue: "Valor",
+    ktRr: "Riesgo rel.",
+    ktPHolm: "p Holm",
+    ktFirstSeen: "Primera vez",
+    ktChanges: "Ventana de cambios",
+    ktWindow: "{k} de {n} cambios entraron entre {a} y {b}.",
+    ktWindowOpen: "{k} de {n} cambios entraron en o antes de {b}.",
+    ktAt: "Hora",
+    ktChangeText: "Cambio",
+    ktNewValue: "Valor nuevo {dim}={value}, visto por primera vez en {at}",
+    ktNoChanges: "Sin cambios en la ventana ni valores nuevos.",
+    ktRefused: "{n} valores tenían menos de {m} filas en un lado y se omitieron.",
+    ktLoaded:
+      "Cargada desde KT. Valora cada fila de evidencia frente a las hipótesis y luego puntúa.",
   },
 };
 let lang =
@@ -422,8 +563,10 @@ let achModel = null,
 let engineVersion = "",
   lastResults = {},
   pending = new Map(),
-  inputVersion = { ach: 0, triz: 0, redteam: 0 };
-const jobs = { ach: 0, triz: 0, redteam: 0 };
+  inputVersion = { ach: 0, triz: 0, redteam: 0, kt: 0 };
+const jobs = { ach: 0, triz: 0, redteam: 0, kt: 0 };
+let ktExample = null,
+  ktRunName = "runs.csv";
 const t = (key) => messages[lang][key] || key;
 const pretty = (value) => JSON.stringify(value, null, 2);
 const fmt = (key, vars) =>
@@ -493,6 +636,8 @@ function translate() {
   if (cases.length) populateCases();
   if (achUndo) $("ach-undo").textContent = fmt(achUndo.key, achUndo.vars);
   if (linkBanner) $("ach-link-banner").textContent = fmt(linkBanner.key, linkBanner.vars);
+  const noneOpt = $("kt-time")?.querySelector('option[value=""]');
+  if (noneOpt) noneOpt.textContent = t("ktNone");
 }
 
 function rpc(request) {
@@ -512,6 +657,7 @@ function failRuntime() {
   $("runtime").textContent = t("failed");
   $("retry").hidden = false;
   document.querySelectorAll(".run").forEach((b) => (b.disabled = true));
+  $("kt-to-ach").disabled = true;
 }
 async function startRuntime() {
   if (worker) worker.terminate();
@@ -547,10 +693,12 @@ async function startRuntime() {
     runtimeState = "ready";
     translate();
     document.querySelectorAll(".run").forEach((b) => (b.disabled = false));
+    $("kt-to-ach").disabled = false;
     await loadCatalog();
     await linkReady;
     if ($("ach-input").value && (achSource === "case" || achSource === "link"))
       await run("ach");
+    if (currentMethod === "kt" && $("kt-runs").value) await run("kt");
   } catch {
     failRuntime();
   }
@@ -638,6 +786,45 @@ function currentRequest(method) {
       improving: $("improving").value,
       worsening: $("worsening").value,
     };
+  if (method === "kt") {
+    const rawRuns = $("kt-runs").value;
+    const cleanRuns = rawRuns.replace(/^\uFEFF/, "").trimStart();
+    if (!cleanRuns) throw Error(t("ktEmptyRuns"));
+    const looksJson =
+      cleanRuns[0] === "[" ||
+      cleanRuns[0] === "{" ||
+      ktRunName.toLowerCase().endsWith(".json");
+    if (looksJson) {
+      try {
+        JSON.parse(cleanRuns);
+      } catch (err) {
+        throw Error(`${t("badJson")}: ${err.message}`);
+      }
+    }
+    const rawChanges = $("kt-changes").value;
+    if (rawChanges.trim()) {
+      try {
+        JSON.parse(rawChanges);
+      } catch (err) {
+        throw Error(`${t("badJson")}: ${err.message}`);
+      }
+    }
+    const outcome = $("kt-outcome").value;
+    if (!outcome) throw Error(t("ktNoOutcome"));
+    const timeCol = $("kt-time").value;
+    const dims = [...$("kt-dims-list").querySelectorAll("input:checked")]
+      .map((el) => el.value)
+      .filter((c) => c !== outcome && c !== timeCol);
+    return {
+      method,
+      name: ktRunName,
+      runs: looksJson ? rawRuns : normalizeKtRuns(rawRuns),
+      outcome,
+      time_col: timeCol,
+      dims: dims.length ? dims : null,
+      changes: rawChanges,
+    };
+  }
   return {
     method,
     data: parseEditor("redteam-input"),
@@ -686,7 +873,8 @@ async function run(method) {
       console.error(e);
       $(method + "-results").replaceChildren();
       const missing = method === "ach" ? missingSummary() : "";
-      const message = plainError(e);
+      const rawMessage = plainError(e);
+      const message = method === "kt" ? ktBrowserText(rawMessage) : rawMessage;
       error.textContent = missing ? `${missing}\n\n${t("engineSays")} ${message}` : message;
       error.hidden = false;
     }
@@ -700,9 +888,12 @@ async function run(method) {
 function render(method, result, request) {
   const out = $(method + "-results");
   out.classList.remove("stale");
-  const renderer = { ach: renderAch, triz: renderTriz, redteam: renderRedteam }[
-    method
-  ];
+  const renderer = {
+    ach: renderAch,
+    triz: renderTriz,
+    redteam: renderRedteam,
+    kt: renderKt,
+  }[method];
   out.replaceChildren(renderer(result, request));
   if (method === "ach") {
     const missing = missingSummary();
@@ -896,6 +1087,198 @@ function renderRedteam(r) {
         ),
       ),
     warningList(r.warnings),
+  );
+}
+const ktPct = (f, n) => (n ? `${((100 * f) / n).toFixed(1)}%` : "-");
+const ktFmtP = (p) =>
+  p === null || p === undefined ? "-" : p < 1e-4 ? "<0.0001" : p.toPrecision(4).replace(/\.?0+(e|$)/, "$1");
+const ktFmtRr = (rr) =>
+  rr === null || rr === undefined ? "-" : rr === "inf" ? "∞" : Number(rr).toFixed(2);
+const ktJoinList = (items, conj) =>
+  items.length <= 1
+    ? items[0] || ""
+    : items.length === 2
+      ? `${items[0]} ${conj} ${items[1]}`
+      : `${items.slice(0, -1).join(", ")} ${conj} ${items[items.length - 1]}`;
+const ktClauses = (joint) =>
+  joint.clauses
+    .map((c) => `${c.dim} ${t("ktIsWord")} ${ktJoinList(c.values, t("ktOr"))}`)
+    .join(t("ktAndJoin"));
+function ktBrowserText(msg) {
+  return String(msg)
+    .replace(/\s*\(--min-n \d+\)/g, "")
+    .replace(/;\s*(?:choose one with|elige una con) --outcome/gi, "")
+    .replace(/no --time column/gi, "no time column")
+    .replace(/no hay columna --time/gi, "no hay columna de tiempo")
+    .replace(/Name it in --dims to force it\./g, "Select it under Dimension columns to include it.")
+    .replace(/Nómbrala en --dims para forzarla\./g, "Márcala en Columnas de dimensión para incluirla.");
+}
+const ktRefCell = (ref) =>
+  !ref
+    ? "-"
+    : ref.startsWith("https://")
+      ? make("td", {}, make("a", { href: ref, target: "_blank", rel: "noopener noreferrer", text: ref }))
+      : ref;
+const ktVals = (cs) =>
+  cs.map((c) => `${c.dim}=${c.value} (${c.is.failed}/${c.is.n})`).join("; ");
+const ktLines = (lines) => {
+  const td = make("td");
+  if (!lines.length) {
+    td.textContent = "-";
+    return td;
+  }
+  lines.forEach((line, i) => {
+    if (i) td.append(make("br"));
+    td.append(line);
+  });
+  return td;
+};
+function ktCompTable(cs) {
+  return table(
+    [t("ktDim"), t("ktValue"), t("ktIs"), t("ktIsNot"), t("ktRr"), "p", t("ktPHolm"), t("ktFirstSeen")],
+    cs.map((c) =>
+      row([
+        c.dim,
+        c.value,
+        make("td", { class: "kt-num", text: `${c.is.failed}/${c.is.n} (${ktPct(c.is.failed, c.is.n)})` }),
+        make("td", { class: "kt-num", text: `${c.is_not.failed}/${c.is_not.n} (${ktPct(c.is_not.failed, c.is_not.n)})` }),
+        make("td", { class: "kt-num", text: ktFmtRr(c.relative_risk) }),
+        make("td", { class: "kt-num", text: ktFmtP(c.p) }),
+        make("td", { class: "kt-num", text: ktFmtP(c.p_holm) }),
+        c.first_seen || "-",
+      ]),
+    ),
+  );
+}
+function renderKt(r) {
+  const summaryText = r.joint
+    ? fmt("ktSpecSummary", {
+        f: r.joint.is.failed,
+        n: r.joint.is.n,
+        clauses: ktClauses(r.joint),
+        fo: r.joint.is_not.failed,
+        no: r.joint.is_not.n,
+      })
+    : t("ktSpecNone");
+  const specRows = [
+    row([
+      make("td", {}, make("strong", { text: t("ktWhat") })),
+      fmt("ktWhatIs", { outcome: r.outcome, f: r.failures, n: r.rows }),
+      fmt("ktWhatNot", { k: r.rows - r.failures }),
+    ]),
+  ];
+  for (const side of ["where", "when"]) {
+    const dist = r.distinctions.filter((c) => c.side === side);
+    const spared = r.spared.filter((c) => c.side === side);
+    const plain = r.plain_dimensions[side] || [];
+    const hasSide = (r.dimensions[side] || []).length > 0;
+    let isLines = dist.length ? [ktVals(dist)] : hasSide ? [t("ktNoneVal")] : [];
+    let notLines = [
+      ...(spared.length ? [ktVals(spared)] : []),
+      ...(plain.length ? [fmt("ktNotSpecific", { dims: plain.join(", ") })] : []),
+    ];
+    if (side === "when") {
+      if (r.when.first_failure) {
+        isLines = [
+          fmt("ktFirstFail", { x: r.when.first_failure }),
+          fmt("ktLastFail", { x: r.when.last_failure }),
+          ...(dist.length ? isLines : []),
+        ];
+      }
+      if (r.when.last_pass_before_first_failure)
+        notLines = [fmt("ktLastPass", { x: r.when.last_pass_before_first_failure }), ...notLines];
+    }
+    specRows.push(
+      row([
+        make("td", {}, make("strong", { text: t(side === "where" ? "ktWhere" : "ktWhen") })),
+        ktLines(isLines),
+        ktLines(notLines),
+      ]),
+    );
+  }
+  const magIs = [`${r.failures} (${ktPct(r.failures, r.rows)})`];
+  if (r.when.trend)
+    magIs.push(
+      fmt("ktTrend", {
+        a: r.when.trend.first_half.failed,
+        b: r.when.trend.first_half.n,
+        c: r.when.trend.second_half.failed,
+        d: r.when.trend.second_half.n,
+      }),
+    );
+  const magNot = r.joint
+    ? fmt("ktOutside", {
+        f: r.joint.is_not.failed,
+        n: r.joint.is_not.n,
+        rate: ktPct(r.joint.is_not.failed, r.joint.is_not.n),
+      })
+    : "-";
+  specRows.push(row([make("td", {}, make("strong", { text: t("ktMagnitude") })), ktLines(magIs), magNot]));
+
+  const changesNodes = [];
+  if (r.changes.given > 0 && r.when.first_failure) {
+    const key = r.when.last_pass_before_first_failure ? "ktWindow" : "ktWindowOpen";
+    changesNodes.push(
+      note(
+        fmt(key, {
+          a: r.when.last_pass_before_first_failure,
+          b: r.when.first_failure,
+          k: r.changes.in_window.length,
+          n: r.changes.given,
+        }),
+      ),
+    );
+    if (r.changes.in_window.length) {
+      changesNodes.push(
+        table(
+          [t("idCol"), t("ktAt"), t("ktChangeText"), t("refLabel")],
+          r.changes.in_window.map((c) => row([c.id, c.at, c.text, ktRefCell(c.ref)])),
+        ),
+      );
+    }
+  }
+  if (r.changes.new_values.length) {
+    changesNodes.push(
+      make(
+        "ul",
+        {},
+        r.changes.new_values.map((c) =>
+          make("li", { text: fmt("ktNewValue", { dim: c.dim, value: c.value, at: c.first_seen }) }),
+        ),
+      ),
+    );
+  }
+  if (!r.changes.in_window.length && !r.changes.new_values.length)
+    changesNodes.push(note(t("ktNoChanges")));
+
+  return fragment(
+    make(
+      "div",
+      { class: "summary-card" },
+      make("span", { class: "overline", text: t("ktSpec") }),
+      make("strong", { text: summaryText }),
+      note(
+        fmt("ktMeta", {
+          rows: r.rows,
+          f: r.failures,
+          outcome: r.outcome,
+          rate: ktPct(r.failures, r.rows),
+          alpha: r.alpha,
+          m: r.min_n,
+        }),
+      ),
+    ),
+    heading("ktSpecTable"),
+    table(["", t("ktIs"), t("ktIsNot")], specRows),
+    r.distinctions.length ? heading("ktDistinctions") : null,
+    r.distinctions.length ? ktCompTable(r.distinctions) : null,
+    r.distinctions.length ? note(t("ktDistNote")) : null,
+    r.spared.length ? heading("ktSpared") : null,
+    r.spared.length ? ktCompTable(r.spared) : null,
+    heading("ktChanges"),
+    ...changesNodes,
+    r.refused > 0 ? note(fmt("ktRefused", { n: r.refused, m: r.min_n })) : null,
+    warningList((r.warnings || []).map(ktBrowserText)),
   );
 }
 
@@ -1282,6 +1665,7 @@ function undoAch() {
   const snap = achUndo;
   if (!snap) return;
   clearUndo();
+  if (linkBanner?.key === "ktLoaded") clearLinkBanner();
   achSource = snap.source;
   $("case").selectedIndex = snap.caseIndex;
   if (snap.caseHref !== null) $("case-source").setAttribute("href", snap.caseHref);
@@ -1478,7 +1862,7 @@ $("language").addEventListener("change", async () => {
   const url = new URL(location.href);
   url.searchParams.set("lang", lang);
   history.replaceState(null, "", url);
-  for (const method of ["ach", "triz", "redteam"]) {
+  for (const method of ["ach", "triz", "redteam", "kt"]) {
     markChanged(method);
     $(method + "-error").hidden = true;
   }
@@ -1641,7 +2025,7 @@ async function loadShareLink(hash, replaces = false) {
   }
 }
 function switchMethod(method) {
-  if (!["ach", "triz", "redteam"].includes(method)) return;
+  if (!["ach", "triz", "redteam", "kt"].includes(method)) return;
   currentMethod = method;
   document.querySelectorAll("[data-method]").forEach((b) => {
     const active = b.dataset.method === method;
@@ -1651,7 +2035,9 @@ function switchMethod(method) {
   document
     .querySelectorAll(".method-panel")
     .forEach((p) => (p.hidden = p.id !== currentMethod));
-  if (
+  if (ready && currentMethod === "kt" && !lastResults.kt && $("kt-runs").value)
+    run("kt");
+  else if (
     ready &&
     lastResults[currentMethod] &&
     lastResults[currentMethod].lang !== lang
@@ -1740,6 +2126,255 @@ function loadExample() {
   }
 }
 $("redteam-example").addEventListener("click", loadExample);
+function ktDetectDelimiter(text) {
+  const firstLine = text.split(/\r?\n/, 1)[0] || "";
+  const counts = { ",": 0, ";": 0, "\t": 0 };
+  let inQuotes = false;
+  for (let i = 0; i < firstLine.length; i++) {
+    const ch = firstLine[i];
+    if (inQuotes) {
+      if (ch === '"' && firstLine[i + 1] === '"') i++;
+      else if (ch === '"') inQuotes = false;
+    } else if (ch === '"') inQuotes = true;
+    else if (ch in counts) counts[ch]++;
+  }
+  if (counts[","] > 0 && counts[","] >= counts[";"] && counts[","] >= counts["\t"]) return ",";
+  if (counts["\t"] > 0 && counts["\t"] >= counts[";"]) return "\t";
+  if (counts[";"] > 0) return ";";
+  return ",";
+}
+function ktParseDelimited(text, delim) {
+  const rows = [];
+  let row = [],
+    cur = "",
+    inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"' && text[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') inQuotes = false;
+      else cur += ch;
+    } else if (ch === '"' && !cur) inQuotes = true;
+    else if (ch === delim) {
+      row.push(cur);
+      cur = "";
+    } else if (ch === "\r" || ch === "\n") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cur);
+      if (row.some((cell) => cell !== "")) rows.push(row);
+      row = [];
+      cur = "";
+    } else cur += ch;
+  }
+  row.push(cur);
+  if (row.some((cell) => cell !== "")) rows.push(row);
+  return rows;
+}
+function ktToCsv(rows) {
+  return rows
+    .map((r) =>
+      r
+        .map((cell) =>
+          /[",\r\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell,
+        )
+        .join(","),
+    )
+    .join("\n");
+}
+function normalizeKtRuns(text) {
+  const clean = text.replace(/^\uFEFF/, "");
+  const trimmed = clean.trimStart();
+  if (!trimmed || trimmed[0] === "[" || trimmed[0] === "{") return clean;
+  const delim = ktDetectDelimiter(trimmed);
+  if (delim === ",") return clean;
+  return ktToCsv(ktParseDelimited(clean, delim));
+}
+function parseKtColumns(text) {
+  const clean = text.replace(/^\uFEFF/, "").trimStart();
+  if (!clean) return [];
+  if (clean[0] === "[" || clean[0] === "{") {
+    try {
+      let data = JSON.parse(clean);
+      if (isObject(data) && Array.isArray(data.runs)) data = data.runs;
+      if (!Array.isArray(data)) return [];
+      const cols = [];
+      for (const row of data) {
+        if (!isObject(row)) continue;
+        for (const k of Object.keys(row)) if (k && !cols.includes(k)) cols.push(k);
+      }
+      return cols;
+    } catch {
+      return [];
+    }
+  }
+  const delim = ktDetectDelimiter(clean);
+  const header = ktParseDelimited(clean.split(/\r?\n/, 1)[0] || "", delim)[0] || [];
+  const seen = new Set();
+  return header
+    .map((c) => c.trim())
+    .filter((c) => c && !seen.has(c) && seen.add(c));
+}
+function renderKtDimCheckboxes(cols, outcome, time, presetDims = null, prevChecked = null) {
+  const list = $("kt-dims-list");
+  const eligible = cols.filter((c) => c !== outcome && c !== time);
+  const keepPrev = !presetDims && prevChecked !== null;
+  list.replaceChildren(
+    ...eligible.map((c) => {
+      const box = make("input", { type: "checkbox", value: c });
+      box.checked = presetDims
+        ? presetDims.has(c)
+        : keepPrev
+          ? prevChecked.has(c)
+          : true;
+      box.addEventListener("change", () => markChanged("kt"));
+      return make("label", { class: "kt-dim-chip" }, box, make("span", { text: c }));
+    }),
+  );
+}
+function populateKtColumns(preset = null) {
+  const cols = parseKtColumns($("kt-runs").value);
+  const prevOutcome = $("kt-outcome").value;
+  const prevTime = $("kt-time").value;
+  const prevBoxes = [...$("kt-dims-list").querySelectorAll("input")];
+  const prevDims = new Set(prevBoxes.filter((el) => el.checked).map((el) => el.value));
+  const hadDims = prevBoxes.length > 0;
+  const outcomeGuess =
+    cols.find((c) => /^(failed|failure|outcome|status|result|error|fallo)$/i.test(c)) ||
+    cols[cols.length - 1] ||
+    "";
+  const outcome =
+    preset?.outcome && cols.includes(preset.outcome)
+      ? preset.outcome
+      : cols.includes(prevOutcome)
+        ? prevOutcome
+        : outcomeGuess;
+  const timeGuess =
+    cols.find(
+      (c) =>
+        c !== outcome &&
+        /^(started|timestamp|time|date|created_at|at|fecha|hora)$/i.test(c),
+    ) || "";
+  const time =
+    preset !== null
+      ? preset.time_col && cols.includes(preset.time_col)
+        ? preset.time_col
+        : ""
+      : prevTime && cols.includes(prevTime)
+        ? prevTime
+        : timeGuess;
+  const presetDims = preset?.dims
+    ? new Set(preset.dims.split(",").map((s) => s.trim()).filter(Boolean))
+    : null;
+  const keepPrevDims =
+    !presetDims &&
+    hadDims &&
+    [...prevDims].some((d) => cols.includes(d));
+  $("kt-outcome").replaceChildren(...cols.map((c) => make("option", { value: c, text: c })));
+  if (outcome) $("kt-outcome").value = outcome;
+  $("kt-time").replaceChildren(
+    make("option", { value: "", text: t("ktNone") }),
+    ...cols.map((c) => make("option", { value: c, text: c })),
+  );
+  $("kt-time").value = time;
+  renderKtDimCheckboxes(cols, outcome, time, presetDims, keepPrevDims ? prevDims : null);
+}
+function loadKtExample() {
+  if (!ktExample) return;
+  ktRunName = ktExample.name || "runs.csv";
+  $("kt-runs").value = ktExample.runs;
+  $("kt-changes").value = ktExample.changes || "";
+  if (ktExample.issue) {
+    $("kt-source").href = ktExample.issue;
+    $("kt-source").hidden = false;
+  }
+  populateKtColumns(ktExample.options || null);
+  $("kt-error").hidden = true;
+  markChanged("kt");
+}
+async function sendKtToAch() {
+  const button = $("kt-to-ach"),
+    error = $("kt-error");
+  error.hidden = true;
+  button.disabled = true;
+  button.textContent = t("running");
+  try {
+    const fresh =
+      lastResults.kt &&
+      lastResults.kt.version === inputVersion.kt &&
+      lastResults.kt.lang === lang;
+    const request = fresh
+      ? { method: "kt_to_ach", report: lastResults.kt.result }
+      : { ...currentRequest("kt"), method: "kt_to_ach" };
+    const achData = await rpc(request);
+    const before = snapshotAch();
+    switchMethod("ach");
+    achSource = "kt";
+    setAchData(achData);
+    $("case").selectedIndex = -1;
+    $("case-source").hidden = true;
+    $("ach-error").hidden = true;
+    $("ach-results").replaceChildren();
+    delete lastResults.ach;
+    markChanged("ach");
+    showLinkBanner("ktLoaded");
+    offerUndo(before, "undoBlank", {}, "ach-h-text-0");
+    $("ach-h-text-0")?.focus();
+  } catch (e) {
+    console.error(e);
+    const msg = plainError(e);
+    error.textContent =
+      msg.startsWith("nothing to import:") || msg.startsWith("nada que importar:")
+        ? t("ktNothingToSend")
+        : ktBrowserText(msg);
+    error.hidden = false;
+  } finally {
+    button.disabled = !ready;
+    button.textContent = t("ktToAch");
+  }
+}
+$("kt-example").addEventListener("click", () => {
+  loadKtExample();
+  if (ready) run("kt");
+});
+$("kt-runs").addEventListener("input", () => {
+  const clean = $("kt-runs").value.trimStart();
+  ktRunName = clean[0] === "[" || clean[0] === "{" ? "runs.json" : "runs.csv";
+  populateKtColumns();
+  markChanged("kt");
+});
+for (const id of ["kt-outcome", "kt-time"])
+  $(id).addEventListener("change", () => {
+    const cols = parseKtColumns($("kt-runs").value);
+    const prev = new Set(
+      [...$("kt-dims-list").querySelectorAll("input:checked")].map((el) => el.value),
+    );
+    const prevNames = new Set(
+      [...$("kt-dims-list").querySelectorAll("input")].map((el) => el.value),
+    );
+    for (const c of cols) if (!prevNames.has(c)) prev.add(c);
+    renderKtDimCheckboxes(cols, $("kt-outcome").value, $("kt-time").value, null, prev);
+    markChanged("kt");
+  });
+$("kt-changes").addEventListener("input", () => markChanged("kt"));
+$("kt-runs-file").addEventListener("change", async (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  ktRunName = file.name || "runs.csv";
+  $("kt-runs").value = await file.text();
+  populateKtColumns();
+  markChanged("kt");
+  event.target.value = "";
+});
+$("kt-changes-file").addEventListener("change", async (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  $("kt-changes").value = await file.text();
+  markChanged("kt");
+  event.target.value = "";
+});
+$("kt-to-ach").addEventListener("click", sendKtToAch);
 async function getJson(path) {
   const response = await fetch(path);
   if (!response.ok) throw Error(path);
@@ -1760,12 +2395,19 @@ window.addEventListener("hashchange", async () => {
   history.replaceState(null, "", location.pathname + location.search);
   await loadShareLink(hash, achModel !== null);
 });
-Promise.all([getJson("cases.json"), getJson("redteam-example.json"), linkReady])
-  .then(([data, ex, loadedFromLink]) => {
+Promise.all([
+  getJson("cases.json"),
+  getJson("redteam-example.json"),
+  getJson("kt-example.json"),
+  linkReady,
+])
+  .then(([data, ex, ktEx, loadedFromLink]) => {
     cases = data;
     example = ex;
+    ktExample = ktEx;
     populateCases();
     loadExample();
+    loadKtExample();
     if (loadedFromLink) return;
     const requestedMethod = startupParams.get("method");
     if (

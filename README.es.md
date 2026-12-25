@@ -74,7 +74,7 @@ T2  prioridad=9.0  a favor=H1  en contra=-
 
 ### ▶ [Pruébalo en tu navegador](https://joaquincuevas.github.io/clarent/playground/)<!-- id: try-it -->
 
-ACH, TRIZ y red team corren con los motores reales de Python dentro de la pestaña de tu navegador (Pyodide): vienen cargados diez bugs reales del eval, no se instala nada y no se sube nada.
+ACH, TRIZ, red team y kt corren con los motores reales de Python dentro de la pestaña de tu navegador (Pyodide): vienen cargados diez bugs reales de ACH y un fallo real de CI de pytest, no se instala nada y no se sube nada.
 
 ## ¿Qué es Clarent?<!-- id: what-is -->
 

@@ -28,4 +28,4 @@ later failed in 3 of 5 PRs; `rcf`'s similarity added nothing over the whole hist
 Start with the [quick start](quickstart.md).
 
 **Try it without installing anything:** the [Playground](playground/index.html) runs ACH,
-TRIZ, and redteam in your browser, using the same Python engines. No backend or tracking.
+TRIZ, redteam, and kt in your browser, using the same Python engines. No backend or tracking.

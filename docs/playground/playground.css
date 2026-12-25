@@ -709,6 +709,69 @@ summary {
 #redteam-input {
   min-height: 260px;
 }
+#kt-runs,
+#kt-changes {
+  min-height: 170px;
+}
+.kt-case-label {
+  font-weight: 650;
+}
+.file-pick {
+  display: inline-flex;
+  align-items: center;
+}
+.file-btn {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.file-btn:hover {
+  background: var(--soft);
+}
+.file-pick:focus-within .file-btn {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.kt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.kt-grid label {
+  font-size: 12px;
+  font-weight: 650;
+  display: block;
+  margin-bottom: 6px;
+}
+.kt-grid select {
+  width: 100%;
+  font-size: 13px;
+}
+.kt-grid .hint {
+  margin-top: 6px;
+}
+#kt-dims {
+  min-height: 102px;
+  padding: 6px;
+}
+#kt-to-ach {
+  font-size: 12px;
+  padding: 11px 15px;
+}
+.kt-num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#kt-results .table-scroll {
+  max-height: none;
+}
 #cli-output {
   min-height: 170px;
   margin-top: 9px;
@@ -840,14 +903,15 @@ li {
     font-size: 14px;
   }
   .tab {
-    padding: 13px 11px;
-    font-size: 13px;
+    padding: 12px 6px;
+    font-size: 12px;
+    text-align: center;
   }
   .tab-detail {
     display: none;
   }
   .tab-number {
-    margin-right: 5px;
+    margin-right: 3px;
     font-size: 9px;
   }
   .method-panel {
@@ -886,6 +950,7 @@ li {
     gap: 8px;
   }
   .parameter-grid,
+  .kt-grid,
   .result-grid,
   .principles {
     grid-template-columns: 1fr;

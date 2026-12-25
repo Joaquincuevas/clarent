@@ -3,9 +3,9 @@ name: docs
 on:
   push:
     branches: [main]
-    paths: ["docs/**", "mkdocs.yml", "methods/**", "evals/ach/**", "pyproject.toml", "tools/build_playground.py", "tools/playground_smoke.py", "tests/*playground*", ".github/workflows/docs.yml"]
+    paths: ["docs/**", "mkdocs.yml", "methods/**", "evals/ach/**", "evals/kt/**", "pyproject.toml", "tools/build_playground.py", "tools/playground_smoke.py", "tests/*playground*", ".github/workflows/docs.yml"]
   pull_request:
-    paths: ["docs/**", "mkdocs.yml", "methods/**", "evals/ach/**", "pyproject.toml", "tools/build_playground.py", "tools/playground_smoke.py", "tests/*playground*", ".github/workflows/docs.yml"]
+    paths: ["docs/**", "mkdocs.yml", "methods/**", "evals/ach/**", "evals/kt/**", "pyproject.toml", "tools/build_playground.py", "tools/playground_smoke.py", "tests/*playground*", ".github/workflows/docs.yml"]
   workflow_dispatch:
 
 permissions:

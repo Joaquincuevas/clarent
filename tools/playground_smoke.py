@@ -53,7 +53,7 @@ def run(page, method):
 
 def plain_errors(page):
     """No visible error may show a Python traceback; only the engine's own message."""
-    for method in ('ach', 'triz', 'redteam'):
+    for method in ('ach', 'triz', 'redteam', 'kt'):
         box = page.locator(f'#{method}-error')
         if box.is_visible():
             text = box.inner_text()
@@ -490,6 +490,95 @@ def share_link_checks(browser, page, url, cases):
     print("PASS: ?method=ach&start=blank opens a blank matrix directly")
 
 
+def native_kt_cli(lang):
+    kt_dir = ROOT / "evals/kt/pytest-unittest-skip"
+    meta = json.loads((kt_dir / "case.json").read_text(encoding="utf-8"))
+    opts = meta["options"]
+    base = [
+        sys.executable, "-m", "clarent", "--lang", lang, "kt",
+    ]
+    common = [
+        str(kt_dir / "runs.csv"),
+        "--outcome", opts["outcome"],
+        "--time", opts["time_col"],
+        "--when", opts["when"],
+        "--dims", opts["dims"],
+        "--changes", str(kt_dir / "changes.json"),
+    ]
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+    rep = subprocess.run(base + ["analyze"] + common + ["--format", "json"],
+                         env=env, capture_output=True, text=True, check=True)
+    to_ach = subprocess.run(base + ["to-ach"] + common,
+                            env=env, capture_output=True, text=True, check=True)
+    return json.loads(rep.stdout), json.loads(to_ach.stdout)
+
+
+def kt_checks(page, lang):
+    """Verify KT parity and kt to-ach handoff against the native CLI, plus custom table and bad table."""
+    expected_rep, expected_ach = native_kt_cli(lang)
+    page.locator('[data-method=kt]').click()
+    page.wait_for_function(
+        "lang => !document.querySelector('[data-run=kt]').disabled && !!lastResults.kt && lastResults.kt.lang === lang",
+        arg=lang,
+    )
+    assert page.locator('#kt-error').is_hidden(), page.locator('#kt-error').inner_text()
+    assert report(page, 'kt') == expected_rep, lang
+    results_text = page.locator('#kt-results').inner_text()
+    assert '#9352' in results_text and '62ca6426' in results_text, results_text
+
+    # Every control in the KT panel has an accessible name.
+    unnamed = page.evaluate("""() => [...document.querySelectorAll('#kt button, #kt input, #kt select, #kt textarea')]
+        .filter(el => !((el.getAttribute('aria-label') || [...(el.labels || [])].map(l => l.textContent).join(' ')
+                         || (el.tagName === 'BUTTON' ? el.textContent : '')).trim()))
+        .map(el => el.id || el.outerHTML.slice(0, 80))""")
+    assert not unnamed, unnamed
+
+    # Edit ACH first, then chain kt -> ACH and verify undo brings back the unsaved ACH edit.
+    page.locator('[data-method=ach]').click()
+    page.fill('#ach-analysis-title', f'Unsaved ACH edit ({lang})')
+    before_ach = page.locator('#ach-input').input_value()
+    page.locator('[data-method=kt]').click()
+    page.locator('#kt-to-ach').click()
+    page.locator('#ach').wait_for(state='visible', timeout=10000)
+    assert ach_json(page) == expected_ach, lang
+    assert page.locator('#ach-link-banner').is_visible()
+    assert page.locator('#ach-undo').is_visible()
+    page.locator('#ach-undo').click()
+    assert page.locator('#ach-input').input_value() == before_ach
+    assert page.locator('#ach-undo').is_hidden()
+
+    # Custom JSON table: header populates selects and runs cleanly.
+    page.locator('[data-method=kt]').click()
+    small = [
+        {"env": "prod" if i < 6 else "stage", "region": "us" if i % 2 else "eu", "failed": 1 if i < 6 else 0}
+        for i in range(12)
+    ]
+    page.fill('#kt-runs', json.dumps(small))
+    if not page.evaluate("document.getElementById('kt-changes-details').open"):
+        page.locator('#kt-changes-details summary').click()
+    page.fill('#kt-changes', '')
+    opts = page.evaluate("[...document.querySelectorAll('#kt-outcome option')].map(o => o.value)")
+    assert opts == ['env', 'region', 'failed'], opts
+    page.select_option('#kt-outcome', 'failed')
+    page.select_option('#kt-time', '')
+    page.select_option('#kt-dims', ['env', 'region'])
+    run(page, 'kt')
+    assert any(d['dim'] == 'env' and d['value'] == 'prod' for d in report(page, 'kt')['distinctions'])
+
+    # Bad table shows a plain error message with no Python traceback.
+    page.fill('#kt-runs', 'os,failed\nlinux,maybe\nmacos,0\n')
+    page.locator('[data-run=kt]').click()
+    page.wait_for_function("!document.querySelector('[data-run=kt]').disabled")
+    assert page.locator('#kt-error').is_visible()
+    assert page.locator('#kt-results').inner_text() == ''
+    plain_errors(page)
+
+    # Restore preloaded pytest example cleanly.
+    page.locator('#kt-example').click()
+    page.wait_for_function("!document.querySelector('[data-run=kt]').disabled")
+    assert report(page, 'kt') == expected_rep, lang
+
+
 def main():
     script = (ROOT/'docs/playground/playground.js').read_text(encoding='utf-8')
     assert not any(api in script for api in ('innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write')), \
@@ -590,6 +679,9 @@ def main():
             plain_errors(page)
             print("PASS: redteam parity, quote rejection, missing targets, path traversal")
 
+            kt_checks(page, 'en')
+            print("PASS: kt and kt to-ach native CLI parity, undo, custom JSON table, bad table (English)")
+
             page.select_option('#language','es')
             page.wait_for_function("!document.querySelector('[data-run=redteam]').disabled")
             assert page.locator('html').get_attribute('lang') == 'es'
@@ -600,9 +692,12 @@ def main():
             page.locator('#theme').click()
             assert page.locator('html').get_attribute('data-theme') == 'dark'
             page.set_viewport_size({'width':390,'height':844})
-            for method in ('ach','triz','redteam'):
+            for method in ('ach','triz','redteam','kt'):
                 page.locator(f'[data-method={method}]').click()
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),method
+            kt_checks(page, 'es')
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'kt-es-390'
+            print("PASS: kt and kt to-ach native CLI parity, undo, custom JSON table, bad table (Spanish, 390 px)")
             if artifacts:
                 page.locator('[data-method=triz]').click()
                 page.screenshot(path=str(artifacts/'playground-mobile-es-dark.png'), full_page=True)

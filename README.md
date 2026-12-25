@@ -74,7 +74,7 @@ T2  priority=9.0  for=H1  against=-
 
 ### ▶ [Try it in your browser](https://joaquincuevas.github.io/clarent/playground/)<!-- id: try-it -->
 
-ACH, TRIZ and red team run on the real Python engines inside your browser tab (Pyodide): ten real bugs from the eval are preloaded, nothing is installed and nothing is uploaded.
+ACH, TRIZ, red team and kt run on the real Python engines inside your browser tab (Pyodide): ten real ACH bugs and a real pytest CI failure are preloaded, nothing is installed and nothing is uploaded.
 
 ## What is Clarent?<!-- id: what-is -->
 

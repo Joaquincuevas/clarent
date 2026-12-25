@@ -28,4 +28,4 @@ después falló en 3 de 5 PRs; la similitud de `rcf` no aportó nada frente al h
 Empieza por la [guía rápida](quickstart.md).
 
 **Pruébalo sin instalar nada:** el [Playground](playground/index.html?lang=es) ejecuta ACH,
-TRIZ y redteam en tu navegador, con los mismos motores Python. Sin backend ni seguimiento.
+TRIZ, redteam y kt en tu navegador, con los mismos motores Python. Sin backend ni seguimiento.

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="Run Clarent’s real ACH, TRIZ and redteam Python engines privately in your browser."
+      content="Run Clarent’s real ACH, TRIZ, redteam and kt Python engines privately in your browser."
     />
     <title>Clarent Playground</title>
     <link
@@ -91,6 +91,17 @@
             <span class="tab-number">03</span> redteam
             <span class="tab-detail" data-i18n="redteamTab"
               >Challenge a design</span
+            >
+          </button>
+          <button
+            type="button"
+            class="tab"
+            data-method="kt"
+            aria-pressed="false"
+          >
+            <span class="tab-number">04</span> kt
+            <span class="tab-detail" data-i18n="ktTab"
+              >Isolate a failure</span
             >
           </button>
         </nav>
@@ -360,6 +371,139 @@
           </div>
           <div id="redteam-error" class="error" role="alert" hidden></div>
           <div id="redteam-results" class="results" aria-live="polite"></div>
+        </section>
+        <section
+          id="kt"
+          class="method-panel"
+          aria-labelledby="kt-title"
+          hidden
+        >
+          <div class="panel-heading">
+            <div>
+              <h2 id="kt-title" data-i18n="ktTitle">
+                Where does it fail, and where does it not?
+              </h2>
+              <p data-i18n="ktDescription">
+                Kepner-Tregoe IS / IS NOT isolates which dimension or change
+                separates failing runs from passing ones.
+              </p>
+            </div>
+            <span class="pill">IS / IS NOT</span>
+          </div>
+          <div class="case-bar">
+            <span class="kt-case-label" data-i18n="ktExampleLabel"
+              >Real CI failure: pytest-unittest-skip</span
+            ><button type="button" id="kt-example" data-i18n="loadExample">
+              Load example</button
+            ><a
+              id="kt-source"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="ktSource"
+              hidden
+              >Read PR ↗</a
+            >
+          </div>
+          <div class="editor-heading">
+            <label for="kt-runs" data-i18n="ktRunsLabel"
+              >Run table (CSV or JSON)</label
+            >
+            <div class="file-pick">
+              <label for="kt-runs-file" class="file-btn" data-i18n="ktUploadRuns"
+                >Upload file</label
+              ><input
+                type="file"
+                id="kt-runs-file"
+                class="sr-only"
+                accept=".csv,.json,text/csv,application/json"
+              />
+            </div>
+          </div>
+          <p class="hint" id="kt-runs-hint" data-i18n="ktRunsHint">
+            Paste or upload one row per run or job. Columns below fill from the
+            table header.
+          </p>
+          <textarea
+            id="kt-runs"
+            spellcheck="false"
+            aria-describedby="kt-runs-hint"
+          ></textarea>
+          <div class="kt-grid">
+            <div>
+              <label for="kt-outcome" data-i18n="ktOutcome"
+                >Outcome column</label
+              ><select id="kt-outcome"></select>
+              <p class="hint" data-i18n="ktOutcomeHint">
+                Pass/fail values (1/0, true/false, fail/pass).
+              </p>
+            </div>
+            <div>
+              <label for="kt-time" data-i18n="ktTime"
+                >Time column (optional)</label
+              ><select id="kt-time"></select>
+              <p class="hint" data-i18n="ktTimeHint">
+                ISO timestamp for WHEN and the change window.
+              </p>
+            </div>
+            <div class="kt-dims-col">
+              <label for="kt-dims" data-i18n="ktDims"
+                >Dimension columns</label
+              ><select id="kt-dims" multiple size="4"></select>
+              <p class="hint" data-i18n="ktDimsHint">
+                Ctrl/Cmd or Shift to pick several. Leave empty for all other
+                columns.
+              </p>
+            </div>
+          </div>
+          <details id="kt-changes-details">
+            <summary data-i18n="ktChangesSummary">
+              Changes JSON (optional) · commits or deploys
+            </summary>
+            <div class="editor-heading">
+              <label for="kt-changes" data-i18n="ktChangesLabel"
+                >Changes JSON</label
+              >
+              <div class="file-pick">
+                <label
+                  for="kt-changes-file"
+                  class="file-btn"
+                  data-i18n="ktUploadChanges"
+                  >Upload JSON</label
+                ><input
+                  type="file"
+                  id="kt-changes-file"
+                  class="sr-only"
+                  accept=".json,application/json"
+                />
+              </div>
+            </div>
+            <p class="hint" id="kt-changes-hint" data-i18n="ktChangesHint">
+              Optional JSON list of {id, at, text, ref} objects placed against
+              the first failure.
+            </p>
+            <textarea
+              id="kt-changes"
+              spellcheck="false"
+              aria-describedby="kt-changes-hint"
+            ></textarea>
+          </details>
+          <div class="actions">
+            <button
+              type="button"
+              class="primary run"
+              data-run="kt"
+              disabled
+              data-i18n="ktAnalyze"
+            >
+              Analyze runs →</button
+            ><button type="button" id="kt-to-ach" disabled data-i18n="ktToAch">
+              Send to ACH →</button
+            ><span class="hint" data-i18n="local"
+              >Runs locally. Your input stays in this tab.</span
+            >
+          </div>
+          <div id="kt-error" class="error" role="alert" hidden></div>
+          <div id="kt-results" class="results" aria-live="polite"></div>
         </section>
       </div>
       <aside class="privacy-note">

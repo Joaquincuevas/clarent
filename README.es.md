@@ -29,6 +29,8 @@ uvx --from clarent-methods clarent triz-matrix lookup latency "Device complexity
 
 ¿Sin terminal? Los mismos motores corren en el [playground del navegador](https://joaquincuevas.github.io/clarent/playground/).
 
+¿Buscas una [matriz ACH en línea](https://joaquincuevas.github.io/clarent/es/ach-matrix-online/) sin código ni instalación? Construye, puntúa y comparte una en tu navegador.
+
 ![clarent ach puntuando el ejemplo flaky-test y luego listando las siguientes pruebas a ejecutar](https://raw.githubusercontent.com/Joaquincuevas/clarent/main/docs/demo/ach.gif)
 
 <sub>Salida real de `clarent ach` sobre el ejemplo sintético flaky-test; solo la velocidad de tecleo y las pausas están escenificadas ([`docs/demo/make_ach_gif.py`](docs/demo/make_ach_gif.py) lo regenera).</sub>

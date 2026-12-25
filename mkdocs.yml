@@ -46,6 +46,7 @@ plugins:
             Integrations: Integraciones
             Evaluation: Evaluación
             Playground: Playground
+            ACH matrix online: Matriz ACH en línea
             GitHub Action: GitHub Action
             Hooks: Hooks
 markdown_extensions: [admonition, tables, toc, pymdownx.superfences, pymdownx.details]
@@ -54,6 +55,7 @@ nav:
   - Quick start: quickstart.md
   - Evaluation: eval.md
   - Playground: playground/index.html
+  - ACH matrix online: ach-matrix-online.md
   - Methods:
       - ach: methods/ach.md
       - redteam: methods/redteam.md

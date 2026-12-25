@@ -450,6 +450,33 @@ p {
 }
 .export-bar {
   margin-top: 12px;
+  align-items: center;
+}
+.share-note {
+  flex: 1 1 260px;
+}
+#share-output {
+  width: 100%;
+  font:
+    12px/1.5 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  background: var(--code);
+}
+.info-note {
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin: 0 0 14px;
+  background: var(--soft);
+  border-left: 3px solid var(--accent);
+  color: var(--ink);
+}
+.info-note.is-error {
+  background: var(--bad);
+  border-left-color: var(--bad-ink);
+  color: var(--bad-ink);
 }
 #ach-json summary {
   margin-top: 6px;

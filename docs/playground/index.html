@@ -123,6 +123,7 @@
               >Read issue ↗</a
             >
           </div>
+          <p id="ach-link-banner" class="info-note" role="status" hidden></p>
           <fieldset id="ach-editor" class="ach-editor">
             <legend class="sr-only" data-i18n="tableEditor">
               Matrix editor
@@ -224,10 +225,28 @@
               Download CSV</button
             ><button type="button" id="ach-md" data-i18n="exportMd">
               Download Markdown</button
+            ><button type="button" id="ach-share" data-i18n="copyLink">
+              Copy link to this matrix</button
             ><button type="button" id="copy-cli" data-i18n="copyCli">
               Copy as CLI command
             </button>
+            <span class="hint share-note" data-i18n="shareNote"
+              >The matrix travels in the URL after # and never reaches a server.
+              Anyone with the link can read it.</span
+            >
           </div>
+          <details id="share-details" hidden>
+            <summary data-i18n="shareFallback">
+              Share link · copy or select below
+            </summary>
+            <input
+              type="text"
+              id="share-output"
+              readonly
+              aria-label="Share link"
+              data-i18n-aria="shareOutputLabel"
+            />
+          </details>
           <div id="ach-error" class="error" role="alert" hidden></div>
           <div id="ach-results" class="results" aria-live="polite"></div>
           <details id="cli-details" hidden>
